@@ -3,598 +3,849 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cẩm Nang Bảo Quản &amp; Hâm Sữa Mẹ | Thư Viện Bé Luca</title>
-  <style>
-    :root {
-      --bg: #fdfaf6;
-      --surface: #ffffff;
-      --surface-soft: #f7f1e8;
-      --primary: #c96f4a;
-      --primary-dark: #a85534;
-      --primary-light: #fbeee8;
-      --accent: #3b7a6b;
-      --accent-light: #e6f2ef;
-      --warn: #b45309;
-      --warn-light: #fef3c7;
-      --danger: #b91c1c;
-      --danger-light: #fee2e2;
-      --text: #2d2622;
-      --text-muted: #6e6259;
-      --border: #eadfd5;
-      --shadow: 0 4px 16px rgba(45, 38, 34, 0.06);
-      --radius: 16px;
-      --font-scale: 1;
-    }
-
-    html {
-      font-size: calc(16px * var(--font-scale));
-      scroll-behavior: smooth;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding-bottom: 48px;
-    }
-
-    /* Top Sticky Navigation Bar */
-    .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(253, 250, 246, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-    }
-
-    .top-nav-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .home-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      background: var(--surface);
-      color: var(--primary-dark);
-      border: 1.5px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(45, 38, 34, 0.04);
-      transition: all 0.2s ease;
-    }
-
-    .home-btn:hover,
-    .home-btn:active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    .font-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .font-toggle:hover {
-      border-color: var(--primary);
-    }
-
-    /* Container */
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 20px 16px 0;
-    }
-
-    /* Header */
-    .hero {
-      background: linear-gradient(135deg, #fbeee8 0%, #f5e6d8 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 20px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      color: var(--primary-dark);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .hero h1 {
-      font-size: 1.55rem;
-      line-height: 1.3;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    /* Search */
-    .search-box {
-      position: relative;
-      margin-bottom: 20px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 13px 16px 13px 42px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
-      box-shadow: var(--shadow);
-      transition: border-color 0.2s;
-    }
-
-    .search-box input:focus {
-      border-color: var(--primary);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 1.05rem;
-      pointer-events: none;
-    }
-
-    /* Section Card */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      color: var(--text);
-    }
-
-    /* Calculator */
-    .calc-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 560px) {
-      .calc-grid {
-        grid-template-columns: 1fr;
+  <title>Cẩm Nang Bảo Quản & Hâm Sữa Mẹ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F8F4EC',
+              200: '#EFE6D5',
+            },
+            sage: {
+              50: '#F2F7F4',
+              100: '#E0ECE5',
+              500: '#4E8068',
+              600: '#3D6653',
+              700: '#2E4E40',
+            },
+            peach: {
+              50: '#FFF6F2',
+              100: '#FFE8DE',
+              500: '#E87A5D',
+              600: '#D16245',
+            },
+            skysoft: {
+              50: '#F0F7FF',
+              100: '#E0EFFE',
+              600: '#2563EB',
+            }
+          }
+        }
       }
     }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      font-size: 0.95rem;
-      color: var(--text);
+    .tab-active {
+      background-color: #3D6653;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(61, 102, 83, 0.25);
     }
-
-    .calc-result {
-      background: var(--accent-light);
-      border: 1px solid #bfe0d7;
-      border-radius: 12px;
-      padding: 14px 16px;
-      color: #1f4e43;
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .calc-result strong {
-      display: block;
-      font-size: 1.05rem;
-      margin-bottom: 4px;
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
     }
-
-    .calc-result span {
-      font-size: 0.88rem;
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    /* Storage Grid */
-    .storage-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
+    ::-webkit-scrollbar-track {
+      background: #F8F4EC;
     }
-
-    .storage-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .storage-item .tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    .storage-item h3 {
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .storage-item .time {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .storage-item p {
-      font-size: 0.87rem;
-      color: var(--text-muted);
-    }
-
-    /* Rules List */
-    .rule-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .rule-list li {
-      background: var(--bg);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.93rem;
-    }
-
-    .rule-list li.warn {
-      border-left-color: var(--warn);
-      background: #fffbeb;
-    }
-
-    .rule-list li.danger {
-      border-left-color: var(--danger);
-      background: #fef2f2;
-    }
-
-    /* FAQ Accordion */
-    .faq-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      overflow: hidden;
-      background: var(--bg);
-    }
-
-    .faq-item summary {
-      padding: 14px 16px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .faq-item summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .faq-item summary::after {
-      content: "+";
-      font-size: 1.2rem;
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .faq-item[open] summary::after {
-      content: "−";
-    }
-
-    .faq-body {
-      padding: 0 16px 14px;
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      border-top: 1px dashed var(--border);
-      padding-top: 10px;
-    }
-
-    /* Footer */
-    .footer-nav {
-      text-align: center;
-      margin-top: 28px;
-    }
-
-    .hidden {
-      display: none !important;
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Thanh điều hướng cố định -->
-  <nav class="top-nav" aria-label="Điều hướng">
-    <div class="top-nav-inner">
-      <a href="../" class="home-btn">
-        <span>←</span>
-        <span>Thư viện Bé Luca</span>
-      </a>
-      <button type="button" class="font-toggle" id="fontToggleBtn" title="Phóng to cỡ chữ cho dễ đọc">
-        🔤 Cỡ chữ: Chuẩn
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          title="Quay về trang chủ Thư viện Bé Luca"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Thư viện Luca</span>
+        </a>
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 shrink-0">
+          <i data-lucide="baby" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
+            Cẩm Nang Sữa Mẹ
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
+            Tra cứu nhanh thời gian bảo quản &amp; chuẩn bị cữ bú
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Tìm nhanh: rã đông, lò vi sóng, ngăn mát..."
+          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+          title="Xóa tìm kiếm"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+        <button
+          onclick="switchTab('all')"
+          data-tab="all"
+          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+        >
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          Tất cả
+        </button>
+        <button
+          onclick="switchTab('storage')"
+          data-tab="storage"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="snowflake" class="w-4 h-4"></i>
+          Thời gian bảo quản
+        </button>
+        <button
+          onclick="switchTab('calculator')"
+          data-tab="calculator"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          Tính hạn dùng sữa
+        </button>
+        <button
+          onclick="switchTab('feeding')"
+          data-tab="feeding"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="thermometer-sun" class="w-4 h-4"></i>
+          Rã đông &amp; Hâm sữa
+        </button>
+        <button
+          onclick="switchTab('faq')"
+          data-tab="faq"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          Lưu ý quan trọng
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- Empty Search State -->
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "ngăn đá", "rã đông", "40 độ" hoặc "lắc sữa".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+        Xem lại toàn bộ cẩm nang
       </button>
     </div>
-  </nav>
 
-  <main class="container">
-    <!-- Hero -->
-    <header class="hero">
-      <div class="hero-badge">🍼 Cẩm nang chăm bé Luca</div>
-      <h1>Bảo Quản &amp; Hâm Sữa Mẹ</h1>
-      <p>Tra cứu nhanh thời gian trữ sữa, cách rã đông – hâm ấm đúng chuẩn và lưu ý an toàn trước khi cho bé bú.</p>
-    </header>
-
-    <!-- Search -->
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="search" id="searchInput" placeholder="Tìm nhanh: nhiệt độ phòng, ngăn mát, rã đông, hâm sữa, lipase..." />
-    </div>
-
-    <!-- Công cụ tính hạn sử dụng -->
-    <section class="card searchable" data-keywords="tính hạn dùng giờ vắt rã đông hết hạn thời gian">
-      <h2 class="card-title">⏱️ Tính Nhanh Hạn Dùng Sữa</h2>
-      <div class="calc-grid">
-        <div class="field">
-          <label for="startTime">Thời điểm vắt (hoặc rã đông xong)</label>
-          <input type="datetime-local" id="startTime" />
+    <!-- SECTION 1: STORAGE TIME CARDS -->
+    <section id="sec-storage" class="content-section space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-3 py-1 rounded-full">
+            <i data-lucide="snowflake" class="w-3.5 h-3.5"></i> Quy tắc vàng 4 - 4 - 6
+          </span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+            Thời gian &amp; Nhiệt độ bảo quản sữa sau vắt
+          </h2>
         </div>
-        <div class="field">
-          <label for="storageType">Môi trường bảo quản</label>
-          <select id="storageType">
-            <option value="4">🌡️ Nhiệt độ phòng mát (&lt; 25°C) — tối đa 4 giờ</option>
-            <option value="2">☀️ Phòng nóng (&gt; 26°C) — tối đa 2 giờ</option>
-            <option value="24">🎒 Túi giữ nhiệt có đá gel — tối đa 24 giờ</option>
-            <option value="96" selected>❄️ Ngăn mát tủ lạnh (&lt; 4°C) — tối đa 4 ngày</option>
-            <option value="24_thaw">💧 Sữa rã đông để ngăn mát — tối đa 24 giờ</option>
-            <option value="4320">🧊 Ngăn đá tủ lạnh 2 cánh (-18°C) — chuẩn 6 tháng</option>
-            <option value="8640">🥶 Tủ đông chuyên dụng (-20°C) — tối đa 12 tháng</option>
-          </select>
+        <p class="text-xs text-slate-500">Áp dụng cho sữa mẹ vắt sạch, đựng trong bình/túi tiệt trùng</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Card 1: Room Temp -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="nhiet do phong ben ngoai 25 do 4 gio nong">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60">
+                Dưới 25°C
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Nhiệt độ phòng</h3>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-amber-600">4 giờ</span>
+              <span class="text-xs text-slate-500">tối đa</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Nếu thời tiết nóng trên <strong>26°C</strong>, chỉ nên để ngoài tối đa <strong>1 – 2 giờ</strong> rồi cất ngay vào tủ lạnh.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+            <i data-lucide="info" class="w-4 h-4 text-amber-500 shrink-0"></i>
+            <span>Tránh ánh nắng trực tiếp &amp; nơi gần bếp nóng</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Cooler Bag -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tui giu nhiet da gel di lam di choi 24 gio">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60">
+                4°C – 15°C
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Túi giữ nhiệt + Đá gel</h3>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-teal-600">24 giờ</span>
+              <span class="text-xs text-slate-500">tối đa</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Phù hợp khi mẹ đi làm hoặc di chuyển. Đảm bảo đá gel luôn đông cứng và tiếp xúc sát bình/túi sữa.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+            <i data-lucide="info" class="w-4 h-4 text-teal-500 shrink-0"></i>
+            <span>Hạn chế mở khóa túi giữ nhiệt nhiều lần</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Fridge -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border-2 border-skysoft-600/20 flex flex-col justify-between relative overflow-hidden" data-keywords="ngan mat tu lanh 4 do 4 ngay">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center">
+                <i data-lucide="refrigerator" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-skysoft-50 text-skysoft-600 border border-sky-200">
+                Dưới 4°C
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Ngăn mát tủ lạnh</h3>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-skysoft-600">4 ngày</span>
+              <span class="text-xs text-slate-500">tối đa</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Đặt bình sữa ở <strong>sâu bên trong cùng</strong> của ngăn mát nơi nhiệt độ ổn định nhất.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-rose-600 font-medium">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Tuyệt đối không để ở cánh cửa tủ lạnh</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Freezer 2 doors -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="ngan da tu lanh 2 canh -18 do 6 thang 12 thang">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="snowflake" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                Dưới -18°C
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Ngăn đá (tủ 2 cánh riêng)</h3>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-indigo-600">6 tháng</span>
+              <span class="text-xs text-slate-500">(tối đa 12 tháng)</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Dưỡng chất và kháng thể được bảo toàn tốt nhất trong <strong>6 tháng đầu</strong>. Xếp túi nằm ngang khi cấp đông để tiết kiệm diện tích.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+            <span>Ngăn đá tủ mini (1 cánh chung) chỉ giữ được 2 tuần</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Deep Freezer -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tu dong chuyen dung -20 do 12 thang">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <i data-lucide="box" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200/60">
+                Dưới -20°C
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Tủ đông chuyên dụng</h3>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-purple-600">12 tháng</span>
+              <span class="text-xs text-slate-500">tối đa</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+              Lý tưởng để trữ sữa dài ngày. Nên dùng hộp nhựa lớn chia ngăn để tách biệt hoàn toàn với thực phẩm tươi sống.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+            <i data-lucide="info" class="w-4 h-4 text-purple-500 shrink-0"></i>
+            <span>Luôn dùng sữa cũ trước, sữa mới sau (FIFO)</span>
+          </div>
+        </div>
+
+        <!-- Card 6: Packing Rules -->
+        <div class="searchable-card card-hover bg-sage-600 text-white rounded-3xl p-5 flex flex-col justify-between shadow-lg shadow-sage-600/15" data-keywords="dong goi tui tru sua ghi nhan gop sua nong lanh 3/4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center">
+                <i data-lucide="tag" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white">
+                4 Nguyên tắc đóng gói
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg">Lưu ý khi chia &amp; trữ sữa</h3>
+            <ul class="mt-3 space-y-2 text-sm text-sage-50">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
+                <span>Chỉ đổ tối đa <strong>3/4 túi/bình</strong> (chừa chỗ sữa giãn nở khi đóng đá).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
+                <span>Chia phần nhỏ <strong>60–120ml</strong> vừa đủ 1 cữ bú.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
+                <span>Ghi rõ <strong>Ngày &amp; Giờ vắt</strong> lên nhãn.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
+                <span><strong>Không đổ chung</strong> sữa mới vắt (ấm) vào sữa đã làm lạnh.</span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
-      <div class="calc-result" id="calcResult">
-        <strong>Đang tính toán...</strong>
-        <span>Chọn thời điểm vắt sữa để xem hạn sử dụng.</span>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE EXPIRY CALCULATOR -->
+    <section id="sec-calculator" class="content-section">
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh han su dung kiem tra sua het han gio vat">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-cream-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-3 py-1 rounded-full">
+              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Công cụ tra cứu nhanh
+            </span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+              Tính thời điểm hết hạn của bình sữa
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Chọn thời điểm vắt (hoặc rã đông) và nơi bảo quản để biết chính xác hạn dùng cuối cùng.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6 items-center">
+          <!-- Inputs -->
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <label for="pumpTimeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                1. Thời điểm vắt sữa (hoặc rã đông xong)
+              </label>
+              <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                <input
+                  type="datetime-local"
+                  id="pumpTimeInput"
+                  class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
+                />
+                <button
+                  type="button"
+                  onclick="setNowTime()"
+                  class="px-3.5 py-2.5 bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold rounded-xl transition shrink-0"
+                >
+                  Lấy giờ hiện tại
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="storageTypeSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                2. Tình trạng / Nơi bảo quản hiện tại
+              </label>
+              <select
+                id="storageTypeSelect"
+                class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
+              >
+                <option value="room_cool">Nhiệt độ phòng mát (&lt; 25°C) — Tối đa 4 giờ</option>
+                <option value="room_hot">Nhiệt độ phòng nóng (&gt; 26°C) — Tối đa 2 giờ</option>
+                <option value="cooler">Túi giữ nhiệt có đá gel — Tối đa 24 giờ</option>
+                <option value="fridge">Ngăn mát tủ lạnh (&lt; 4°C) — Tối đa 4 ngày</option>
+                <option value="thawed">Sữa đã rã đông hoàn toàn trong ngăn mát — Tối đa 24 giờ</option>
+                <option value="freezer">Ngăn đá tủ lạnh 2 cánh (&lt; -18°C) — Khuyên dùng trong 6 tháng</option>
+                <option value="leftover">Sữa bé đã bú dở — Tối đa 2 giờ</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Result Box -->
+          <div class="md:col-span-5 bg-sage-50 rounded-2xl p-5 border border-sage-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage-700">Hạn dùng tốt nhất đến</span>
+                <span id="calcStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                  Còn hạn
+                </span>
+              </div>
+              <div id="calcExpiryDisplay" class="font-display font-extrabold text-xl sm:text-2xl text-slate-800 mt-2">
+                --:--
+              </div>
+              <p id="calcRemainingText" class="text-sm font-medium text-sage-700 mt-1">
+                Đang tính toán...
+              </p>
+            </div>
+
+            <div id="calcTipText" class="mt-4 pt-3 border-t border-sage-200/70 text-xs text-slate-600 leading-relaxed">
+              Ghi nhãn thời gian này lên bình để cả nhà dễ theo dõi.
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Mốc thời gian bảo quản -->
-    <section class="card searchable" data-keywords="nhiệt độ phòng ngăn mát ngăn đá tủ đông túi giữ nhiệt thời gian bảo quản">
-      <h2 class="card-title">🧊 Mốc Thời Gian Bảo Quản Chuẩn</h2>
-      <div class="storage-grid">
-        <div class="storage-item">
-          <span class="tag">&lt; 25°C</span>
-          <h3>🌡️ Nhiệt độ phòng</h3>
-          <div class="time">Tối đa 4 giờ</div>
-          <p>Nếu trời nóng trên 26°C, chỉ nên để ngoài <strong>1–2 giờ</strong> rồi cất tủ lạnh ngay.</p>
+    <!-- SECTION 3: PREPARATION BEFORE FEEDING -->
+    <section id="sec-feeding" class="content-section space-y-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-3 py-1 rounded-full">
+          <i data-lucide="thermometer-sun" class="w-3.5 h-3.5"></i> Quy trình chuẩn bị cữ bú
+        </span>
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+          5 bước rã đông &amp; hâm sữa giữ trọn kháng thể
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Step 1 -->
+        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="ra dong ngan mat 12 24 gio khong cap dong lai">
+          <div class="w-10 h-10 rounded-2xl bg-skysoft-50 text-skysoft-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+            1
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Rã đông từ từ trong ngăn mát</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Chuyển túi sữa từ ngăn đá xuống ngăn mát trước <strong>12 – 24 giờ</strong>. Sữa đã rã đông hoàn toàn phải dùng hết trong <strong>24 giờ</strong> và <strong>tuyệt đối không cấp đông lại</strong>.
+            </p>
+            <div class="mt-2.5 inline-block text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl">
+              <strong>Cần gấp:</strong> Xả dưới vòi nước mát chảy nhẹ, sau đó chuyển dần sang nước ấm.
+            </div>
+          </div>
         </div>
-        <div class="storage-item">
-          <span class="tag">4°C – 15°C</span>
-          <h3>🎒 Túi giữ nhiệt + đá gel</h3>
-          <div class="time">Tối đa 24 giờ</div>
-          <p>Đặt đá gel áp sát bình/túi sữa và hạn chế mở túi nhiều lần.</p>
+
+        <!-- Step 2 -->
+        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="ham sua 40 do may ham sua lo vi song dun soi">
+          <div class="w-10 h-10 rounded-2xl bg-peach-50 text-peach-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+            2
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Hâm ấm ở mức 40°C</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Dùng máy hâm sữa cài đặt <strong>37°C – 40°C</strong> hoặc ngâm bình vào bát nước ấm.
+            </p>
+            <div class="mt-2.5 flex items-center gap-2 text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
+              <i data-lucide="ban" class="w-4 h-4 shrink-0"></i>
+              <span>KHÔNG dùng lò vi sóng &amp; KHÔNG đun sôi trực tiếp</span>
+            </div>
+          </div>
         </div>
-        <div class="storage-item">
-          <span class="tag">&lt; 4°C</span>
-          <h3>❄️ Ngăn mát tủ lạnh</h3>
-          <div class="time">Tối đa 4 ngày</div>
-          <p>Đặt ở <strong>sâu bên trong cùng</strong> ngăn mát, tuyệt đối không để ở cánh cửa tủ.</p>
+
+        <!-- Step 3 -->
+        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="xoay tron binh sua lac sua vang beo tach lop bot khi">
+          <div class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+            3
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Xoay tròn nhẹ, không lắc mạnh</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Sữa để lạnh sẽ tách lớp váng béo nổi lên trên. Hãy <strong>xoay tròn nhẹ nhàng</strong> bình sữa để hòa tan lớp béo; tránh xóc mạnh theo chiều dọc vì làm gãy cấu trúc đạm và tạo bọt khí gây đầy hơi cho bé.
+            </p>
+          </div>
         </div>
-        <div class="storage-item">
-          <span class="tag">&lt; -18°C</span>
-          <h3>🧊 Ngăn đá / Tủ đông</h3>
-          <div class="time">6 – 12 tháng</div>
-          <p>Chất lượng dinh dưỡng tốt nhất trong <strong>6 tháng đầu</strong>; để tách biệt thực phẩm sống.</p>
+
+        <!-- Step 4 & 5 -->
+        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="thu nhiet do co tay mui xa phong enzyme lipase sua bu do 1 2 gio">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+            4
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Thử nhiệt độ &amp; Xử lý sữa thừa</h3>
+            <ul class="text-sm text-slate-600 mt-1.5 space-y-1.5 leading-relaxed">
+              <li>• <strong>Thử nhiệt:</strong> Nhỏ vài giọt lên mặt trong cổ tay, sữa ấm nhẹ bằng thân nhiệt là đạt.</li>
+              <li>• <strong>Sữa bú dở:</strong> Nếu bé không bú hết, chỉ giữ ở nhiệt độ phòng và dùng nốt trong <strong>1 – 2 giờ</strong> tiếp theo, sau đó đổ bỏ.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Nguyên tắc đóng gói & lưu ý trước khi bú -->
-    <section class="card searchable" data-keywords="rã đông hâm sữa lò vi sóng lắc sữa váng béo sữa thừa ghi nhãn">
-      <h2 class="card-title">🍼 Lưu Ý Quan Trọng Trước Khi Cho Bé Bú</h2>
-      <ul class="rule-list">
-        <li><strong>🏷️ Ghi nhãn &amp; nguyên tắc FIFO:</strong> Luôn ghi ngày, giờ vắt lên túi/bình. Dùng sữa vắt trước trước. Không đổ chung sữa mới vắt (còn ấm) vào bình sữa đã làm lạnh.</li>
-        <li><strong>🔄 Rã đông từ từ trong ngăn mát:</strong> Chuyển sữa từ ngăn đá xuống ngăn mát trước <strong>12–24 giờ</strong>. Sữa đã rã đông dùng hết trong <strong>24 giờ</strong> và <strong>không cấp đông lại</strong>.</li>
-        <li><strong>♨️ Hâm ấm ở ~40°C:</strong> Dùng máy hâm sữa hoặc ngâm bình vào bát nước ấm. Nhỏ vài giọt lên mặt trong cổ tay thấy ấm nhẹ bằng thân nhiệt là đạt.</li>
-        <li><strong>🌀 Xoay tròn nhẹ, không xóc mạnh:</strong> Sữa lạnh thường tách lớp váng béo phía trên. Chỉ xoay tròn bình nhẹ nhàng để hòa tan, tránh lắc mạnh gây bọt khí làm bé đầy hơi.</li>
-        <li class="warn"><strong>⏱️ Sữa bé bú dở:</strong> Chỉ giữ ở nhiệt độ phòng và cho bé dùng nốt trong <strong>1–2 giờ</strong>, sau đó phải đổ bỏ vì đã nhiễm khuẩn từ miệng bé.</li>
-        <li class="danger"><strong>🚫 Tuyệt đối không dùng lò vi sóng &amp; không đun sôi:</strong> Nhiệt độ quá cao phá hủy kháng thể tự nhiên và tạo điểm nóng gây bỏng vòm họng bé.</li>
-      </ul>
+    <!-- SECTION 4: QUICK CHECKLIST & FAQ -->
+    <section id="sec-faq" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Interactive Pre-feed Checklist -->
+      <div class="lg:col-span-5 searchable-card bg-cream-100/80 rounded-3xl p-6 border border-cream-200" data-keywords="checklist kiem tra truoc khi cho be bu">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-sage-600"></i>
+            Checklist trước cữ bú
+          </h3>
+          <button onclick="resetChecklist()" class="text-xs font-semibold text-sage-600 hover:underline">
+            Làm mới
+          </button>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Tích chọn để kiểm tra nhanh trước khi đưa bình cho bé:</p>
+        <div class="space-y-2.5" id="checklistContainer">
+          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <span class="text-sm text-slate-700">Đã kiểm tra nhãn ngày giờ vắt (sữa còn hạn).</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <span class="text-sm text-slate-700">Sữa không có mùi chua gắt hay vón cục bất thường.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <span class="text-sm text-slate-700">Đã xoay tròn nhẹ để hòa tan lớp váng béo.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <span class="text-sm text-slate-700">Đã nhỏ thử lên cổ tay thấy ấm nhẹ vừa đủ.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Common Situations / FAQ -->
+      <div class="lg:col-span-7 space-y-3">
+        <h3 class="font-display font-bold text-lg text-slate-800 px-1">
+          Giải đáp nhanh các tình huống thường gặp
+        </h3>
+
+        <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="sua de nhiet do phong ben ngoai co can ham lai ham am truoc khi bu">
+          <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+            Sữa vắt xong để ở nhiệt độ phòng thì khi cho bú có cần hâm lại không?
+          </h4>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            <strong>Không bắt buộc.</strong> Sữa mẹ để ở nhiệt độ phòng (còn trong hạn 1–4 giờ) có thể cho bé bú trực tiếp mà không cần hâm nóng, miễn là bé chịu hợp tác. Tuy nhiên, nếu trời lạnh hoặc bé quen bú sữa ấm như nhiệt độ cơ thể, bạn có thể ngâm bình vào bát nước ấm khoảng <strong>1–2 phút</strong> cho sữa ấm nhẹ trước khi bú (nhớ xoay nhẹ bình để hòa tan lớp béo).
+          </p>
+        </div>
+
+        <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="mui xa phong tanh enzyme lipase sua tru dong">
+          <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+            Sữa trữ đông có mùi hơi xà phòng hoặc tanh nhẹ có sao không?
+          </h4>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Hoàn toàn <strong>an toàn</strong> cho bé bú. Đây là hiện tượng bình thường do <em>enzyme lipase</em> trong sữa mẹ phân giải chất béo khi trữ lạnh. Chỉ bỏ sữa khi có mùi chua gắt, hôi thiu rõ rệt.
+          </p>
+        </div>
+
+        <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="gop sua hai cu vat khac nhau tron sua">
+          <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+            Có thể gộp sữa của nhiều cữ vắt trong ngày vào cùng 1 túi không?
+          </h4>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            <strong>Được</strong>, miễn là hai phần sữa phải có <strong>cùng nhiệt độ lạnh</strong> (để bình sữa mới vắt vào ngăn mát 1–2 giờ cho nguội bằng bình cũ rồi mới đổ chung). Hạn sử dụng sẽ tính theo <strong>cữ vắt sớm nhất</strong>.
+          </p>
+        </div>
+
+        <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="mau sac sua me xanh nhat vang dam hong">
+          <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+            Sữa mẹ có màu xanh nhạt, vàng đậm hoặc hơi ngả hồng?
+          </h4>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Sữa đầu cữ thường trong hoặc xanh nhạt (nhiều nước), sữa cuối cữ đặc và vàng hơn (nhiều chất béo). Sắc hồng/cam nhạt có thể do thực phẩm mẹ ăn (cà rốt, củ dền) hoặc một chút máu mao mạch đầu ti — vẫn an toàn cho bé.
+          </p>
+        </div>
+      </div>
     </section>
 
-    <!-- Giải đáp tình huống thường gặp -->
-    <section class="card searchable" data-keywords="nhiệt độ phòng có cần hâm lại không mùi xà phòng lipase tách lớp">
-      <h2 class="card-title">💡 Giải Đáp Nhanh Tình Huống Thường Gặp</h2>
-
-      <details class="faq-item" open>
-        <summary>Sữa mới vắt để ở nhiệt độ phòng có cần hâm lại trước khi cho bé bú không?</summary>
-        <div class="faq-body">
-          <strong>Không bắt buộc phải hâm lại.</strong> Nếu sữa vừa vắt xong và vẫn nằm trong giới hạn an toàn ở nhiệt độ phòng (dưới 4 giờ ở phòng mát &lt;25°C, hoặc 1–2 giờ khi trời nóng), bé hoàn toàn có thể bú trực tiếp ở nhiệt độ phòng mà không làm giảm dinh dưỡng.<br /><br />
-          Chỉ cần ngâm bình vào nước ấm khoảng <strong>37°C – 40°C</strong> trong vài phút nếu phòng đang bật điều hòa lạnh khiến bình sữa bị nguội, hoặc khi bé quen bú sữa ấm như nhiệt độ cơ thể mẹ. Trước khi cho bú nhớ xoay nhẹ bình để lớp váng béo hòa đều.
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Sữa trữ đông rã đông ra có mùi hơi xà phòng hoặc hơi tanh có bị hỏng không?</summary>
-        <div class="faq-body">
-          <strong>Vẫn an toàn cho bé bú.</strong> Đây là hiện tượng tự nhiên do enzyme <em>lipase</em> trong sữa mẹ phân giải chất béo khi trữ lạnh, làm biến đổi mùi nhẹ nhưng không làm mất giá trị dinh dưỡng. Chỉ loại bỏ khi sữa có mùi chua gắt hoặc ôi thiu rõ rệt.
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Đổ bao nhiêu sữa vào túi trữ đông là chuẩn?</summary>
-        <div class="faq-body">
-          Chỉ đổ đầy tối đa <strong>3/4 dung tích túi</strong> (chừa khoảng 2–3 cm phía trên) vì sữa sẽ giãn nở khi đóng băng. Nên chia theo từng cữ nhỏ (60–120 ml) để rã đông vừa đủ dùng, tránh lãng phí.
-        </div>
-      </details>
-    </section>
-
-    <!-- Nút về trang chủ cuối trang -->
-    <div class="footer-nav">
-      <a href="../" class="home-btn">
-        <span>🏠</span>
-        <span>Quay về Trang Chủ Thư Viện Bé Luca</span>
-      </a>
-    </div>
   </main>
 
+  <!-- Footer -->
+  <footer class="border-t border-cream-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Nguồn tham khảo: Hướng dẫn bảo quản sữa mẹ của CDC &amp; Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP).</p>
+      <a href="../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+        <span>Luca Family — Về trang chủ thư viện</span>
+      </a>
+    </div>
+  </footer>
+
   <script>
-    // 1. Phóng to / thu nhỏ cỡ chữ cho người lớn tuổi
-    const fontToggleBtn = document.getElementById("fontToggleBtn");
-    let isLargeFont = localStorage.getItem("luca_large_font") === "true";
+    // Initialize Lucide icons
+    lucide.createIcons();
 
-    function applyFontScale() {
-      document.documentElement.style.setProperty("--font-scale", isLargeFont ? "1.16" : "1");
-      fontToggleBtn.textContent = isLargeFont ? "🔤 Cỡ chữ: Lớn" : "🔤 Cỡ chữ: Chuẩn";
-    }
-
-    fontToggleBtn.addEventListener("click", () => {
-      isLargeFont = !isLargeFont;
-      localStorage.setItem("luca_large_font", isLargeFont);
-      applyFontScale();
-    });
-    applyFontScale();
-
-    // 2. Công cụ tính hạn dùng sữa tự động
-    const startTimeInput = document.getElementById("startTime");
-    const storageTypeSelect = document.getElementById("storageType");
-    const calcResult = document.getElementById("calcResult");
-
-    function setDefaultNow() {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      startTimeInput.value = now.toISOString().slice(0, 16);
-    }
-
-    function updateExpiry() {
-      if (!startTimeInput.value) return;
-      const start = new Date(startTimeInput.value);
-      const val = storageTypeSelect.value;
-      const hours = parseInt(val.replace("_thaw", ""), 10);
-      const expiry = new Date(start.getTime() + hours * 60 * 60 * 1000);
-
-      const formatted = expiry.toLocaleString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
+    // --- 1. TAB SWITCHING LOGIC ---
+    function switchTab(tabName) {
+      // Update button styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        }
       });
 
-      const now = new Date();
-      const diffMs = expiry - now;
-      let statusNote = "";
-      if (diffMs <= 0) {
-        statusNote = "⚠️ Đã quá thời hạn bảo quản khuyến nghị!";
-        calcResult.style.background = "#fee2e2";
-        calcResult.style.borderColor = "#fca5a5";
-        calcResult.style.color = "#991b1b";
-      } else {
-        const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-        const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-        statusNote = diffHrs >= 48
-          ? `✅ Còn khoảng ${Math.floor(diffHrs / 24)} ngày sử dụng.`
-          : `✅ Còn lại ${diffHrs} giờ ${diffMins} phút.`;
-        calcResult.style.background = "#e6f2ef";
-        calcResult.style.borderColor = "#bfe0d7";
-        calcResult.style.color = "#1f4e43";
+      // Clear search when switching tabs for clarity
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput.value.trim() !== '') {
+        searchInput.value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        document.getElementById('emptySearchState').classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
       }
 
-      calcResult.innerHTML = `
-        <strong>Dùng tốt nhất trước: ${formatted}</strong>
-        <span>${statusNote}</span>
-      `;
+      // Show/hide sections
+      const sections = {
+        storage: document.getElementById('sec-storage'),
+        calculator: document.getElementById('sec-calculator'),
+        feeding: document.getElementById('sec-feeding'),
+        faq: document.getElementById('sec-faq'),
+      };
+
+      if (tabName === 'all') {
+        Object.values(sections).forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        Object.entries(sections).forEach(([key, sec]) => {
+          if (key === tabName) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        });
+      }
     }
 
-    setDefaultNow();
-    updateExpiry();
-    startTimeInput.addEventListener("change", updateExpiry);
-    storageTypeSelect.addEventListener("change", updateExpiry);
+    // --- 2. LIVE SEARCH / FILTER LOGIC ---
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
 
-    // 3. Tìm kiếm nhanh
-    const searchInput = document.getElementById("searchInput");
-    const sections = document.querySelectorAll(".searchable");
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const emptySearchState = document.getElementById('emptySearchState');
 
-    searchInput.addEventListener("input", () => {
-      const q = searchInput.value.trim().toLowerCase();
-      sections.forEach((sec) => {
-        const text = (sec.innerText + " " + (sec.dataset.keywords || "")).toLowerCase();
-        sec.classList.toggle("hidden", q !== "" && !text.includes(q));
+    searchInput.addEventListener('input', function () {
+      const rawQuery = this.value.trim();
+      const query = removeVietnameseTones(rawQuery);
+
+      if (rawQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+        // Show all sections first so search scans everything
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        emptySearchState.classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+        return;
+      }
+
+      let visibleCount = 0;
+      document.querySelectorAll('.searchable-card').forEach(card => {
+        const textContent = removeVietnameseTones(card.innerText);
+        const keywords = removeVietnameseTones(card.dataset.keywords || '');
+        if (textContent.includes(query) || keywords.includes(query)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
       });
+
+      // Hide sections that have no visible cards
+      document.querySelectorAll('.content-section').forEach(sec => {
+        const hasVisibleCard = sec.querySelectorAll('.searchable-card:not(.hidden)').length > 0;
+        if (hasVisibleCard) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      if (visibleCount === 0) {
+        emptySearchState.classList.remove('hidden');
+      } else {
+        emptySearchState.classList.add('hidden');
+      }
+    });
+
+    function clearSearch() {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      switchTab('all');
+    }
+
+    // --- 3. EXPIRY CALCULATOR LOGIC ---
+    const pumpTimeInput = document.getElementById('pumpTimeInput');
+    const storageTypeSelect = document.getElementById('storageTypeSelect');
+    const calcExpiryDisplay = document.getElementById('calcExpiryDisplay');
+    const calcRemainingText = document.getElementById('calcRemainingText');
+    const calcStatusBadge = document.getElementById('calcStatusBadge');
+    const calcTipText = document.getElementById('calcTipText');
+
+    function formatDateTimeLocal(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function setNowTime() {
+      pumpTimeInput.value = formatDateTimeLocal(new Date());
+      calculateExpiry();
+    }
+
+    function calculateExpiry() {
+      if (!pumpTimeInput.value) return;
+      const startDate = new Date(pumpTimeInput.value);
+      if (isNaN(startDate.getTime())) return;
+
+      const type = storageTypeSelect.value;
+      const expiryDate = new Date(startDate.getTime());
+      let tip = '';
+
+      switch (type) {
+        case 'room_cool':
+          expiryDate.setHours(expiryDate.getHours() + 4);
+          tip = 'Nếu chưa dùng ngay, hãy cho vào ngăn mát tủ lạnh trước khi hết 4 giờ này.';
+          break;
+        case 'room_hot':
+          expiryDate.setHours(expiryDate.getHours() + 2);
+          tip = 'Thời tiết nóng trên 26°C làm vi khuẩn sinh sôi nhanh, nên cất tủ lạnh sớm nhất có thể.';
+          break;
+        case 'cooler':
+          expiryDate.setHours(expiryDate.getHours() + 24);
+          tip = 'Khi về đến nhà, có thể chuyển bình sữa vào ngăn mát hoặc ngăn đá nếu đá gel vẫn còn lạnh sâu.';
+          break;
+        case 'fridge':
+          expiryDate.setDate(expiryDate.getDate() + 4);
+          tip = 'Đặt bình ở sâu bên trong ngăn mát. Nếu chưa dùng đến, nên chuyển lên ngăn đá trước ngày thứ 4.';
+          break;
+        case 'thawed':
+          expiryDate.setHours(expiryDate.getHours() + 24);
+          tip = 'Tính từ lúc sữa rã đông hoàn toàn (không còn tinh thể đá). Tuyệt đối không cấp đông lại.';
+          break;
+        case 'freezer':
+          expiryDate.setMonth(expiryDate.getMonth() + 6);
+          tip = 'Tối ưu nhất trong 6 tháng đầu (tối đa có thể lên tới 12 tháng nếu tủ đông đạt chuẩn -18°C).';
+          break;
+        case 'leftover':
+          expiryDate.setHours(expiryDate.getHours() + 2);
+          tip = 'Sữa đã tiếp xúc với miệng bé chỉ nên để ở nhiệt độ phòng và dùng nốt trong tối đa 2 giờ.';
+          break;
+      }
+
+      // Format display string
+      const pad = (n) => String(n).padStart(2, '0');
+      const timeStr = `${pad(expiryDate.getHours())}:${pad(expiryDate.getMinutes())}`;
+      const dateStr = `${pad(expiryDate.getDate())}/${pad(expiryDate.getMonth() + 1)}/${expiryDate.getFullYear()}`;
+      calcExpiryDisplay.textContent = `${timeStr} — ${dateStr}`;
+      calcTipText.textContent = tip;
+
+      // Compare with current time
+      const now = new Date();
+      const diffMs = expiryDate.getTime() - now.getTime();
+
+      if (diffMs <= 0) {
+        calcStatusBadge.textContent = 'Đã quá hạn';
+        calcStatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        calcRemainingText.textContent = 'Không nên cho bé bú phần sữa này nữa.';
+        calcRemainingText.className = 'text-sm font-semibold text-rose-600 mt-1';
+      } else {
+        calcStatusBadge.textContent = 'Còn hạn dùng';
+        calcStatusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        calcRemainingText.className = 'text-sm font-medium text-sage-700 mt-1';
+
+        const totalMinutes = Math.floor(diffMs / 60000);
+        const days = Math.floor(totalMinutes / (60 * 24));
+        const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+        const mins = totalMinutes % 60;
+
+        if (days > 30) {
+          const months = Math.floor(days / 30);
+          const remDays = days % 30;
+          calcRemainingText.textContent = `Còn khoảng ${months} tháng ${remDays} ngày nữa.`;
+        } else if (days > 0) {
+          calcRemainingText.textContent = `Còn ${days} ngày ${hours} giờ nữa.`;
+        } else if (hours > 0) {
+          calcRemainingText.textContent = `Còn ${hours} giờ ${mins} phút nữa.`;
+        } else {
+          calcRemainingText.textContent = `Chỉ còn ${mins} phút nữa.`;
+        }
+      }
+    }
+
+    pumpTimeInput.addEventListener('change', calculateExpiry);
+    storageTypeSelect.addEventListener('change', calculateExpiry);
+
+    // --- 4. CHECKLIST RESET ---
+    function resetChecklist() {
+      document.querySelectorAll('.checklist-item').forEach(cb => {
+        cb.checked = false;
+      });
+    }
+
+    // Initialize calculator on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setNowTime();
     });
   </script>
 </body>
