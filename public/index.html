@@ -104,27 +104,6 @@
             </p>
           </div>
         </div>
-
-        <!-- Quick Actions for Family -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-          <button
-            onclick="toggleLargeText()"
-            id="fontSizeBtn"
-            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 border border-cream-200 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm"
-            title="Phóng to chữ cho ông bà dễ đọc"
-          >
-            <i data-lucide="type" class="w-4 h-4 text-sage-600"></i>
-            <span id="fontSizeLabel">Cỡ chữ: Chuẩn</span>
-          </button>
-
-          <button
-            onclick="copyLibraryLink()"
-            class="px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm shadow-sage-600/20"
-          >
-            <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span>Gửi link cho người nhà</span>
-          </button>
-        </div>
       </div>
 
       <!-- Search & Category Filter Bar -->
@@ -203,29 +182,47 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-8">
 
-    <!-- Quick Pinned Note for Family -->
-    <div class="bg-amber-50/90 border border-amber-200/80 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-start sm:items-center gap-3.5">
-        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-          <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+    <!-- Luca Age & Birthdate Counter Card -->
+    <section aria-label="Thông tin ngày sinh và tuổi của bé Luca" class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
+            <i data-lucide="baby" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 mb-1">
+              <i data-lucide="cake" class="w-3.5 h-3.5"></i> Hành trình khôn lớn của Luca
+            </div>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-800">
+              Bé Luca hôm nay được <span id="lucaAgeSummary" class="text-sage-700">-- ngày tuổi</span>
+            </h2>
+            <p id="lucaAgeSubtext" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Đang tính toán mốc thời gian...
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 class="font-display font-bold text-sm sm:text-base text-slate-800">
-            Mẹo dùng nhanh cho cả nhà
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Thêm trang này vào <strong>Màn hình chính (Add to Home Screen)</strong> trên điện thoại để mở tra cứu như một ứng dụng.
-          </p>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <!-- Solar Birthdate -->
+          <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Dương lịch</div>
+            <div class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">24/11/2026</div>
+          </div>
+
+          <!-- Lunar Birthdate -->
+          <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Âm lịch</div>
+            <div id="lucaLunarBirth" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">16/10 ÂL</div>
+          </div>
+
+          <!-- Day Counter -->
+          <div class="bg-sage-50 border border-sage-200/80 rounded-2xl px-3.5 py-2.5 text-center">
+            <div class="text-[11px] font-bold text-sage-700 uppercase tracking-wide">Số ngày tuổi</div>
+            <div id="lucaDaysBadge" class="font-display font-extrabold text-base sm:text-lg text-sage-700 mt-0.5">--</div>
+          </div>
         </div>
       </div>
-      <a
-        href="./sua-me/"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition shrink-0 shadow-sm"
-      >
-        <span>Mở nhanh: Cẩm nang sữa mẹ</span>
-        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-      </a>
-    </div>
+    </section>
 
     <!-- Empty Search State -->
     <div id="emptyState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
@@ -577,24 +574,61 @@
       filterCategory('all');
     }
 
-    // --- 2. FONT SIZE TOGGLE (FOR GRANDPARENTS) ---
-    let isLargeText = false;
-    function toggleLargeText() {
-      isLargeText = !isLargeText;
-      const htmlEl = document.documentElement;
-      const label = document.getElementById('fontSizeLabel');
-      if (isLargeText) {
-        htmlEl.style.fontSize = '18px';
-        label.textContent = 'Cỡ chữ: Lớn';
-        showToast('Đã bật cỡ chữ lớn dễ đọc');
+    // --- 2. LUCA AGE COUNTER (BIRTHDATE: 24/11/2026 SOLAR -> 16/10/2026 LUNAR) ---
+    function updateLucaAgeCounter() {
+      const birthDate = new Date(2026, 10, 24); // Month is 0-indexed: 10 = November
+      const today = new Date();
+      birthDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+
+      const diffTime = today.getTime() - birthDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+      const ageSummaryEl = document.getElementById('lucaAgeSummary');
+      const ageSubtextEl = document.getElementById('lucaAgeSubtext');
+      const daysBadgeEl = document.getElementById('lucaDaysBadge');
+      const lunarBirthEl = document.getElementById('lucaLunarBirth');
+
+      // 24/11/2026 dương lịch tương ứng ngày 16/10/2026 âm lịch (năm Bính Ngọ)
+      if (lunarBirthEl) {
+        lunarBirthEl.textContent = '16/10/2026';
+      }
+
+      if (diffDays < 0) {
+        const daysLeft = Math.abs(diffDays);
+        ageSummaryEl.textContent = `còn ${daysLeft} ngày nữa chào đời`;
+        ageSubtextEl.textContent = 'Dự sinh ngày 24/11/2026 (tức 16/10 năm Bính Ngọ)';
+        daysBadgeEl.textContent = `-${daysLeft} ngày`;
+        return;
+      }
+
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+
+      // Calculate exact calendar months & days
+      let months = (today.getFullYear() - birthDate.getFullYear()) * 12 + (today.getMonth() - birthDate.getMonth());
+      let monthAnchor = new Date(birthDate.getFullYear(), birthDate.getMonth() + months, birthDate.getDate());
+      if (monthAnchor > today) {
+        months -= 1;
+        monthAnchor = new Date(birthDate.getFullYear(), birthDate.getMonth() + months, birthDate.getDate());
+      }
+      const extraDaysAfterMonth = Math.floor((today.getTime() - monthAnchor.getTime()) / (1000 * 60 * 60 * 24));
+
+      ageSummaryEl.textContent = `${diffDays} ngày tuổi`;
+      daysBadgeEl.textContent = `${diffDays} ngày`;
+
+      if (months >= 1) {
+        ageSubtextEl.textContent = `Tương đương ${months} tháng ${extraDaysAfterMonth} ngày (${weeks} tuần ${remDays} ngày) • Năm Bính Ngọ`;
+      } else if (weeks >= 1) {
+        ageSubtextEl.textContent = `Tương đương ${weeks} tuần ${remDays} ngày • Sinh ngày 16/10 năm Bính Ngọ`;
       } else {
-        htmlEl.style.fontSize = '16px';
-        label.textContent = 'Cỡ chữ: Chuẩn';
-        showToast('Đã chuyển về cỡ chữ chuẩn');
+        ageSubtextEl.textContent = `Chào đời ngày 24/11/2026 (16/10 năm Bính Ngọ)`;
       }
     }
 
-    // --- 3. COPY LINK & TOAST HELPER ---
+    updateLucaAgeCounter();
+
+    // --- 3. TOAST HELPER ---
     let toastTimer = null;
     function showToast(message) {
       const toast = document.getElementById('toastBanner');
@@ -608,21 +642,6 @@
         toast.classList.add('hidden');
         toast.classList.remove('flex');
       }, 3200);
-    }
-
-    function copyLibraryLink() {
-      const url = window.location.href;
-      const tempInput = document.createElement('input');
-      tempInput.value = url;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Đã sao chép link thư viện để gửi cho người nhà!');
-      } catch (err) {
-        showToast('Bạn có thể sao chép đường dẫn trên thanh địa chỉ trình duyệt.');
-      }
-      document.body.removeChild(tempInput);
     }
 
     function showComingSoon(title, slug) {
