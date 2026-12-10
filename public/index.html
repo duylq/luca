@@ -146,6 +146,13 @@
           >
             Sức khỏe &amp; Y tế
           </button>
+          <button
+            onclick="filterCategory('hdsd')"
+            data-cat="hdsd"
+            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+          >
+            HDSD Thiết bị
+          </button>
         </div>
 
         <!-- Search Box -->
@@ -170,13 +177,13 @@
     </div>
   </header>
 
-  <!-- Toast Notification (for Copy Link & Upcoming Topics) -->
+  <!-- Toast Notification -->
   <div
     id="toastBanner"
     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-[92vw]"
   >
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-    <span id="toastMessage">Đã sao chép đường dẫn thư viện!</span>
+    <span id="toastMessage">Đang cập nhật chủ đề!</span>
   </div>
 
   <!-- Main Content -->
@@ -212,7 +219,7 @@
           <!-- Lunar Birthdate -->
           <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-center">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Âm lịch</div>
-            <div id="lucaLunarBirth" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">16/10 ÂL</div>
+            <div id="lucaLunarBirth" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">16/10/2026</div>
           </div>
 
           <!-- Day Counter -->
@@ -236,8 +243,15 @@
       </button>
     </div>
 
-    <!-- Topics Grid -->
-    <section aria-label="Danh sách chuyên mục">
+    <!-- Topics Grid: Baby Care Guides -->
+    <section aria-label="Danh sách chuyên mục chăm sóc bé" id="topicsSection" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+          <i data-lucide="book-heart" class="w-5 h-5 text-sage-600"></i>
+          <span>Cẩm nang chăm sóc bé</span>
+        </h2>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="topicsGrid">
 
         <!-- TOPIC 1: SỮA MẸ (ACTIVE / LIVE) -->
@@ -456,7 +470,132 @@
       </div>
     </section>
 
-    <!-- Repository Structure Guide (Helpful for maintainer) -->
+    <!-- Device User Manuals Section (HDSD Thiết Bị) -->
+    <section aria-label="Hướng dẫn sử dụng thiết bị" id="hdsdSection" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-peach-600"></i>
+            <span>Hướng Dẫn Sử Dụng Thiết Bị</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Tóm tắt cách bấm nút, vệ sinh và xử lý lỗi cho các máy chăm sóc bé trong nhà (<code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">/hdsd/</code>)
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="hdsdGrid">
+        <!-- DEVICE 1: MÁY TIỆT TRÙNG FATZBABY TIDY 3 (ACTIVE) -->
+        <a
+          href="./hdsd/may-tiet-trung/"
+          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          data-category="hdsd"
+          data-status="ready"
+          data-keywords="hdsd may tiet trung fatz fatzbaby tidy 3 fb4601hb uvc say kho"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Sẵn sàng tra cứu
+              </span>
+            </div>
+
+            <div class="text-xs font-semibold text-peach-600 uppercase tracking-wider mb-1">
+              Model FB4601HB
+            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
+              Máy Tiệt Trùng Fatzbaby Tidy 3
+            </h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              5 chế độ bấm nút (AUTO, UVC, DRY, STORAGE, YOGURT), 5 quy tắc xếp bình, vệ sinh khoang thép và xử lý lỗi E0.
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-sage-700">
+            <span>Xem hướng dẫn nhanh</span>
+            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </span>
+          </div>
+        </a>
+
+        <!-- DEVICE 2: MÁY HÂM SỮA (PLANNED) -->
+        <div
+          onclick="showComingSoon('Máy Hâm Sữa & Đun Nước', 'hdsd/may-ham-sua')"
+          class="topic-card card-hover cursor-pointer bg-white rounded-3xl p-6 border border-cream-200 hover:border-amber-300 flex flex-col justify-between"
+          data-category="hdsd"
+          data-status="upcoming"
+          data-keywords="hdsd may ham sua dun nuoc pha sua giu nhiet"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="thermometer" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                Sắp cập nhật
+              </span>
+            </div>
+
+            <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-1">
+              HDSD Thiết bị
+            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800">
+              Máy Hâm Sữa &amp; Đun Nước
+            </h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Mức nhiệt độ chuẩn khi hâm sữa mẹ, rã đông nhanh, đun nước khử clo và cách tẩy cặn canxi định kỳ.
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400">
+            <span>Thư mục dự kiến: <code class="text-slate-500">/hdsd/may-ham-sua/</code></span>
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- DEVICE 3: MÁY HÚT SỮA (PLANNED) -->
+        <div
+          onclick="showComingSoon('Máy Hút Sữa & Vệ Sinh Phụ Kiện', 'hdsd/may-hut-sua')"
+          class="topic-card card-hover cursor-pointer bg-white rounded-3xl p-6 border border-cream-200 hover:border-skysoft-600/40 flex flex-col justify-between"
+          data-category="hdsd"
+          data-status="upcoming"
+          data-keywords="hdsd may hut sua massage kich sua van chan khong"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center">
+                <i data-lucide="gauge" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                Sắp cập nhật
+              </span>
+            </div>
+
+            <div class="text-xs font-semibold text-skysoft-600 uppercase tracking-wider mb-1">
+              HDSD Thiết bị
+            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800">
+              Máy Hút Sữa &amp; Phụ Kiện
+            </h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Cách lắp phễu &amp; van chân không đúng khớp, chọn chế độ massage/hút sâu và lưu ý không tiệt trùng nhiệt dây dẫn khí.
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400">
+            <span>Thư mục dự kiến: <code class="text-slate-500">/hdsd/may-hut-sua/</code></span>
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Repository Structure Guide -->
     <section class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-7">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
@@ -474,12 +613,14 @@
 
       <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">
         <div>public/</div>
-        <div class="pl-4 text-emerald-400">├── index.html          <span class="text-slate-400"># Trang mục lục tổng hợp (trang hiện tại)</span></div>
+        <div class="pl-4 text-emerald-400">├── index.html                  <span class="text-slate-400"># Trang mục lục tổng hợp (trang hiện tại)</span></div>
         <div class="pl-4 text-emerald-400">├── sua-me/</div>
-        <div class="pl-8 text-emerald-300">└── index.html      <span class="text-slate-400"># Cẩm nang bảo quản &amp; hâm sữa mẹ (đã hoạt động)</span></div>
-        <div class="pl-4 text-slate-400">├── giac-ngu/index.html <span class="text-slate-500"># (Mở rộng sau) Lịch sinh hoạt &amp; giấc ngủ</span></div>
-        <div class="pl-4 text-slate-400">├── an-dam/index.html   <span class="text-slate-500"># (Mở rộng sau) Thực đơn &amp; nguyên tắc ăn dặm</span></div>
-        <div class="pl-4 text-slate-400">└── tiem-chung/index.html</div>
+        <div class="pl-8 text-emerald-300">└── index.html              <span class="text-slate-400"># Cẩm nang bảo quản &amp; hâm sữa mẹ (đã hoạt động)</span></div>
+        <div class="pl-4 text-emerald-400">├── hdsd/                       <span class="text-slate-400"># Nhóm hướng dẫn sử dụng các thiết bị</span></div>
+        <div class="pl-8 text-emerald-300">├── may-tiet-trung/index.html <span class="text-slate-400"># HDSD máy tiệt trùng Fatzbaby Tidy 3 (đã hoạt động)</span></div>
+        <div class="pl-8 text-slate-400">└── may-ham-sua/index.html    <span class="text-slate-500"># (Mở rộng sau) HDSD máy hâm sữa, máy hút sữa...</span></div>
+        <div class="pl-4 text-slate-400">├── giac-ngu/index.html         <span class="text-slate-500"># (Mở rộng sau) Lịch sinh hoạt &amp; giấc ngủ</span></div>
+        <div class="pl-4 text-slate-400">└── an-dam/index.html           <span class="text-slate-500"># (Mở rộng sau) Thực đơn &amp; nguyên tắc ăn dặm</span></div>
       </div>
     </section>
 
@@ -564,6 +705,18 @@
         emptyState.classList.remove('hidden');
       } else {
         emptyState.classList.add('hidden');
+      }
+
+      // Hide parent sections if all cards inside them are filtered out
+      const topicsSection = document.getElementById('topicsSection');
+      const hdsdSection = document.getElementById('hdsdSection');
+      if (topicsSection) {
+        const visibleInTopics = topicsSection.querySelectorAll('.topic-card:not(.hidden)').length;
+        topicsSection.classList.toggle('hidden', visibleInTopics === 0);
+      }
+      if (hdsdSection) {
+        const visibleInHdsd = hdsdSection.querySelectorAll('.topic-card:not(.hidden)').length;
+        hdsdSection.classList.toggle('hidden', visibleInHdsd === 0);
       }
     }
 
