@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Sinh Hoạt &amp; Giấc Ngủ | Thư Viện Bé Luca</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F8F4EC',
+              200: '#EFE6D5',
+            },
+            sage: {
+              50: '#F2F7F4',
+              100: '#E0ECE5',
+              500: '#4E8068',
+              600: '#3D6653',
+              700: '#2E4E40',
+            },
+            peach: {
+              50: '#FFF6F2',
+              100: '#FFE8DE',
+              500: '#E87A5D',
+              600: '#D16245',
+            },
+            skysoft: {
+              50: '#F0F7FF',
+              100: '#E0EFFE',
+              600: '#2563EB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      background-color: #3D6653;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(61, 102, 83, 0.25);
+    }
+    .stage-pill-active {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      border-color: #4F46E5;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F4EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          title="Quay về trang chủ Thư viện Bé Luca"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Thư viện Luca</span>
+        </a>
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+          <i data-lucide="moon-star" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
+            Lịch Sinh Hoạt &amp; Giấc Ngủ
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
+            Thời gian thức, nếp EASY &amp; nguyên tắc ngủ an toàn cho Luca
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Tìm nhanh: thời gian thức, EASY, ngáp, SIDS..."
+          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+          title="Xóa tìm kiếm"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+        <button
+          onclick="switchTab('all')"
+          data-tab="all"
+          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+        >
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          Tất cả
+        </button>
+        <button
+          onclick="switchTab('current')"
+          data-tab="current"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Giai đoạn hiện tại &amp; EASY
+        </button>
+        <button
+          onclick="switchTab('calculator')"
+          data-tab="calculator"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+          Tính giờ đi ngủ tiếp theo
+        </button>
+        <button
+          onclick="switchTab('cues')"
+          data-tab="cues"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          Tín hiệu buồn ngủ &amp; Ngày/Đêm
+        </button>
+        <button
+          onclick="switchTab('safety')"
+          data-tab="safety"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          An toàn giấc ngủ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- DYNAMIC AGE-BASED HERO BANNER -->
+    <section class="searchable-card bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-800 text-white rounded-3xl p-5 sm:p-7 shadow-lg shadow-indigo-600/15" data-keywords="do tuoi hien tai so sinh 24/11/2026 thoi gian thuc">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-indigo-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="heroAgeBadge">Bé Luca • Đang tính tuổi...</span>
+          </div>
+          <h2 id="heroStageTitle" class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
+            Giai đoạn sơ sinh (0 – 4 tuần tuổi): Ưu tiên ăn đủ &amp; ngủ nhiều
+          </h2>
+          <p id="heroStageNote" class="text-sm text-indigo-100 leading-relaxed">
+            Ở giai đoạn này, Luca chưa có đồng hồ sinh học ngày – đêm rõ rệt và thức rất ngắn. Bố mẹ và ông bà chưa cần ép giờ giấc cứng nhắc, chỉ cần canh đúng <strong>thời gian thức tối đa</strong> để bé không bị quá mệt (overtired) dẫn đến quấy khóc khó vào giấc.
+          </p>
+        </div>
+
+        <!-- Key Metrics for Current Age -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Thức tối đa</div>
+            <div id="metricWakeWindow" class="font-display font-extrabold text-lg sm:text-xl text-amber-300 mt-1">35–45p</div>
+            <div class="text-[11px] text-indigo-200 mt-0.5">tính cả giờ bú</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Tổng ngủ/ngày</div>
+            <div id="metricTotalSleep" class="font-display font-extrabold text-lg sm:text-xl text-emerald-300 mt-1">15–17h</div>
+            <div class="text-[11px] text-indigo-200 mt-0.5">chia 5–7 giấc</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Chu kỳ cữ</div>
+            <div id="metricCycle" class="font-display font-extrabold text-lg sm:text-xl text-white mt-1">2.5–3h</div>
+            <div class="text-[11px] text-indigo-200 mt-0.5">nếp EASY 3</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa khác như "thời gian thức", "EASY", "vỗ ợ hơi", "quấn chũn" hoặc "ngủ đêm".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+        Xem lại toàn bộ hướng dẫn
+      </button>
+    </div>
+
+    <!-- SECTION 1: CURRENT STAGE & EASY RHYTHM -->
+    <section id="sec-current" class="content-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Nhịp sinh hoạt gợi ý
+          </span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+            Nếp sinh hoạt E.A.S.Y theo từng mốc tháng tuổi
+          </h2>
+        </div>
+        <p class="text-xs text-slate-500">Tự động chọn mốc tuổi hiện tại của Luca (có thể bấm xem trước các mốc sau)</p>
+      </div>
+
+      <!-- Stage Switcher Card -->
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm" data-keywords="easy 3 easy 3.5 easy 4 thoi gian thuc ngu ngay">
+        <div class="flex flex-wrap gap-2 pb-4 border-b border-cream-200" id="stageSelector">
+          <button type="button" onclick="selectStage('w0_4')" data-stage="w0_4" class="stage-pill stage-pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            0 – 4 tuần (Hiện tại)
+          </button>
+          <button type="button" onclick="selectStage('w5_8')" data-stage="w5_8" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            5 – 8 tuần (1–2 tháng)
+          </button>
+          <button type="button" onclick="selectStage('m2_4')" data-stage="m2_4" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            2 – 4 tháng
+          </button>
+          <button type="button" onclick="selectStage('m4_6')" data-stage="m4_6" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            4 – 6 tháng
+          </button>
+        </div>
+
+        <div id="stageDetailBox" class="mt-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 4 Steps of E.A.S.Y Explained Simply for Grandparents -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="eat an bu sua ngay sau khi thuc day">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-2xl bg-peach-50 text-peach-600 font-display font-extrabold text-xl flex items-center justify-center">E</span>
+            <span class="text-xs font-semibold text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">Eat • Ăn</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-slate-800">Cho bú ngay khi mới thức</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Khi Luca mở mắt tỉnh dậy, thay bỉm nhanh nếu ướt rồi cho bé bú ngay lúc bé tỉnh táo nhất để bé bú được no cữ, tránh vừa bú vừa ngủ gật.
+          </p>
+        </div>
+
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="activity hoat dong vo o hoi tummy time tro chuyen">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 font-display font-extrabold text-xl flex items-center justify-center">A</span>
+            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Activity • Hoạt động</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-slate-800">Vỗ ợ hơi &amp; tương tác nhẹ</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Bế vác <strong>vỗ ợ hơi 10–15 phút</strong> sau bú. Thời gian còn lại cho bé nằm chơi, nhìn mặt bố mẹ, nghe hát hoặc tập nằm sấp (tummy time) 2–3 phút.
+          </p>
+        </div>
+
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="sleep ngu ngay nap ngu dem quan chun tieng on trang">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 font-display font-extrabold text-xl flex items-center justify-center">S</span>
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Sleep • Ngủ</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-slate-800">Đặt ngủ đúng cửa sổ thức</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Ngay khi thấy dấu hiệu buồn ngủ đầu tiên (hoặc gần chạm mốc <strong>35–45 phút</strong>), quấn chũn nhẹ, kéo rèm giảm sáng và đặt bé xuống nôi/cũi.
+          </p>
+        </div>
+
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="your time thoi gian cua me nghi ngoi vat sua">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-600 font-display font-extrabold text-xl flex items-center justify-center">Y</span>
+            <span class="text-xs font-semibold text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full">Your time • Nghỉ ngơi</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-slate-800">Thời gian mẹ chợp mắt</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Khi Luca ngủ yên, mẹ tranh thủ ngủ bù, ăn uống hoặc vắt sữa. Đừng cố dọn dẹp việc nhà trong giai đoạn ở cữ này nhé!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE NEXT NAP CALCULATOR -->
+    <section id="sec-calculator" class="content-section">
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh gio di ngu nap tiep theo thuc day luc may gio">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-cream-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-3 py-1 rounded-full">
+              <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i> Công cụ canh giấc cho cả nhà
+            </span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+              Tính khung giờ cho Luca đi ngủ tiếp theo
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Nhập giờ bé vừa mở mắt thức dậy để biết thời điểm vàng bắt đầu dỗ ngủ (tránh để bé thức quá giấc).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6 items-center">
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <label for="wakeTimeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                1. Giờ Luca vừa thức dậy (kết thúc giấc trước)
+              </label>
+              <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                <input
+                  type="time"
+                  id="wakeTimeInput"
+                  class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                />
+                <button
+                  type="button"
+                  onclick="setCurrentWakeTime()"
+                  class="px-3.5 py-2.5 bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold rounded-xl transition shrink-0"
+                >
+                  Lấy giờ hiện tại
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="wakeWindowSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                2. Thời gian thức phù hợp độ tuổi của Luca
+              </label>
+              <select
+                id="wakeWindowSelect"
+                class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+              >
+                <option value="35-45" selected>0 – 4 tuần tuổi (Hiện tại): 35 – 45 phút</option>
+                <option value="45-60">5 – 8 tuần tuổi: 45 – 60 phút</option>
+                <option value="60-90">2 – 4 tháng tuổi: 60 – 90 phút</option>
+                <option value="90-120">4 – 6 tháng tuổi: 90 – 120 phút</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Result Box -->
+          <div class="md:col-span-5 bg-indigo-50 rounded-2xl p-5 border border-indigo-100 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Khung giờ vàng đặt bé ngủ</span>
+              <div id="napWindowDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mt-2">
+                --:-- – --:--
+              </div>
+              <p id="windDownText" class="text-sm font-medium text-indigo-700 mt-1.5">
+                Đang tính toán...
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-indigo-200/70 text-xs text-slate-600 leading-relaxed">
+              💡 Thời gian thức này <strong>đã bao gồm cả lúc cho bú và vỗ ợ hơi</strong>. Hãy bế vào phòng tối trước mốc giờ trên khoảng 5–10 phút.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SLEEPY CUES & DAY/NIGHT DIFFERENTIATION -->
+    <section id="sec-cues" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Sleepy Cues -->
+      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-6 border border-cream-200 space-y-4" data-keywords="tin hieu buon ngu ngap duoi mat uon lung quay khoc">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Nhận biết tín hiệu buồn ngủ</h3>
+            <p class="text-xs text-slate-500">Đặt ngủ ở "Đèn xanh" sẽ dễ ngủ hơn rất nhiều so với "Đèn đỏ"</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">🟢 Đèn xanh — Buồn ngủ sớm (Đặt ngủ ngay!)</div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Ánh mắt lơ đãng nhìn xa xăm, giảm hứng thú chơi, chớp mắt chậm, <strong>lông mày hơi ửng đỏ</strong>, quay mặt đi chỗ khác.
+            </p>
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+            <div class="text-xs font-extrabold uppercase text-amber-700 mb-1">🟡 Đèn vàng — Đang buồn ngủ (Cần dỗ nhanh)</div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              <strong>Ngáp liên tục</strong>, dụi mắt, kéo tai, mút tay chùn chụt, rúc đầu vào ngực người bế.
+            </p>
+          </div>
+
+          <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
+            <div class="text-xs font-extrabold uppercase text-rose-700 mb-1">🔴 Đèn đỏ — Quá mệt / Quá giấc (Khó ngủ)</div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Khóc thét, <strong>ưỡn cong lưng</strong>, vung tay chân loạn xạ, gồng cứng người. Lúc này cơ thể tiết hormone căng thẳng (cortisol) khiến bé càng mệt càng khó ngủ — cần bế vỗ trấn an bình tĩnh lại rồi mới đặt.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day vs Night Rhythm for Newborns -->
+      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-6 border border-cream-200 space-y-4" data-keywords="phan biet ngay dem ngu dem thuc dem danh thuc bu">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sun-moon" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-800">Giúp bé phân biệt Ngày &amp; Đêm</h3>
+            <p class="text-xs text-slate-500">Trẻ sơ sinh thường nhầm lẫn ngày – đêm trong 3–4 tuần đầu</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
+            <h4 class="font-bold text-sm text-amber-700 flex items-center gap-1.5">
+              <i data-lucide="sun" class="w-4 h-4"></i> Ban ngày (06:30 – 19:00)
+            </h4>
+            <ul class="text-sm text-slate-600 mt-1.5 space-y-1 leading-relaxed">
+              <li>• Mở rèm đón <strong>ánh sáng tự nhiên</strong> vào phòng ngay khi bé thức dậy buổi sáng.</li>
+              <li>• Trò chuyện, hát cho bé nghe và sinh hoạt bình thường (không cần giữ yên lặng tuyệt đối).</li>
+              <li>• Nếu giấc ngủ ngày kéo dài quá <strong>2.5 – 3 giờ</strong>, nhẹ nhàng đánh thức bé dậy bú để bé không dồn cữ ăn sang ban đêm.</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-4">
+            <h4 class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4"></i> Ban đêm (19:00 – 06:30 sáng hôm sau)
+            </h4>
+            <ul class="text-sm text-slate-300 mt-1.5 space-y-1 leading-relaxed">
+              <li>• Giữ phòng <strong>tối và yên tĩnh</strong>; chỉ bật đèn ngủ ánh sáng vàng/đỏ rất mờ khi thay bỉm hoặc cho bú đêm.</li>
+              <li>• <strong>Không nói chuyện đùa giỡn</strong> hay nhìn thẳng mắt kích thích bé tỉnh táo vào cữ bú đêm.</li>
+              <li>• Thay bỉm trước khi cho bú (hoặc chỉ thay khi bé đi nặng) để bé bú xong là ngủ tiếp ngay.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SAFE SLEEP CHECKLIST (ABC OF SAFE SLEEP) -->
+    <section id="sec-safety" class="content-section">
+      <div class="searchable-card bg-sage-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-sage-600/15" data-keywords="ngu an toan nam ngua phong chong dot tu sids nhiet do phong 26 do">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-white/15">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-200 bg-white/10 px-3 py-1 rounded-full">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Khuyến nghị của Viện Hàn lâm Nhi khoa (AAP)
+            </span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl mt-2">
+              5 nguyên tắc vàng đảm bảo giấc ngủ an toàn cho Luca
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <h3 class="font-display font-bold text-base text-emerald-300">1. Luôn đặt bé NẰM NGỬA</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              Đặt bé nằm ngửa hoàn toàn trên mặt nệm phẳng, chắc chắn cho cả giấc ngày và giấc đêm. Không đặt bé nằm sấp hoặc nằm nghiêng khi ngủ không có người quan sát trực tiếp.
+            </p>
+          </div>
+
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <h3 class="font-display font-bold text-base text-emerald-300">2. Mặt cũi/nôi trống thoáng</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              <strong>Không để gối đầu, chăn bông dày, thú nhồi bông, khăn xô hay quây cũi</strong> quanh nơi bé ngủ để tránh nguy cơ che mũi miệng gây ngạt thở.
+            </p>
+          </div>
+
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <h3 class="font-display font-bold text-base text-emerald-300">3. Nhiệt độ phòng 25°C – 27°C</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              Trẻ sơ sinh dễ bị quá nóng nếu ủ quá kỹ. Kiểm tra bằng cách sờ <strong>sau gáy hoặc lưng bé</strong>: ấm khô là vừa đủ; nếu ẩm mồ hôi là bé đang nóng.
+            </p>
+          </div>
+
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <h3 class="font-display font-bold text-base text-emerald-300">4. Quấn chũn / Nhộng đúng cách</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              Quấn chũn giúp giảm giật mình phản xạ Moro ở trẻ sơ sinh, nhưng phần hông và chân phải đủ rộng để bé co duỗi tự nhiên (ngừng quấn khi bé có dấu hiệu tập lẫy).
+            </p>
+          </div>
+
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <h3 class="font-display font-bold text-base text-emerald-300">5. Ngủ chung phòng, riêng giường</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              Đặt cũi/nôi của Luca cạnh giường bố mẹ trong ít nhất 6 tháng đầu giúp tiện cho bú đêm và quan sát nhịp thở của con an toàn nhất.
+            </p>
+          </div>
+
+          <div class="bg-amber-400/20 rounded-2xl p-4 border border-amber-300/30">
+            <h3 class="font-display font-bold text-base text-amber-200">⚠️ Lưu ý khi bé ngủ trên nôi rung / ghế</h3>
+            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
+              Nếu bé ngủ thiếp đi trên ghế rung, xe đẩy hoặc địu, hãy bế chuyển bé đặt nằm ngửa lại trên mặt nệm phẳng càng sớm càng tốt để giữ thẳng đường thở.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cream-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Tham khảo hướng dẫn giấc ngủ an toàn từ Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP) &amp; nhịp sinh học trẻ nhỏ.</p>
+      <a href="../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+        <span>Luca Family — Về trang chủ thư viện</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // --- 1. DYNAMIC AGE DETECTION FOR LUCA (DOB: 24/11/2026) ---
+    function initLucaSleepAge() {
+      const birthDate = new Date(2026, 10, 24); // 24/11/2026
+      const today = new Date();
+      birthDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+
+      const diffDays = Math.max(0, Math.floor((today.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24)));
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+
+      const badgeEl = document.getElementById('heroAgeBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `Bé Luca • ${diffDays} ngày tuổi (${weeks} tuần ${remDays} ngày)`;
+      }
+
+      // Auto-select matching developmental stage
+      let autoStage = 'w0_4';
+      let wakeVal = '35-45';
+      if (diffDays > 120) {
+        autoStage = 'm4_6';
+        wakeVal = '90-120';
+      } else if (diffDays > 60) {
+        autoStage = 'm2_4';
+        wakeVal = '60-90';
+      } else if (diffDays > 28) {
+        autoStage = 'w5_8';
+        wakeVal = '45-60';
+      }
+
+      selectStage(autoStage);
+      const wakeSelect = document.getElementById('wakeWindowSelect');
+      if (wakeSelect) {
+        wakeSelect.value = wakeVal;
+      }
+    }
+
+    // --- 2. STAGE DATA & SELECTOR ---
+    const stageData = {
+      w0_4: {
+        title: 'Giai đoạn 0 – 4 tuần tuổi (Sơ sinh • Hiện tại của Luca)',
+        rhythm: 'Nếp gợi ý: EASY 3 (Chu kỳ lặp lại mỗi 2.5 – 3 giờ)',
+        wakeWindow: '35 – 45 phút (tính cả thời gian bú và vỗ ợ hơi)',
+        dayNaps: '5 – 7 giấc ngủ ngắn trong ngày (mỗi giấc từ 45 phút đến 2.5 giờ)',
+        nightSleep: 'Ngủ đêm ngắt quãng, thức dậy bú mỗi 2.5 – 3.5 giờ/lần',
+        schedule: [
+          { phase: 'E (Ăn)', duration: '20 – 30 phút', detail: 'Cho bú sữa mẹ ngay khi thức dậy. Cho bé bú đủ no cả 2 bên hoặc hết cữ bình.' },
+          { phase: 'A (Hoạt động)', duration: '10 – 15 phút', detail: 'Vỗ ợ hơi kỹ, thay bỉm nếu cần, ôm ấp trò chuyện nhẹ nhàng.' },
+          { phase: 'S (Ngủ)', duration: '1.5 – 2 giờ', detail: 'Quấn chũn nhẹ, đặt nằm ngửa trong phòng giảm sáng khi vừa chạm mốc 40–45p thức.' },
+        ],
+        tip: 'Ở tuần thứ 2–3, bé có thể trải qua đợt tăng trưởng nhảy vọt (growth spurt) nên đòi bú dày hơn. Bố mẹ cứ đáp ứng theo nhu cầu của con nhé!'
+      },
+      w5_8: {
+        title: 'Giai đoạn 5 – 8 tuần tuổi (1 – 2 tháng)',
+        rhythm: 'Nếp gợi ý: EASY 3 (Chu kỳ mỗi 3 giờ)',
+        wakeWindow: '45 – 60 phút',
+        dayNaps: '4 – 5 giấc ngủ ngày',
+        nightSleep: 'Bắt đầu có 1 giấc ngủ đêm kéo dài được 4 – 5 tiếng liên tục',
+        schedule: [
+          { phase: 'E (Ăn)', duration: '20 – 25 phút', detail: 'Bé bú hiệu quả và nhanh hơn tháng đầu.' },
+          { phase: 'A (Hoạt động)', duration: '25 – 35 phút', detail: 'Vỗ ợ hơi, tập nằm sấp (tummy time) 5 phút, nhìn thẻ kích thích thị giác đen trắng.' },
+          { phase: 'S (Ngủ)', duration: '1.5 – 2 giờ', detail: 'Thiết lập trình tự đi ngủ cố định buổi tối (tắm ấm -> massage -> bú -> ngủ).' },
+        ],
+        tip: 'Tuần thứ 6 thường là đỉnh điểm của "khóc dạ đề" chiều tối (witching hour). Hãy giữ không gian yên tĩnh, quấn chũn và bật tiếng ồn trắng.'
+      },
+      m2_4: {
+        title: 'Giai đoạn 2 – 4 tháng tuổi',
+        rhythm: 'Nếp gợi ý: EASY 3.5 hoặc EASY 4',
+        wakeWindow: '60 – 90 phút',
+        dayNaps: '3 – 4 giấc ngủ ngày (3 giấc dài + 1 giấc ngắn cuối chiều)',
+        nightSleep: 'Giấc đêm dài hơn (6 – 8 tiếng), giảm còn 1–2 cữ bú đêm',
+        schedule: [
+          { phase: 'E (Ăn)', duration: '15 – 20 phút', detail: 'Lượng sữa mỗi cữ tăng lên, khoảng cách giữa các cữ giãn ra 3.5 – 4 giờ.' },
+          { phase: 'A (Hoạt động)', duration: '45 – 65 phút', detail: 'Bé biết hóng chuyện, cười thành tiếng, tập lẫy và cầm nắm đồ chơi.' },
+          { phase: 'S (Ngủ)', duration: '1.5 – 2 giờ', detail: 'Bắt đầu tập cho bé tự trấn an (mút tay, quay đầu tìm tư thế thoải mái) trước khi bế hỗ trợ.' },
+        ],
+        tip: 'Khi bé bắt đầu có dấu hiệu tập lật/lẫy, hãy chuyển từ quấn chũn chặt sang túi ngủ hở tay (nhộng chũn mở tay) để đảm bảo an toàn.'
+      },
+      m4_6: {
+        title: 'Giai đoạn 4 – 6 tháng tuổi',
+        rhythm: 'Nếp gợi ý: EASY 4 (Chu kỳ mỗi 4 giờ)',
+        wakeWindow: '90 – 120 phút (1.5 – 2 giờ)',
+        dayNaps: '3 giấc ngủ ngày ổn định (sáng, trưa, chiều)',
+        nightSleep: 'Ngủ đêm 10 – 12 tiếng (có thể còn 0 – 1 cữ bú đêm)',
+        schedule: [
+          { phase: 'E (Ăn)', duration: '15 – 20 phút', detail: '4 – 5 cữ sữa chính ban ngày (chuẩn bị làm quen ăn dặm khi tròn 6 tháng).' },
+          { phase: 'A (Hoạt động)', duration: '75 – 95 phút', detail: 'Lẫy thành thạo, chơi thảm vận động, đọc sách vải cùng bố mẹ.' },
+          { phase: 'S (Ngủ)', duration: '1.5 – 2 giờ', detail: 'Giấc chiều cuối ngày thường ngắn khoảng 30–45 phút để không ảnh hưởng giờ ngủ tối (19:30).' },
+        ],
+        tip: 'Khoảng tháng thứ 4 có thể xuất hiện "khủng hoảng giấc ngủ 4 tháng" (sleep regression) do cấu trúc giấc ngủ chuyển sang giống người lớn — cứ kiên trì giữ nếp sinh hoạt cũ.'
+      }
+    };
+
+    function selectStage(key) {
+      document.querySelectorAll('.stage-pill').forEach(btn => {
+        if (btn.dataset.stage === key) {
+          btn.classList.add('stage-pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-700');
+        } else {
+          btn.classList.remove('stage-pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-700');
+        }
+      });
+
+      const d = stageData[key];
+      const box = document.getElementById('stageDetailBox');
+      const stepsHtml = d.schedule.map(s => `
+        <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-display font-bold text-sm text-indigo-700">${s.phase}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-cream-200">${s.duration}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.detail}</p>
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 space-y-3">
+            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">${d.rhythm}</span>
+            <h3 class="font-display font-extrabold text-lg text-slate-800">${d.title}</h3>
+            <ul class="text-sm text-slate-600 space-y-1.5">
+              <li>• <strong>Thời gian thức:</strong> <span class="text-indigo-700 font-bold">${d.wakeWindow}</span></li>
+              <li>• <strong>Giấc ngủ ngày:</strong> ${d.dayNaps}</li>
+              <li>• <strong>Giấc ngủ đêm:</strong> ${d.nightSleep}</li>
+            </ul>
+            <div class="bg-sage-50 border border-sage-100 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              💡 ${d.tip}
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-2.5">
+            ${stepsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 3. NEXT NAP WINDOW CALCULATOR ---
+    const wakeTimeInput = document.getElementById('wakeTimeInput');
+    const wakeWindowSelect = document.getElementById('wakeWindowSelect');
+    const napWindowDisplay = document.getElementById('napWindowDisplay');
+    const windDownText = document.getElementById('windDownText');
+
+    function formatTimeHHMM(date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function setCurrentWakeTime() {
+      wakeTimeInput.value = formatTimeHHMM(new Date());
+      calculateNextNap();
+    }
+
+    function calculateNextNap() {
+      if (!wakeTimeInput.value) return;
+      const [hh, mm] = wakeTimeInput.value.split(':').map(Number);
+      if (isNaN(hh) || isNaN(mm)) return;
+
+      const [minMins, maxMins] = wakeWindowSelect.value.split('-').map(Number);
+
+      const base = new Date();
+      base.setHours(hh, mm, 0, 0);
+
+      const startNap = new Date(base.getTime() + minMins * 60000);
+      const endNap = new Date(base.getTime() + maxMins * 60000);
+      const windDown = new Date(startNap.getTime() - 10 * 60000);
+
+      napWindowDisplay.textContent = `${formatTimeHHMM(startNap)} – ${formatTimeHHMM(endNap)}`;
+      windDownText.textContent = `Bắt đầu quấn chũn, hạ ánh sáng vào khoảng ${formatTimeHHMM(windDown)}.`;
+    }
+
+    wakeTimeInput.addEventListener('change', calculateNextNap);
+    wakeWindowSelect.addEventListener('change', calculateNextNap);
+
+    // --- 4. TAB SWITCHING & SEARCH ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput.value.trim() !== '') {
+        searchInput.value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        document.getElementById('emptySearchState').classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
+      }
+
+      const sections = {
+        current: document.getElementById('sec-current'),
+        calculator: document.getElementById('sec-calculator'),
+        cues: document.getElementById('sec-cues'),
+        safety: document.getElementById('sec-safety'),
+      };
+
+      if (tabName === 'all') {
+        Object.values(sections).forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        Object.entries(sections).forEach(([key, sec]) => {
+          sec.classList.toggle('hidden', key !== tabName);
+        });
+      }
+    }
+
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const emptySearchState = document.getElementById('emptySearchState');
+
+    searchInput.addEventListener('input', function () {
+      const rawQuery = this.value.trim();
+      const query = removeVietnameseTones(rawQuery);
+
+      if (rawQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        emptySearchState.classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+        return;
+      }
+
+      let visibleCount = 0;
+      document.querySelectorAll('.searchable-card').forEach(card => {
+        const textContent = removeVietnameseTones(card.innerText);
+        const keywords = removeVietnameseTones(card.dataset.keywords || '');
+        if (textContent.includes(query) || keywords.includes(query)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.content-section').forEach(sec => {
+        const hasVisibleCard = sec.querySelectorAll('.searchable-card:not(.hidden)').length > 0;
+        sec.classList.toggle('hidden', !hasVisibleCard);
+      });
+
+      emptySearchState.classList.toggle('hidden', visibleCount > 0);
+    });
+
+    function clearSearch() {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      switchTab('all');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initLucaSleepAge();
+      setCurrentWakeTime();
+    });
+  </script>
+</body>
+</html>
