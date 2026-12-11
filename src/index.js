@@ -1,9 +1,18 @@
 export default {
   async fetch(request, env) {
-    // Mật khẩu mặc định (khuyên dùng Secret biến môi trường FAMILY_PASS trên Cloudflare)
-    // const PASS = env.FAMILY_PASS || "luca2026";
-    const PASS = env.FAMILY_PASS;
-    // Secret dùng để ký token cookie (tự động dùng biến COOKIE_SECRET nếu có)
+    // 1. Đọc biến FAMILY_PASS từ Cloudflare Secrets (tự động cắt khoảng trắng thừa nếu có)
+    const rawPass = env.FAMILY_PASS;
+    if (!rawPass || String(rawPass).trim() === "") {
+      return new Response(
+        "Lỗi cấu hình: Worker chưa nhận được biến FAMILY_PASS trên Cloudflare Dashboard.",
+        {
+          status: 500,
+          headers: { "Content-Type": "text/plain; charset=UTF-8" },
+        }
+      );
+    }
+
+    const PASS = String(rawPass).trim();
     const SECRET = env.COOKIE_SECRET || `luca-family-secret-${PASS}`;
     const COOKIE_NAME = "luca_family_auth";
 
