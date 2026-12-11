@@ -1,7 +1,8 @@
 export default {
   async fetch(request, env) {
     // Mật khẩu mặc định (khuyên dùng Secret biến môi trường FAMILY_PASS trên Cloudflare)
-    const PASS = env.FAMILY_PASS || "luca2026";
+    // const PASS = env.FAMILY_PASS || "luca2026";
+    const PASS = env.FAMILY_PASS;
     // Secret dùng để ký token cookie (tự động dùng biến COOKIE_SECRET nếu có)
     const SECRET = env.COOKIE_SECRET || `luca-family-secret-${PASS}`;
     const COOKIE_NAME = "luca_family_auth";
