@@ -304,7 +304,7 @@ function renderLoginPage({ hasError, targetPath }) {
       </div>
       <div class="badge">🔒 Khu vực nội bộ gia đình</div>
       <h1>Thư Viện Của Bé Luca</h1>
-      <p class="subtitle">Nhập mật khẩu gia đình để xem cẩm nang chăm sóc và hướng dẫn sử dụng.</p>
+      <p class="subtitle">Vui lòng nhập mật khẩu gia đình.</p>
     </div>
 
     ${
