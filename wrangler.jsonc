@@ -1,7 +1,9 @@
 {
   "name": "luca",
-  "compatibility_date": "2026-12-09",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   }
 }
