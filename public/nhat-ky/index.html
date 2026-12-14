@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật Ký &amp; Thống Kê Của Luca — Thư Viện Bé Luca</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: { 50: '#FDFBF7', 100: '#F8F4EC', 200: '#EFE6D5' },
+            sage: { 50: '#F2F7F4', 100: '#E0ECE5', 500: '#4E8068', 600: '#3D6653', 700: '#2E4E40' },
+            peach: { 50: '#FFF6F2', 100: '#FFE8DE', 500: '#E87A5D', 600: '#D16245' },
+            skysoft: { 50: '#F0F7FF', 100: '#E0EFFE', 600: '#2563EB' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FDFBF7; color: #1E293B; -webkit-tap-highlight-color: transparent; }
+    .pill-active { background-color: #3D6653; color: #FFFFFF; box-shadow: 0 4px 12px rgba(61, 102, 83, 0.22); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F4EC; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+          title="Quay về trang chủ Thư viện Luca"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4 text-sage-600"></i>
+          <span>Thư viện Luca</span>
+        </a>
+
+        <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 shrink-0">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-lg sm:text-xl text-slate-800 leading-tight">
+            Nhật Ký &amp; Thống Kê Luca
+          </h1>
+          <p id="dataSourceBadge" class="text-xs text-slate-500">
+            Đang kiểm tra dữ liệu từ app embé...
+          </p>
+        </div>
+      </div>
+
+      <!-- Import JSON Button -->
+      <div class="flex items-center gap-2">
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+        <button
+          type="button"
+          onclick="document.getElementById('jsonFileInput').click()"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Nạp file embé (.json)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Empty / Fallback State when no JSON loaded yet -->
+    <div id="noDataState" class="hidden bg-white rounded-3xl border border-cream-200 p-8 sm:p-10 text-center space-y-4">
+      <div class="w-16 h-16 rounded-3xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto">
+        <i data-lucide="file-json" class="w-8 h-8"></i>
+      </div>
+      <div class="max-w-md mx-auto">
+        <h2 class="font-display font-bold text-xl text-slate-800">Chưa có dữ liệu nhật ký</h2>
+        <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+          Hãy chọn tệp <code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">embe-YYYY-MM-DD.json</code> xuất từ ứng dụng <strong>embé</strong>, hoặc đặt tệp tại <code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">public/data/embe.json</code> trên GitHub để tự động tải cho cả nhà.
+        </p>
+      </div>
+      <button
+        type="button"
+        onclick="document.getElementById('jsonFileInput').click()"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-md transition"
+      >
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>Chọn tệp JSON từ máy</span>
+      </button>
+    </div>
+
+    <!-- Dashboard Content (Hidden until data loaded) -->
+    <div id="dashboardContent" class="hidden space-y-6">
+
+      <!-- Date Selector & Profile Strip -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
+            <i data-lucide="baby" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="babyNameTitle" class="font-display font-extrabold text-lg text-slate-800">Bé Luca</h2>
+              <span id="babyVitalsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70">
+                2.66 kg • 46 cm
+              </span>
+            </div>
+            <p id="exportMetaText" class="text-xs text-slate-500 mt-0.5">
+              Cập nhật lần cuối: --
+            </p>
+          </div>
+        </div>
+
+        <!-- Date Navigation -->
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <button
+            type="button"
+            onclick="changeDay(-1)"
+            class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slate-700 transition"
+            title="Ngày trước đó"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <select
+            id="dateSelect"
+            onchange="renderSelectedDate()"
+            class="px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          ></select>
+          <button
+            type="button"
+            onclick="changeDay(1)"
+            class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slate-700 transition"
+            title="Ngày tiếp theo"
+          >
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily KPI Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Milk -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Tổng sữa bú</span>
+            <div class="w-9 h-9 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center">
+              <i data-lucide="milk" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiMilkTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0 ml</div>
+          <p id="kpiMilkDetail" class="text-xs text-slate-500 mt-1.5">0 cữ bình • 0 phút ti mẹ</p>
+        </div>
+
+        <!-- Total Sleep -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Tổng giấc ngủ</span>
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="moon" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiSleepTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0g 00p</div>
+          <p id="kpiSleepDetail" class="text-xs text-slate-500 mt-1.5">0 giấc ngủ trong ngày</p>
+        </div>
+
+        <!-- Diapers -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Thay tã</span>
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiDiaperTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0 lần</div>
+          <p id="kpiDiaperDetail" class="text-xs text-slate-500 mt-1.5">0 tã ướt • 0 tã bẩn</p>
+        </div>
+
+        <!-- Milk Breakdown -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-peach-600">Tỷ lệ sữa</span>
+            <div class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center">
+              <i data-lucide="pie-chart" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiMilkRatio" class="font-display font-extrabold text-lg sm:text-xl text-slate-800 mt-1">--</div>
+          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden flex mt-2.5">
+            <div id="barBreastMilk" class="bg-emerald-500 h-full transition-all" style="width: 0%"></div>
+            <div id="barMixed" class="bg-amber-400 h-full transition-all" style="width: 0%"></div>
+            <div id="barFormula" class="bg-sky-500 h-full transition-all" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Sữa mẹ / Pha / Công thức</p>
+        </div>
+      </section>
+
+      <!-- 7-Day Trend Chart + Milestones & Meds -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 7-Day Milk & Sleep Bar Chart -->
+        <section class="lg:col-span-7 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
+                Xu hướng lượng sữa &amp; giấc ngủ (7 ngày gần nhất)
+              </h3>
+              <p class="text-xs text-slate-500">Bấm vào từng cột ngày để xem chi tiết nhật ký ngày đó</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600 shrink-0">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage-600"></span> Sữa (ml)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span> Ngủ (giờ)</span>
+            </div>
+          </div>
+
+          <div id="weeklyChart" class="grid grid-cols-7 gap-2 items-end h-44 pt-4 border-b border-cream-200 pb-2"></div>
+        </section>
+
+        <!-- Medication Schedules & Baby Milestones -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+              <i data-lucide="pill" class="w-5 h-5 text-peach-600"></i>
+              Vitamin &amp; Cột mốc của Luca
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Đồng bộ từ lịch nhắc và ghi nhận phát triển</p>
+          </div>
+
+          <!-- Active Med Schedules -->
+          <div id="medScheduleList" class="space-y-2"></div>
+
+          <!-- Milestones & Vaccines -->
+          <div class="pt-3 border-t border-cream-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tiêm chủng &amp; Cột mốc đã ghi</div>
+            <div id="milestoneList" class="space-y-2"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Daily Activity Timeline -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
+              Chi tiết hoạt động trong ngày
+            </h3>
+            <p id="timelineSubtitle" class="text-xs text-slate-500">Sắp xếp theo thứ tự thời gian</p>
+          </div>
+
+          <!-- Type Filter Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <button onclick="setTypeFilter('all')" data-type="all" class="type-pill pill-active px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Tất cả</button>
+            <button onclick="setTypeFilter('feed')" data-type="feed" class="type-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition shrink-0">🍼 Bú sữa</button>
+            <button onclick="setTypeFilter('sleep')" data-type="sleep" class="type-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition shrink-0">😴 Giấc ngủ</button>
+            <button onclick="setTypeFilter('diaper')" data-type="diaper" class="type-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition shrink-0">🧷 Thay tã</button>
+            <button onclick="setTypeFilter('other')" data-type="other" class="type-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition shrink-0">✨ Khác</button>
+          </div>
+        </div>
+
+        <div id="activityTimeline" class="divide-y divide-cream-100"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Dữ liệu đồng bộ từ ứng dụng <strong>embé: Baby Tracker</strong>.</p>
+      <a href="../" class="text-sage-700 font-semibold hover:underline">← Quay về Trang Chủ Thư Viện Luca</a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const STORAGE_KEY = 'luca_embe_master_json_v1';
+    let parsedState = null;
+    let availableDates = [];
+    let currentTypeFilter = 'all';
+
+    // Format helpers (GMT+7 / local)
+    function toLocalDateKey(ms) {
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDisplayDate(dateKey) {
+      const [y, m, d] = dateKey.split('-');
+      const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+      const days = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      return `${days[dateObj.getDay()]}, ${d}/${m}/${y}`;
+    }
+
+    function formatTime(ms) {
+      if (!ms) return 'Đang diễn ra';
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDuration(ms) {
+      if (!ms || ms <= 0) return '0p';
+      const totalMins = Math.round(ms / 60000);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (h > 0) return `${h}g ${String(m).padStart(2, '0')}p`;
+      return `${m} phút`;
+    }
+
+    function minutesToHHMM(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    // Process raw embé JSON
+    function processEmbeJson(raw) {
+      if (!raw || !Array.isArray(raw.activities)) {
+        throw new Error('Định dạng tệp không hợp lệ (thiếu danh sách activities).');
+      }
+
+      const memberMap = {};
+      (raw.members || []).forEach(m => {
+        if (m.id && m.data) memberMap[m.id] = m.data.name || 'Thành viên';
+      });
+      if (raw.account && raw.account.id) {
+        memberMap[raw.account.id] = raw.account.displayName || memberMap[raw.account.id] || 'Ba Luca';
+      }
+
+      const baby = (raw.babies || []).find(b => !b.data?.deletedAt) || (raw.babies || [])[0];
+      const babyName = baby?.data?.name || 'Luca';
+
+      // Filter out soft-deleted records
+      const activeActivities = raw.activities
+        .filter(item => item && item.data && !item.data.deletedAt)
+        .map(item => ({ id: item.id, ...item.data }))
+        .sort((a, b) => (b.startAt || 0) - (a.startAt || 0));
+
+      // Extract latest growth measurements
+      let latestWeight = null, latestHeight = null, latestHead = null;
+      const specialRecords = [];
+
+      activeActivities.forEach(act => {
+        if (act.type === 'weight' && act.payload?.valueGrams && !latestWeight) {
+          latestWeight = (act.payload.valueGrams / 1000).toFixed(2) + ' kg';
+        }
+        if (act.type === 'height' && act.payload?.valueMm && !latestHeight) {
+          latestHeight = (act.payload.valueMm / 10).toFixed(1) + ' cm';
+        }
+        if (act.type === 'headCircumference' && act.payload?.valueMm && !latestHead) {
+          latestHead = (act.payload.valueMm / 10).toFixed(1) + ' cm';
+        }
+        if (act.type === 'vaccination' || act.type === 'milestone') {
+          specialRecords.push(act);
+        }
+      });
+
+      // Group activities by local date
+      const byDate = {};
+      activeActivities.forEach(act => {
+        if (!act.startAt) return;
+        const key = toLocalDateKey(act.startAt);
+        if (!byDate[key]) byDate[key] = [];
+        byDate[key].push(act);
+      });
+
+      const medSchedules = (raw.medicationSchedules || [])
+        .filter(m => m.data && !m.data.deletedAt && m.data.enabled)
+        .map(m => m.data);
+
+      return {
+        exportedAt: raw.exportedAt || null,
+        babyName,
+        vitals: [latestWeight, latestHeight, latestHead ? `Vòng đầu ${latestHead}` : null].filter(Boolean),
+        memberMap,
+        activeActivities,
+        byDate,
+        medSchedules,
+        specialRecords
+      };
+    }
+
+    function loadDataIntoUI(rawJson, sourceLabel) {
+      try {
+        parsedState = processEmbeJson(rawJson);
+        availableDates = Object.keys(parsedState.byDate).sort((a, b) => b.localeCompare(a));
+
+        document.getElementById('noDataState').classList.add('hidden');
+        document.getElementById('dashboardContent').classList.remove('hidden');
+
+        document.getElementById('dataSourceBadge').textContent = sourceLabel;
+        document.getElementById('babyNameTitle').textContent = `Bé ${parsedState.babyName}`;
+        document.getElementById('babyVitalsBadge').textContent =
+          parsedState.vitals.length > 0 ? parsedState.vitals.join(' • ') : 'Sơ sinh';
+
+        if (parsedState.exportedAt) {
+          const expDate = new Date(parsedState.exportedAt);
+          document.getElementById('exportMetaText').textContent =
+            `Xuất từ app embé lúc ${formatTime(expDate.getTime())} ngày ${toLocalDateKey(expDate.getTime()).split('-').reverse().join('/')} • Tổng ${parsedState.activeActivities.length} ghi chép`;
+        }
+
+        // Populate date dropdown
+        const dateSelect = document.getElementById('dateSelect');
+        dateSelect.innerHTML = availableDates
+          .map(dk => `<option value="${dk}">${formatDisplayDate(dk)}</option>`)
+          .join('');
+
+        renderMedsAndMilestones();
+        renderWeeklyChart();
+        renderSelectedDate();
+        lucide.createIcons();
+      } catch (err) {
+        alert('Không thể đọc dữ liệu JSON: ' + err.message);
+      }
+    }
+
+    function changeDay(offset) {
+      const dateSelect = document.getElementById('dateSelect');
+      // availableDates is sorted newest first, so +1 day is index - 1
+      const newIdx = dateSelect.selectedIndex - offset;
+      if (newIdx >= 0 && newIdx < availableDates.length) {
+        dateSelect.selectedIndex = newIdx;
+        renderSelectedDate();
+      }
+    }
+
+    function setTypeFilter(type) {
+      currentTypeFilter = type;
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        if (btn.dataset.type === type) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+      renderSelectedDate();
+    }
+
+    function renderMedsAndMilestones() {
+      const medContainer = document.getElementById('medScheduleList');
+      if (parsedState.medSchedules.length === 0) {
+        medContainer.innerHTML = `<p class="text-xs text-slate-400">Chưa có lịch nhắc vitamin.</p>`;
+      } else {
+        medContainer.innerHTML = parsedState.medSchedules
+          .map(m => {
+            const times = (m.timesMinutes || []).map(minutesToHHMM).join(', ');
+            return `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-peach-50/70 border border-peach-100">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-peach-500"></span>
+                  <span class="text-sm font-semibold text-slate-800">${m.name}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-peach-600 border border-peach-100">
+                  ⏰ ${times} hằng ngày
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const msContainer = document.getElementById('milestoneList');
+      if (parsedState.specialRecords.length === 0) {
+        msContainer.innerHTML = `<p class="text-xs text-slate-400">Chưa có cột mốc nào được ghi.</p>`;
+      } else {
+        msContainer.innerHTML = parsedState.specialRecords
+          .map(r => {
+            const isVac = r.type === 'vaccination';
+            const dStr = toLocalDateKey(r.startAt).split('-').reverse().join('/');
+            return `
+              <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-cream-50 border border-cream-200/70">
+                <span class="font-semibold text-slate-700">
+                  ${isVac ? '💉' : '🌟'} ${r.payload?.title || r.type}
+                </span>
+                <span class="text-slate-500">${dStr}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function renderWeeklyChart() {
+      const chartEl = document.getElementById('weeklyChart');
+      const last7 = availableDates.slice(0, 7).reverse(); // oldest -> newest
+      const selectedDate = document.getElementById('dateSelect').value;
+
+      const stats = last7.map(dk => {
+        const items = parsedState.byDate[dk] || [];
+        let ml = 0;
+        let sleepMs = 0;
+        items.forEach(a => {
+          if (a.type === 'bottle') ml += Number(a.payload?.amountMl || 0);
+          if (a.type === 'sleep' && a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
+        });
+        return { dk, ml, sleepHours: +(sleepMs / 3600000).toFixed(1) };
+      });
+
+      const maxMl = Math.max(...stats.map(s => s.ml), 100);
+      const maxSleep = Math.max(...stats.map(s => s.sleepHours), 12);
+
+      chartEl.innerHTML = stats
+        .map(s => {
+          const mlPct = Math.round((s.ml / maxMl) * 100);
+          const slPct = Math.round((s.sleepHours / maxSleep) * 100);
+          const isSelected = s.dk === selectedDate;
+          const shortDate = s.dk.slice(5).split('-').reverse().join('/');
+          return `
+            <button
+              type="button"
+              onclick="selectDateFromChart('${s.dk}')"
+              class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer rounded-xl p-1 ${isSelected ? 'bg-sage-50 ring-1 ring-sage-500/40' : 'hover:bg-cream-50'}"
+              title="${formatDisplayDate(s.dk)}: ${s.ml}ml sữa, ${s.sleepHours}h ngủ"
+            >
+              <span class="text-[10px] font-bold text-slate-600">${s.ml > 0 ? s.ml : ''}</span>
+              <div class="w-full flex items-end justify-center gap-1 h-28">
+                <div class="w-2.5 sm:w-3.5 rounded-t-md bg-sage-600 transition-all" style="height: ${Math.max(mlPct, 6)}%"></div>
+                <div class="w-2.5 sm:w-3.5 rounded-t-md bg-indigo-400 transition-all" style="height: ${Math.max(slPct, 6)}%"></div>
+              </div>
+              <span class="text-[11px] font-semibold ${isSelected ? 'text-sage-700' : 'text-slate-500'}">${shortDate}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectDateFromChart(dk) {
+      document.getElementById('dateSelect').value = dk;
+      renderSelectedDate();
+    }
+
+    function renderSelectedDate() {
+      const dk = document.getElementById('dateSelect').value;
+      if (!dk || !parsedState.byDate[dk]) return;
+
+      renderWeeklyChart();
+
+      const items = parsedState.byDate[dk];
+      let totalMl = 0, bmMl = 0, formulaMl = 0, mixedMl = 0;
+      let bottleCount = 0, nursingSeconds = 0;
+      let sleepMs = 0, sleepCount = 0, ongoingSleep = false;
+      let wetCount = 0, dirtyCount = 0, diaperCount = 0;
+
+      items.forEach(a => {
+        if (a.type === 'bottle') {
+          const amt = Number(a.payload?.amountMl || 0);
+          totalMl += amt;
+          bottleCount++;
+          const c = a.payload?.contents;
+          if (c === 'breastMilk') bmMl += amt;
+          else if (c === 'mixed') mixedMl += amt;
+          else formulaMl += amt;
+        } else if (a.type === 'nursing') {
+          nursingSeconds += Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0);
+        } else if (a.type === 'sleep') {
+          sleepCount++;
+          if (a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
+          else ongoingSleep = true;
+        } else if (a.type === 'diaper') {
+          diaperCount++;
+          if (a.payload?.wet) wetCount++;
+          if (a.payload?.dirty) dirtyCount++;
+        }
+      });
+
+      // Update KPIs
+      document.getElementById('kpiMilkTotal').textContent = `${totalMl} ml`;
+      const nursingMins = Math.round(nursingSeconds / 60);
+      document.getElementById('kpiMilkDetail').textContent =
+        `${bottleCount} cữ bình` + (nursingMins > 0 ? ` • ${nursingMins}p ti mẹ` : '');
+
+      document.getElementById('kpiSleepTotal').textContent = formatDuration(sleepMs);
+      document.getElementById('kpiSleepDetail').textContent =
+        `${sleepCount} giấc ngủ` + (ongoingSleep ? ' (đang ngủ...)' : '');
+
+      document.getElementById('kpiDiaperTotal').textContent = `${diaperCount} lần`;
+      document.getElementById('kpiDiaperDetail').textContent = `${wetCount} tã ướt • ${dirtyCount} tã bẩn`;
+
+      if (totalMl > 0) {
+        const bmPct = Math.round((bmMl / totalMl) * 100);
+        const mixPct = Math.round((mixedMl / totalMl) * 100);
+        const fmPct = Math.max(0, 100 - bmPct - mixPct);
+        document.getElementById('kpiMilkRatio').textContent = `${bmPct}% mẹ • ${fmPct}% CT` + (mixPct > 0 ? ` • ${mixPct}% pha` : '');
+        document.getElementById('barBreastMilk').style.width = `${bmPct}%`;
+        document.getElementById('barMixed').style.width = `${mixPct}%`;
+        document.getElementById('barFormula').style.width = `${fmPct}%`;
+      } else {
+        document.getElementById('kpiMilkRatio').textContent = 'Chưa có cữ bình';
+        document.getElementById('barBreastMilk').style.width = '0%';
+        document.getElementById('barMixed').style.width = '0%';
+        document.getElementById('barFormula').style.width = '0%';
+      }
+
+      // Filter timeline items
+      const filtered = items.filter(a => {
+        if (currentTypeFilter === 'all') return true;
+        if (currentTypeFilter === 'feed') return a.type === 'bottle' || a.type === 'nursing';
+        if (currentTypeFilter === 'sleep') return a.type === 'sleep';
+        if (currentTypeFilter === 'diaper') return a.type === 'diaper';
+        return !['bottle', 'nursing', 'sleep', 'diaper'].includes(a.type);
+      });
+
+      document.getElementById('timelineSubtitle').textContent =
+        `${formatDisplayDate(dk)} • Hiển thị ${filtered.length}/${items.length} hoạt động`;
+
+      const timelineEl = document.getElementById('activityTimeline');
+      if (filtered.length === 0) {
+        timelineEl.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">Không có hoạt động nào thuộc nhóm này trong ngày.</div>`;
+        return;
+      }
+
+      timelineEl.innerHTML = filtered
+        .map(a => {
+          const info = describeActivity(a);
+          const logger = parsedState.memberMap[a.loggedBy] || '';
+          const timeRange = a.endAt && a.endAt !== a.startAt
+            ? `${formatTime(a.startAt)} – ${formatTime(a.endAt)}`
+            : (a.endAt === null ? `${formatTime(a.startAt)} – đang diễn ra` : formatTime(a.startAt));
+
+          return `
+            <div class="py-3.5 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl ${info.bg} ${info.color} flex items-center justify-center shrink-0 mt-0.5 text-base">
+                  ${info.emoji}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display font-bold text-sm text-slate-800">${info.title}</span>
+                    ${info.badge ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${info.badgeClass}">${info.badge}</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    <span class="font-medium text-slate-700">${timeRange}</span>
+                    ${logger ? ` • Ghi bởi ${logger}` : ''}
+                  </p>
+                  ${a.note ? `<p class="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg mt-1.5 inline-block">📝 ${a.note}</p>` : ''}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-display font-bold text-sm text-slate-800">${info.rightValue}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function describeActivity(a) {
+      if (a.type === 'bottle') {
+        const c = a.payload?.contents;
+        const label = c === 'breastMilk' ? 'Sữa mẹ' : (c === 'mixed' ? 'Sữa mẹ + Công thức' : 'Sữa công thức');
+        const badgeClass = c === 'breastMilk'
+          ? 'bg-emerald-50 text-emerald-700'
+          : (c === 'mixed' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700');
+        return {
+          emoji: '🍼',
+          bg: 'bg-sage-50',
+          color: 'text-sage-700',
+          title: 'Bú bình',
+          badge: label,
+          badgeClass,
+          rightValue: `${a.payload?.amountMl || 0} ml`
+        };
+      }
+      if (a.type === 'nursing') {
+        const l = Math.round((a.payload?.leftSeconds || 0) / 60);
+        const r = Math.round((a.payload?.rightSeconds || 0) / 60);
+        const sideText = a.payload?.side === 'both' ? `Trái ${l}p, Phải ${r}p` : (a.payload?.side === 'left' ? `Ngực trái ${l}p` : `Ngực phải ${r}p`);
+        return {
+          emoji: '🤱',
+          bg: 'bg-peach-50',
+          color: 'text-peach-600',
+          title: 'Ti mẹ trực tiếp',
+          badge: sideText,
+          badgeClass: 'bg-peach-50 text-peach-600',
+          rightValue: `${l + r} phút`
+        };
+      }
+      if (a.type === 'sleep') {
+        const dur = a.endAt ? formatDuration(a.endAt - a.startAt) : 'Đang ngủ';
+        return {
+          emoji: '😴',
+          bg: 'bg-indigo-50',
+          color: 'text-indigo-600',
+          title: 'Giấc ngủ',
+          badge: a.endAt ? null : 'Đang theo dõi',
+          badgeClass: 'bg-indigo-100 text-indigo-700',
+          rightValue: dur
+        };
+      }
+      if (a.type === 'diaper') {
+        const parts = [];
+        if (a.payload?.wet) parts.push('Tè (ướt)');
+        if (a.payload?.dirty) parts.push('Ị (bẩn)');
+        const colorMap = { yellow: 'Vàng', green: 'Xanh', brown: 'Nâu' };
+        const extra = a.payload?.color ? `Màu ${colorMap[a.payload.color] || a.payload.color}` : null;
+        return {
+          emoji: '🧷',
+          bg: 'bg-amber-50',
+          color: 'text-amber-600',
+          title: `Thay tã: ${parts.join(' + ') || 'Kiểm tra'}`,
+          badge: extra,
+          badgeClass: 'bg-amber-100 text-amber-800',
+          rightValue: ''
+        };
+      }
+      if (a.type === 'medication') {
+        return {
+          emoji: '💊',
+          bg: 'bg-rose-50',
+          color: 'text-rose-600',
+          title: `Uống ${a.payload?.name || 'Vitamin'}`,
+          badge: 'Đúng lịch',
+          badgeClass: 'bg-emerald-50 text-emerald-700',
+          rightValue: ''
+        };
+      }
+      if (a.type === 'bath') {
+        return { emoji: '🛁', bg: 'bg-teal-50', color: 'text-teal-600', title: 'Tắm bé', badge: null, badgeClass: '', rightValue: formatDuration((a.endAt || a.startAt) - a.startAt) };
+      }
+      return {
+        emoji: '✨',
+        bg: 'bg-slate-100',
+        color: 'text-slate-600',
+        title: a.payload?.title || a.type,
+        badge: null,
+        badgeClass: '',
+        rightValue: ''
+      };
+    }
+
+    // Handle local file upload
+    document.getElementById('jsonFileInput').addEventListener('change', function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const json = JSON.parse(evt.target.result);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json }));
+          loadDataIntoUI(json, `Nguồn: ${file.name} (vừa nạp)`);
+        } catch (err) {
+          alert('Tệp JSON không hợp lệ: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Boot sequence: 1) Try fetching master data from ../data/embe.json -> 2) Fallback to localStorage
+    async function init() {
+      try {
+        const res = await fetch('../data/embe.json', { cache: 'no-store' });
+        if (res.ok) {
+          const masterJson = await res.json();
+          loadDataIntoUI(masterJson, 'Nguồn: Master Data thư viện (/data/embe.json)');
+          return;
+        }
+      } catch (e) {
+        // Ignore fetch error if file not uploaded to repo yet
+      }
+
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          loadDataIntoUI(parsed.data, `Nguồn: ${parsed.fileName || 'Bộ nhớ trình duyệt'}`);
+          return;
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      document.getElementById('noDataState').classList.remove('hidden');
+      document.getElementById('dataSourceBadge').textContent = 'Chưa có dữ liệu — bấm nút bên phải để nạp file JSON';
+    }
+
+    init();
+  </script>
+</body>
+</html>
