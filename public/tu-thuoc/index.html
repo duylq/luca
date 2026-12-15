@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tủ Thuốc &amp; Sơ Cứu Khẩn Cấp | Thư Viện Bé Luca</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F8F4EC',
+              200: '#EFE6D5',
+            },
+            sage: {
+              50: '#F2F7F4',
+              100: '#E0ECE5',
+              500: '#4E8068',
+              600: '#3D6653',
+              700: '#2E4E40',
+            },
+            peach: {
+              50: '#FFF6F2',
+              100: '#FFE8DE',
+              500: '#E87A5D',
+              600: '#D16245',
+            },
+            skysoft: {
+              50: '#F0F7FF',
+              100: '#E0EFFE',
+              600: '#2563EB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      background-color: #3D6653;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(61, 102, 83, 0.25);
+    }
+    .aid-pill-active {
+      background-color: #E11D48;
+      color: #FFFFFF;
+      border-color: #E11D48;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F4EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          title="Quay về trang chủ Thư viện Bé Luca"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Thư viện Luca</span>
+        </a>
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-600/20 shrink-0">
+          <i data-lucide="heart-pulse" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
+            Tủ Thuốc &amp; Sơ Cứu Khẩn Cấp
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
+            Tính liều hạ sốt, sơ cứu hóc dị vật &amp; danh bạ Bệnh viện Nhi TP.HCM
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Tìm nhanh: hạ sốt, hóc, sặc sữa, Nhi Đồng..."
+          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+          title="Xóa tìm kiếm"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+        <button
+          onclick="switchTab('all')"
+          data-tab="all"
+          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+        >
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          Tất cả
+        </button>
+        <button
+          onclick="switchTab('dosage')"
+          data-tab="dosage"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          Tính liều hạ sốt
+        </button>
+        <button
+          onclick="switchTab('firstaid')"
+          data-tab="firstaid"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          Sơ cứu khẩn cấp
+        </button>
+        <button
+          onclick="switchTab('kit')"
+          data-tab="kit"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="briefcase-medical" class="w-4 h-4"></i>
+          Tủ thuốc gia đình
+        </button>
+        <button
+          onclick="switchTab('contacts')"
+          data-tab="contacts"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="phone-call" class="w-4 h-4"></i>
+          Danh bạ cấp cứu
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-[92vw]"
+  >
+    <span>✅</span>
+    <span id="toastMessage">Đã lưu thông tin!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- CRITICAL NEWBORN SAFETY BANNER -->
+    <section class="searchable-card bg-gradient-to-br from-rose-600 via-rose-700 to-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg shadow-rose-600/15" data-keywords="sot tre duoi 3 thang tuoi 38 do cap cuu 115">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-amber-200">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+            <span id="newbornSafetyBadge">Quy tắc vàng cho trẻ dưới 3 tháng tuổi</span>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
+            Trẻ dưới 3 tháng sốt ≥ 38°C: Đưa đi khám bác sĩ NGAY!
+          </h2>
+          <p class="text-sm text-rose-100 leading-relaxed">
+            Ở giai đoạn sơ sinh (&lt; 3 tháng tuổi), sốt có thể là dấu hiệu nhiễm trùng cần được bác sĩ đánh giá trực tiếp. <strong>Không tự ý cho bé uống thuốc hạ sốt</strong> trước khi đưa đi khám để tránh che lấp triệu chứng.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+          <a
+            href="tel:115"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-rose-700 font-display font-extrabold text-sm hover:bg-rose-50 transition shadow-md"
+          >
+            <i data-lucide="phone-call" class="w-4 h-4"></i>
+            <span>Gọi Cấp Cứu 115</span>
+          </a>
+          <a
+            href="#sec-contacts"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition"
+          >
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>Số Bệnh viện Nhi TP.HCM</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "Paracetamol", "hóc", "sặc sữa", "co giật" hoặc "Nhi Đồng".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+        Xem lại toàn bộ cẩm nang
+      </button>
+    </div>
+
+    <!-- SECTION 1: PARACETAMOL DOSAGE CALCULATOR -->
+    <section id="sec-dosage" class="content-section">
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh lieu ha sot paracetamol hapacol acetaminophen ibuprofen can nang">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-cream-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
+              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Công cụ tính liều chuẩn y khoa
+            </span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+              Tính liều Paracetamol (Acetaminophen) theo cân nặng
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Công thức chuẩn: <strong>10 – 15 mg / kg / lần</strong> • Cách nhau <strong>4 – 6 giờ</strong> • Tối đa <strong>4 – 5 lần / 24 giờ</strong>.
+            </p>
+          </div>
+          <span id="weightSyncBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-sage-50 text-sage-700 border border-sage-200/70 shrink-0 w-fit">
+            Cân nặng Luca: đang đồng bộ...
+          </span>
+        </div>
+
+        <!-- Newborn Age Guard Alert (Visible when Luca < 90 days old) -->
+        <div id="under3MonthAlert" class="hidden mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-900 leading-relaxed">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Lưu ý theo độ tuổi hiện tại của Luca (<span id="lucaCurrentDaysText">--</span> ngày tuổi):</strong> Hiện tại bé vẫn <strong>dưới 3 tháng tuổi</strong>. Chỉ dùng liều tính dưới đây khi có <strong>chỉ định trực tiếp của bác sĩ</strong> (ví dụ sau khi khám hoặc sau tiêm chủng).
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+          <!-- Weight Input -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label for="weightInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Cân nặng hiện tại của bé (kg)
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  type="number"
+                  id="weightInput"
+                  min="2"
+                  max="25"
+                  step="0.1"
+                  value="2.7"
+                  class="w-full px-4 py-3 bg-cream-50 border border-cream-200 rounded-2xl font-display font-extrabold text-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500"
+                />
+                <span class="px-4 py-3 rounded-2xl bg-cream-100 text-slate-700 font-bold text-sm shrink-0">kg</span>
+              </div>
+              <input
+                type="range"
+                id="weightSlider"
+                min="2.5"
+                max="18"
+                step="0.1"
+                value="2.7"
+                class="w-full mt-3 accent-rose-600 cursor-pointer"
+              />
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
+                <span>2.5 kg</span>
+                <span>6 kg</span>
+                <span>10 kg</span>
+                <span>15 kg</span>
+                <span>18 kg</span>
+              </div>
+            </div>
+
+            <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-4 text-xs text-rose-900 space-y-1.5 leading-relaxed">
+              <div class="font-bold flex items-center gap-1.5">
+                <i data-lucide="ban" class="w-4 h-4 text-rose-600"></i>
+                Lưu ý an toàn thuốc hạ sốt:
+              </div>
+              <p>• <strong>KHÔNG dùng Ibuprofen</strong> cho trẻ dưới 6 tháng tuổi hoặc khi nghi ngờ sốt xuất huyết.</p>
+              <p>• <strong>KHÔNG dùng Aspirin</strong> cho trẻ em.</p>
+              <p>• Đọc kỹ vỏ thuốc tránh uống trùng 2 loại thuốc đều chứa thành phần <em>Paracetamol</em>.</p>
+            </div>
+          </div>
+
+          <!-- Calculated Dosage Cards -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2 bg-sage-50 border border-sage-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-sage-700">Liều 1 lần uống (10–15 mg/kg)</div>
+                <div id="doseMgRange" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mt-0.5">27 – 41 mg</div>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="text-xs font-semibold text-slate-500">Tổng tối đa / 24 giờ</div>
+                <div id="doseMaxDay" class="font-display font-bold text-base text-rose-600">Không quá 162 mg/ngày</div>
+              </div>
+            </div>
+
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-500 uppercase">💧 Si-rô 160mg / 5ml</div>
+              <div id="doseSyrup160" class="font-display font-extrabold text-xl text-skysoft-600 mt-1">0.8 – 1.3 ml</div>
+              <p class="text-[11px] text-slate-500 mt-1">Đong chính xác bằng xi-lanh chia vạch ml đi kèm chai.</p>
+            </div>
+
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-500 uppercase">💧 Nhỏ giọt 100mg / 1ml</div>
+              <div id="doseDrops100" class="font-display font-extrabold text-xl text-indigo-600 mt-1">0.3 – 0.4 ml</div>
+              <p class="text-[11px] text-slate-500 mt-1">Dạng nhỏ giọt đậm đặc cho trẻ nhỏ (kiểm tra kỹ nhãn chai).</p>
+            </div>
+
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-500 uppercase">📦 Gói bột 80mg / 150mg</div>
+              <div id="dosePacket" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-1">~ 1/2 gói 80mg</div>
+              <p class="text-[11px] text-slate-500 mt-1">Chỉ chia gói khi đúng liều hoặc ưu tiên dùng si-rô cho chuẩn ml.</p>
+            </div>
+
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-500 uppercase">💊 Viên đạn hậu môn</div>
+              <div id="doseSupp" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-1">Hỏi ý kiến bác sĩ</div>
+              <p class="text-[11px] text-slate-500 mt-1">Dùng khi bé nôn ói nhiều không uống được (80mg cho 5–8kg; 150mg cho 10–15kg).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: EMERGENCY FIRST AID FOR INFANTS (< 1 YEAR) -->
+    <section id="sec-firstaid" class="content-section space-y-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Kỹ năng cả nhà cần thuộc lòng
+        </span>
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+          Hướng dẫn sơ cứu khẩn cấp cho trẻ dưới 1 tuổi
+        </h2>
+      </div>
+
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm" data-keywords="so cuu hoc di vat vo lung an nguc sac sua sot co giat">
+        <div class="flex flex-wrap gap-2 pb-4 border-b border-cream-200">
+          <button type="button" onclick="selectFirstAid('choking')" data-aid="choking" class="aid-pill aid-pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            🫁 Hóc dị vật (Vỗ lưng – Ấn ngực)
+          </button>
+          <button type="button" onclick="selectFirstAid('milk_choke')" data-aid="milk_choke" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            🍼 Sặc sữa / Trớ qua mũi
+          </button>
+          <button type="button" onclick="selectFirstAid('seizure')" data-aid="seizure" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+            ⚡ Sốt cao co giật
+          </button>
+        </div>
+
+        <div id="firstAidBox" class="mt-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HOME MEDICINE KIT CHECKLIST -->
+    <section id="sec-kit" class="content-section space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-3 py-1 rounded-full">
+            <i data-lucide="briefcase-medical" class="w-3.5 h-3.5"></i> Chuẩn bị sẵn tại nhà
+          </span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+            Checklist Tủ thuốc gia đình cho bé Luca
+          </h2>
+        </div>
+        <p class="text-xs text-slate-500">Trạng thái tích chọn tự lưu trên trình duyệt để cả nhà kiểm tra đồ thiếu</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="medicineKitGrid">
+        <!-- Populated dynamically & persisted to localStorage -->
+      </div>
+    </section>
+
+    <!-- SECTION 4: HCMC PEDIATRIC HOSPITALS & PERSONAL DOCTOR DIRECTORY -->
+    <section id="sec-contacts" class="content-section space-y-5">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-3 py-1 rounded-full">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Danh bạ y tế TP. Hồ Chí Minh
+        </span>
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
+          Bệnh viện Nhi tuyến đầu &amp; Bác sĩ riêng của Luca
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Hospital 1: Nhi Dong 1 -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 1 su van hanh ly thai to quan 10 vuon lai">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+              Chuyên khoa Nhi tuyến cuối
+            </span>
+            <h3 class="font-display font-bold text-lg text-slate-800">Bệnh viện Nhi Đồng 1</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              📍 341 Sư Vạn Hạnh, P. Vườn Lài, TP.HCM (Quận 10 cũ)<br/>
+              🚑 Cổng Cấp cứu (1B): 532 Lý Thái Tổ
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+            <a href="tel:0909124004" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i> Hotline: 0909 124 004
+            </a>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <a href="tel:19002115" class="text-center py-1.5 rounded-lg bg-cream-50 hover:bg-cream-100 text-slate-700 font-semibold border border-cream-200">Đặt khám: 1900 2115</a>
+              <a href="tel:1900561237" class="text-center py-1.5 rounded-lg bg-cream-50 hover:bg-cream-100 text-slate-700 font-semibold border border-cream-200">Tư vấn: 1900 561 237</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hospital 2: Nhi Dong 2 -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 2 ly tu trong quan 1 ben nghe sai gon">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+              Trung tâm TP.HCM
+            </span>
+            <h3 class="font-display font-bold text-lg text-slate-800">Bệnh viện Nhi Đồng 2</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              📍 14 Lý Tự Trọng, P. Sài Gòn, TP.HCM (Quận 1 cũ)<br/>
+              🕒 Khám theo yêu cầu: 07:00 – 19:00
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+            <a href="tel:02838295723" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i> Điện thoại: (028) 3829 5723
+            </a>
+            <a href="tel:19001215" class="w-full block text-center py-1.5 rounded-lg bg-cream-50 hover:bg-cream-100 text-slate-700 text-[11px] font-semibold border border-cream-200">
+              Tổng đài đặt khám: 1900 1215
+            </a>
+          </div>
+        </div>
+
+        <!-- Hospital 3: Nhi Dong Thanh Pho -->
+        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong thanh pho vo tran chi binh chanh tan nhut tan kien">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+              Khu Tây TP.HCM
+            </span>
+            <h3 class="font-display font-bold text-lg text-slate-800">BV Nhi Đồng Thành Phố</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              📍 15 Võ Trần Chí, Xã Tân Nhựt, TP.HCM (Bình Chánh cũ)<br/>
+              🕒 Tiếp nhận Cấp cứu 24/7
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+            <a href="tel:0357668068" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i> Đường dây nóng: 0357 668 068
+            </a>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <a href="tel:19001217" class="text-center py-1.5 rounded-lg bg-cream-50 hover:bg-cream-100 text-slate-700 font-semibold border border-cream-200">Tổng đài: 1900 1217</a>
+              <a href="tel:02822536688" class="text-center py-1.5 rounded-lg bg-cream-50 hover:bg-cream-100 text-slate-700 font-semibold border border-cream-200">028 2253 6688</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Pediatrician Quick-Note Card (Saved in localStorage) -->
+      <div class="searchable-card bg-sage-50 border border-sage-200/80 rounded-3xl p-5 sm:p-6" data-keywords="bac si rieng phong kham nhi quen thuoc luu so dien thoai">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="stethoscope" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Lưu nhanh thông tin Bác sĩ nhi quen của gia đình</h3>
+              <p class="text-xs text-slate-500">Lưu ngay trên thiết bị này để bấm gọi hoặc xem địa chỉ phòng khám khi cần</p>
+            </div>
+          </div>
+          <a id="callSavedDocBtn" href="#" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition shrink-0">
+            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+            <span>Gọi bác sĩ ngay</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="docNameInput" placeholder="Tên bác sĩ / Phòng khám..." class="px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          <input type="tel" id="docPhoneInput" placeholder="Số điện thoại..." class="px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          <div class="flex gap-2">
+            <input type="text" id="docNoteInput" placeholder="Địa chỉ / Giờ khám..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+            <button type="button" onclick="saveDoctorContact()" class="px-4 py-2.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+              Lưu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cream-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Thông tin chỉ mang tính chất tham khảo y tế gia đình — luôn tuân thủ chỉ định của bác sĩ chuyên khoa nhi.</p>
+      <a href="../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+        <span>Luca Family — Về trang chủ thư viện</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const LUCA_DOB = new Date(2026, 10, 24);
+    const KIT_STORAGE_KEY = 'luca_medicine_kit_v1';
+    const DOC_STORAGE_KEY = 'luca_family_doctor_v1';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // --- 1. AGE GUARD & DOSAGE CALCULATOR ---
+    function checkLucaAgeGuard() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dob = new Date(LUCA_DOB.getTime());
+      dob.setHours(0, 0, 0, 0);
+      const diffDays = Math.max(0, Math.floor((today - dob) / 86400000));
+
+      if (diffDays < 90) {
+        document.getElementById('under3MonthAlert').classList.remove('hidden');
+        document.getElementById('lucaCurrentDaysText').textContent = diffDays;
+        document.getElementById('newbornSafetyBadge').textContent =
+          `Luca hiện ${diffDays} ngày tuổi (Dưới 3 tháng)`;
+      }
+    }
+
+    const weightInput = document.getElementById('weightInput');
+    const weightSlider = document.getElementById('weightSlider');
+
+    function updateDosage() {
+      const kg = Math.max(2, Math.min(25, parseFloat(weightInput.value) || 2.7));
+      const minMg = Math.round(kg * 10);
+      const maxMg = Math.round(kg * 15);
+      const maxDayMg = Math.round(kg * 60);
+
+      document.getElementById('doseMgRange').textContent = `${minMg} – ${maxMg} mg`;
+      document.getElementById('doseMaxDay').textContent = `Không quá ${maxDayMg} mg/ngày`;
+
+      // Syrup 160mg / 5ml => 32 mg/ml
+      const sMin = (minMg / 32).toFixed(1);
+      const sMax = (maxMg / 32).toFixed(1);
+      document.getElementById('doseSyrup160').textContent = `${sMin} – ${sMax} ml`;
+
+      // Drops 100mg / 1ml
+      const dMin = (minMg / 100).toFixed(2);
+      const dMax = (maxMg / 100).toFixed(2);
+      document.getElementById('doseDrops100').textContent = `${dMin} – ${dMax} ml`;
+
+      // Packet 80mg / 150mg guidance
+      let packetText = '';
+      if (kg < 5.3) {
+        packetText = 'Dùng si-rô / nhỏ giọt (khó chia gói 80mg)';
+      } else if (kg <= 8) {
+        packetText = '1 gói 80mg / lần';
+      } else if (kg < 10) {
+        packetText = '1.5 gói 80mg (hoặc theo si-rô)';
+      } else if (kg <= 15) {
+        packetText = '1 gói 150mg / lần';
+      } else {
+        packetText = '1 gói 250mg / lần';
+      }
+      document.getElementById('dosePacket').textContent = packetText;
+
+      // Suppository guidance
+      let suppText = '';
+      if (kg < 5.3) {
+        suppText = 'Hỏi bác sĩ (cân nặng còn nhỏ)';
+      } else if (kg <= 8) {
+        suppText = '1 viên đạn 80mg';
+      } else if (kg < 10) {
+        suppText = 'Ưu tiên si-rô cho chuẩn liều';
+      } else if (kg <= 15) {
+        suppText = '1 viên đạn 150mg';
+      } else {
+        suppText = '1 viên đạn 250mg – 300mg';
+      }
+      document.getElementById('doseSupp').textContent = suppText;
+    }
+
+    weightInput.addEventListener('input', () => {
+      weightSlider.value = Math.min(18, Math.max(2.5, parseFloat(weightInput.value) || 2.7));
+      updateDosage();
+    });
+
+    weightSlider.addEventListener('input', () => {
+      weightInput.value = weightSlider.value;
+      updateDosage();
+    });
+
+    // Auto-sync Luca's latest weight from Cloudflare KV / embe.json
+    async function syncWeightFromEmbe() {
+      let raw = null;
+      try {
+        const res = await fetch('../api/embe-data', { cache: 'no-store' });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.data) raw = payload.data;
+        }
+      } catch (e) {}
+
+      if (!raw) {
+        try {
+          const res = await fetch('../data/embe.json', { cache: 'no-store' });
+          if (res.ok) raw = await res.json();
+        } catch (e) {}
+      }
+
+      if (!raw) {
+        try {
+          const cached = localStorage.getItem('luca_embe_master_json_v1');
+          if (cached) raw = JSON.parse(cached).data;
+        } catch (e) {}
+      }
+
+      const badge = document.getElementById('weightSyncBadge');
+      if (raw && Array.isArray(raw.activities)) {
+        const wRec = raw.activities
+          .filter(a => a && a.data && !a.data.deletedAt && a.data.type === 'weight' && a.data.payload?.valueGrams)
+          .map(a => a.data)
+          .sort((a, b) => (b.startAt || 0) - (a.startAt || 0))[0];
+
+        if (wRec) {
+          const kg = +(wRec.payload.valueGrams / 1000).toFixed(2);
+          weightInput.value = kg;
+          weightSlider.value = Math.min(18, Math.max(2.5, kg));
+          badge.textContent = `Cân nặng Luca gần nhất: ${kg} kg (từ embé)`;
+          updateDosage();
+          return;
+        }
+      }
+      badge.textContent = 'Nhập cân nặng mới nhất của Luca';
+      updateDosage();
+    }
+
+    // --- 2. EMERGENCY FIRST AID GUIDE ---
+    const firstAidData = {
+      choking: {
+        title: 'Sơ cứu hóc dị vật — Quy trình 5 Vỗ Lưng & 5 Ấn Ngực (Trẻ < 1 tuổi)',
+        when: 'Khi bé đột ngột ho sặc sụa, không phát ra tiếng khóc, trợn mắt hoặc mặt tím tái.',
+        steps: [
+          { num: '1', label: 'Gọi hỗ trợ & đặt tư thế', desc: 'Nhờ người bên cạnh gọi 115 ngay. Đặt bé nằm sấp dọc theo cẳng tay bạn, đầu thấp hơn thân, tay đỡ chắc vùng xương hàm dưới (không bóp cổ).' },
+          { num: '2', label: '5 lần VỖ LƯNG dứt khoát', desc: 'Dùng gót bàn tay còn lại vỗ 5 cái dứt khoát vào vùng giữa 2 xương bả vai theo hướng xuống dưới và ra trước.' },
+          { num: '3', label: 'Lật ngửa & 5 lần ẤN NGỰC', desc: 'Nếu dị vật chưa ra, kẹp chắc đầu cổ lật bé nằm ngửa trên cẳng tay (đầu vẫn thấp hơn thân). Dùng 2 ngón tay đặt giữa ngực (ngay dưới đường nối 2 núm vú) ấn sâu khoảng 1/3 bề dày lồng ngực 5 lần.' },
+          { num: '4', label: 'Lặp lại & kiểm tra miệng', desc: 'Lặp lại luân phiên 5 vỗ lưng – 5 ấn ngực cho đến khi dị vật bật ra hoặc bé khóc/thở lại được. Nếu bé bất tỉnh, thực hiện ép tim thổi ngạt (CPR) ngay.' }
+        ],
+        avoid: 'TUYỆT ĐỐI KHÔNG dùng ngón tay móc họng mù (dễ đẩy dị vật tụt sâu hơn) và KHÔNG dốc ngược 2 chân bé lên lắc.'
+      },
+      milk_choke: {
+        title: 'Xử trí nhanh khi bé bị sặc sữa / trớ sữa qua mũi',
+        when: 'Thường xảy ra khi bé bú quá nhanh, sữa xuống mạnh hoặc nằm ngủ ngay sau bú mà chưa vỗ ợ hơi.',
+        steps: [
+          { num: '1', label: 'Đặt bé nằm nghiêng ngay lập tức', desc: 'Ngưng cho bú ngay, nhanh chóng đặt bé nằm nghiêng hẳn sang một bên để sữa chảy ra ngoài khóe miệng, không trào ngược vào phổi.' },
+          { num: '2', label: 'Làm sạch miệng và mũi nhẹ nhàng', desc: 'Dùng khăn xô mềm sạch lau sữa quanh miệng; nếu sữa trào ra mũi, dùng miệng hoặc dụng cụ hút mũi đầu mềm hút nhanh sữa đọng (hút miệng trước, mũi sau).' },
+          { num: '3', label: 'Vỗ nhẹ lưng & theo dõi nhịp thở', desc: 'Bế bé hơi cúi đầu nhẹ và vỗ nhẹ lưng cho bé ho tống hết sữa thừa. Khi bé đã bình tĩnh, giữ yên tĩnh và chưa cho bú lại ngay.' },
+          { num: '4', label: 'Đi cấp cứu nếu có dấu hiệu nguy hiểm', desc: 'Nếu bé tím tái, thở rít, thở khò khè kéo dài, hoặc lừ đừ sau cơn sặc, thực hiện vỗ lưng – ấn ngực và đưa đi cấp cứu ngay.' }
+        ],
+        avoid: 'KHÔNG bế xốc bé đứng thẳng đột ngột ngay khi đang sặc (sữa có thể chảy ngược sâu xuống khí quản).'
+      },
+      seizure: {
+        title: 'Xử trí an toàn khi trẻ sốt cao co giật',
+        when: 'Bé sốt cao đột ngột, mắt trợn ngược, tay chân co cứng hoặc giật từng cơn (thường kéo dài 1–3 phút).',
+        steps: [
+          { num: '1', label: 'Bình tĩnh & nhìn đồng hồ', desc: 'Ghi nhớ giờ bắt đầu cơn giật. Đặt bé nằm nghiêng hẳn sang một bên trên mặt phẳng rộng, an toàn để đờm dãi chảy ra ngoài, không gây sặc.' },
+          { num: '2', label: 'Nới lỏng quần áo & làm thoáng phòng', desc: 'Cởi bớt nút áo vùng cổ, mở thoáng không khí. Dùng khăn ấm lau vùng nách, bẹn, trán nhẹ nhàng.' },
+          { num: '3', label: 'Hạ sốt đặt hậu môn sau khi hết giật', desc: 'Nếu bé vẫn sốt cao, có thể đặt viên hạ sốt hậu môn đúng liều theo cân nặng (không cố đổ thuốc uống khi bé chưa tỉnh táo hoàn toàn).' },
+          { num: '4', label: 'Đưa bé đi khám sau cơn giật', desc: 'Gọi 115 ngay nếu cơn giật kéo dài quá 5 phút, bé khó thở tím tái hoặc giật lặp lại nhiều lần. Sau cơn giật đầu tiên, luôn đưa bé đi bác sĩ kiểm tra nguyên nhân.' }
+        ],
+        avoid: 'TUYỆT ĐỐI KHÔNG nhét đũa/thìa/ngón tay vào miệng bé, KHÔNG vắt chanh vào miệng, và KHÔNG cố ghì chặt tay chân bé.'
+      }
+    };
+
+    function selectFirstAid(key) {
+      document.querySelectorAll('.aid-pill').forEach(btn => {
+        if (btn.dataset.aid === key) {
+          btn.classList.add('aid-pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-700');
+        } else {
+          btn.classList.remove('aid-pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-700');
+        }
+      });
+
+      const d = firstAidData[key];
+      const stepsHtml = d.steps.map(s => `
+        <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 flex gap-3.5">
+          <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">${s.num}</span>
+          <div>
+            <h4 class="font-display font-bold text-sm sm:text-base text-slate-800">${s.label}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${s.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('firstAidBox').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-slate-800">${d.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${d.when}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${stepsHtml}
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs sm:text-sm text-rose-800 font-medium leading-relaxed">
+            🚫 <strong>CẦN TRÁNH:</strong> ${d.avoid}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 3. HOME MEDICINE KIT CHECKLIST (PERSISTED IN LOCALSTORAGE) ---
+    const medicineKitItems = [
+      { id: 'thermometer', name: 'Nhiệt kế điện tử đầu mềm (đo nách/hậu môn)', note: 'Chính xác nhất cho trẻ sơ sinh (có thể kèm nhiệt kế hồng ngoại đo trán để kiểm tra nhanh).' },
+      { id: 'saline', name: 'Nước muối sinh lý NaCl 0.9% dạng tép đơn', note: 'Loại không chất bảo quản dùng vệ sinh mắt, mũi và rơ lưỡi hằng ngày.' },
+      { id: 'gauze', name: 'Gạc rơ lưỡi vô trùng & Bông tăm đầu nhỏ', note: 'Dùng vệ sinh miệng, lau mắt và lấy gỉ mũi bên ngoài.' },
+      { id: 'vitamins', name: 'Vitamin D3K2 & Men vi sinh BioGaia', note: 'Duy trì đúng lịch uống hằng ngày của Luca (08:00 D3K2 • 14:00 BioGaia).' },
+      { id: 'rash_cream', name: 'Kem chống hăm (Kẽm Oxit / Panthenol) & Kem dưỡng ẩm', note: 'Bôi ngừa hăm vùng bỉm và dưỡng ẩm da sau tắm trong 3 phút vàng.' },
+      { id: 'nasal_aspirator', name: 'Dụng cụ hút mũi đầu silicon mềm', note: 'Hỗ trợ hút nhẹ dịch mũi khi bé khụt khịt (rửa sạch tiệt trùng sau mỗi lần dùng).' },
+      { id: 'paracetamol', name: 'Thuốc hạ sốt Paracetamol (dạng si-rô hoặc gói 80mg)', note: 'Dự phòng sẵn trong tủ thuốc (chỉ dùng theo đúng chỉ định bác sĩ & cân nặng).' },
+      { id: 'oresol', name: 'Gói Oresol bù nước & Gel làm dịu vết côn trùng cắn', note: 'Hữu ích cho giai đoạn bé lớn hơn (pha Oresol đúng tuyệt đối lượng nước ghi trên gói).' }
+    ];
+
+    function renderMedicineKit() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KIT_STORAGE_KEY) || '{}'); } catch (e) {}
+
+      const grid = document.getElementById('medicineKitGrid');
+      grid.innerHTML = medicineKitItems.map(item => {
+        const checked = Boolean(saved[item.id]);
+        return `
+          <label class="searchable-card card-hover flex items-start gap-3.5 p-4 sm:p-5 bg-white rounded-3xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-cream-200'} cursor-pointer" data-keywords="tu thuoc ${item.name}">
+            <input
+              type="checkbox"
+              onchange="toggleKitItem('${item.id}', this.checked)"
+              ${checked ? 'checked' : ''}
+              class="mt-1 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0"
+            />
+            <div>
+              <div class="font-display font-bold text-sm sm:text-base ${checked ? 'text-sage-700 line-through decoration-sage-500/60' : 'text-slate-800'}">
+                ${item.name}
+              </div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.note}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleKitItem(id, isChecked) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KIT_STORAGE_KEY) || '{}'); } catch (e) {}
+      saved[id] = isChecked;
+      localStorage.setItem(KIT_STORAGE_KEY, JSON.stringify(saved));
+      renderMedicineKit();
+    }
+
+    // --- 4. PERSONAL DOCTOR CONTACT (LOCALSTORAGE) ---
+    function loadDoctorContact() {
+      try {
+        const doc = JSON.parse(localStorage.getItem(DOC_STORAGE_KEY) || 'null');
+        if (!doc) return;
+        document.getElementById('docNameInput').value = doc.name || '';
+        document.getElementById('docPhoneInput').value = doc.phone || '';
+        document.getElementById('docNoteInput').value = doc.note || '';
+        updateCallDoctorButton(doc.phone, doc.name);
+      } catch (e) {}
+    }
+
+    function updateCallDoctorButton(phone, name) {
+      const btn = document.getElementById('callSavedDocBtn');
+      const cleanPhone = (phone || '').replace(/[^\d+]/g, '');
+      if (cleanPhone.length >= 6) {
+        btn.href = `tel:${cleanPhone}`;
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+        btn.querySelector('span').textContent = name ? `Gọi ${name}` : `Gọi ${phone}`;
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    }
+
+    function saveDoctorContact() {
+      const doc = {
+        name: document.getElementById('docNameInput').value.trim(),
+        phone: document.getElementById('docPhoneInput').value.trim(),
+        note: document.getElementById('docNoteInput').value.trim()
+      };
+      localStorage.setItem(DOC_STORAGE_KEY, JSON.stringify(doc));
+      updateCallDoctorButton(doc.phone, doc.name);
+      showToast('Đã lưu thông tin bác sĩ gia đình!');
+    }
+
+    // --- 5. TAB SWITCHING & LIVE SEARCH ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput.value.trim() !== '') {
+        searchInput.value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        document.getElementById('emptySearchState').classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
+      }
+
+      const sections = {
+        dosage: document.getElementById('sec-dosage'),
+        firstaid: document.getElementById('sec-firstaid'),
+        kit: document.getElementById('sec-kit'),
+        contacts: document.getElementById('sec-contacts'),
+      };
+
+      if (tabName === 'all') {
+        Object.values(sections).forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        Object.entries(sections).forEach(([key, sec]) => {
+          sec.classList.toggle('hidden', key !== tabName);
+        });
+      }
+    }
+
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const emptySearchState = document.getElementById('emptySearchState');
+
+    searchInput.addEventListener('input', function () {
+      const rawQuery = this.value.trim();
+      const query = removeVietnameseTones(rawQuery);
+
+      if (rawQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        emptySearchState.classList.add('hidden');
+        document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
+        return;
+      }
+
+      let visibleCount = 0;
+      document.querySelectorAll('.searchable-card').forEach(card => {
+        const textContent = removeVietnameseTones(card.innerText);
+        const keywords = removeVietnameseTones(card.dataset.keywords || '');
+        if (textContent.includes(query) || keywords.includes(query)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.content-section').forEach(sec => {
+        const hasVisibleCard = sec.querySelectorAll('.searchable-card:not(.hidden)').length > 0;
+        sec.classList.toggle('hidden', !hasVisibleCard);
+      });
+
+      emptySearchState.classList.toggle('hidden', visibleCount > 0);
+    });
+
+    function clearSearch() {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      switchTab('all');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkLucaAgeGuard();
+      selectFirstAid('choking');
+      renderMedicineKit();
+      loadDoctorContact();
+      syncWeightFromEmbe();
+    });
+  </script>
+</body>
+</html>
