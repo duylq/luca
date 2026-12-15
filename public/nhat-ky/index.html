@@ -61,25 +61,35 @@
             Nhật Ký &amp; Thống Kê Luca
           </h1>
           <p id="dataSourceBadge" class="text-xs text-slate-500">
-            Đang kiểm tra dữ liệu từ app embé...
+            Đang tải dữ liệu mới nhất...
           </p>
         </div>
       </div>
 
-      <!-- Import JSON Button -->
+      <!-- Import JSON Button (Uploads directly to Cloudflare KV) -->
       <div class="flex items-center gap-2">
         <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
         <button
           type="button"
+          id="uploadBtn"
           onclick="document.getElementById('jsonFileInput').click()"
           class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
         >
-          <i data-lucide="upload" class="w-4 h-4"></i>
-          <span>Nạp file embé (.json)</span>
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span id="uploadBtnLabel">Cập nhật file embé (.json)</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Toast Banner -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-[92vw]"
+  >
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Đã đồng bộ dữ liệu!</span>
+  </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -92,20 +102,20 @@
       <div class="max-w-md mx-auto">
         <h2 class="font-display font-bold text-xl text-slate-800">Chưa có dữ liệu nhật ký</h2>
         <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-          Hãy chọn tệp <code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">embe-YYYY-MM-DD.json</code> xuất từ ứng dụng <strong>embé</strong>, hoặc đặt tệp tại <code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">public/data/embe.json</code> trên GitHub để tự động tải cho cả nhà.
+          Hãy chọn tệp <code class="bg-cream-100 px-1.5 py-0.5 rounded text-slate-700">embe-YYYY-MM-DD.json</code> xuất từ ứng dụng <strong>embé</strong>. Hệ thống sẽ tự động lưu lên đám mây để cả nhà cùng xem dữ liệu mới nhất.
         </p>
       </div>
       <button
         type="button"
         onclick="document.getElementById('jsonFileInput').click()"
-        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-md transition"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-md transition cursor-pointer"
       >
-        <i data-lucide="folder-open" class="w-4 h-4"></i>
-        <span>Chọn tệp JSON từ máy</span>
+        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+        <span>Chọn tệp JSON để đồng bộ</span>
       </button>
     </div>
 
-    <!-- Dashboard Content (Hidden until data loaded) -->
+    <!-- Dashboard Content -->
     <div id="dashboardContent" class="hidden space-y-6">
 
       <!-- Date Selector & Profile Strip -->
@@ -155,7 +165,6 @@
 
       <!-- Daily KPI Cards -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total Milk -->
         <div class="bg-white rounded-3xl p-5 border border-cream-200">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Tổng sữa bú</span>
@@ -167,7 +176,6 @@
           <p id="kpiMilkDetail" class="text-xs text-slate-500 mt-1.5">0 cữ bình • 0 phút ti mẹ</p>
         </div>
 
-        <!-- Total Sleep -->
         <div class="bg-white rounded-3xl p-5 border border-cream-200">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Tổng giấc ngủ</span>
@@ -179,7 +187,6 @@
           <p id="kpiSleepDetail" class="text-xs text-slate-500 mt-1.5">0 giấc ngủ trong ngày</p>
         </div>
 
-        <!-- Diapers -->
         <div class="bg-white rounded-3xl p-5 border border-cream-200">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Thay tã</span>
@@ -191,7 +198,6 @@
           <p id="kpiDiaperDetail" class="text-xs text-slate-500 mt-1.5">0 tã ướt • 0 tã bẩn</p>
         </div>
 
-        <!-- Milk Breakdown -->
         <div class="bg-white rounded-3xl p-5 border border-cream-200">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-peach-600">Tỷ lệ sữa</span>
@@ -211,7 +217,6 @@
 
       <!-- 7-Day Trend Chart + Milestones & Meds -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- 7-Day Milk & Sleep Bar Chart -->
         <section class="lg:col-span-7 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2 mb-4">
             <div>
@@ -229,7 +234,6 @@
           <div id="weeklyChart" class="grid grid-cols-7 gap-2 items-end h-44 pt-4 border-b border-cream-200 pb-2"></div>
         </section>
 
-        <!-- Medication Schedules & Baby Milestones -->
         <section class="lg:col-span-5 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 space-y-4">
           <div>
             <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
@@ -239,10 +243,8 @@
             <p class="text-xs text-slate-500 mt-0.5">Đồng bộ từ lịch nhắc và ghi nhận phát triển</p>
           </div>
 
-          <!-- Active Med Schedules -->
           <div id="medScheduleList" class="space-y-2"></div>
 
-          <!-- Milestones & Vaccines -->
           <div class="pt-3 border-t border-cream-100">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tiêm chủng &amp; Cột mốc đã ghi</div>
             <div id="milestoneList" class="space-y-2"></div>
@@ -260,7 +262,6 @@
             <p id="timelineSubtitle" class="text-xs text-slate-500">Sắp xếp theo thứ tự thời gian</p>
           </div>
 
-          <!-- Type Filter Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             <button onclick="setTypeFilter('all')" data-type="all" class="type-pill pill-active px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Tất cả</button>
             <button onclick="setTypeFilter('feed')" data-type="feed" class="type-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition shrink-0">🍼 Bú sữa</button>
@@ -278,7 +279,7 @@
 
   <footer class="border-t border-cream-200 bg-white mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>Dữ liệu đồng bộ từ ứng dụng <strong>embé: Baby Tracker</strong>.</p>
+      <p>Dữ liệu đồng bộ qua Cloudflare KV cho gia đình bé <strong>Luca</strong>.</p>
       <a href="../" class="text-sage-700 font-semibold hover:underline">← Quay về Trang Chủ Thư Viện Luca</a>
     </div>
   </footer>
@@ -290,8 +291,24 @@
     let parsedState = null;
     let availableDates = [];
     let currentTypeFilter = 'all';
+    let toastTimer = null;
 
-    // Format helpers (GMT+7 / local)
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toastBanner');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+      toastIcon.textContent = isError ? '⚠️' : '✅';
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 4200);
+    }
+
     function toLocalDateKey(ms) {
       const d = new Date(ms);
       const pad = n => String(n).padStart(2, '0');
@@ -327,7 +344,6 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    // Process raw embé JSON
     function processEmbeJson(raw) {
       if (!raw || !Array.isArray(raw.activities)) {
         throw new Error('Định dạng tệp không hợp lệ (thiếu danh sách activities).');
@@ -344,13 +360,11 @@
       const baby = (raw.babies || []).find(b => !b.data?.deletedAt) || (raw.babies || [])[0];
       const babyName = baby?.data?.name || 'Luca';
 
-      // Filter out soft-deleted records
       const activeActivities = raw.activities
         .filter(item => item && item.data && !item.data.deletedAt)
         .map(item => ({ id: item.id, ...item.data }))
         .sort((a, b) => (b.startAt || 0) - (a.startAt || 0));
 
-      // Extract latest growth measurements
       let latestWeight = null, latestHeight = null, latestHead = null;
       const specialRecords = [];
 
@@ -369,7 +383,6 @@
         }
       });
 
-      // Group activities by local date
       const byDate = {};
       activeActivities.forEach(act => {
         if (!act.startAt) return;
@@ -413,7 +426,6 @@
             `Xuất từ app embé lúc ${formatTime(expDate.getTime())} ngày ${toLocalDateKey(expDate.getTime()).split('-').reverse().join('/')} • Tổng ${parsedState.activeActivities.length} ghi chép`;
         }
 
-        // Populate date dropdown
         const dateSelect = document.getElementById('dateSelect');
         dateSelect.innerHTML = availableDates
           .map(dk => `<option value="${dk}">${formatDisplayDate(dk)}</option>`)
@@ -424,13 +436,12 @@
         renderSelectedDate();
         lucide.createIcons();
       } catch (err) {
-        alert('Không thể đọc dữ liệu JSON: ' + err.message);
+        showToast('Không thể đọc dữ liệu JSON: ' + err.message, true);
       }
     }
 
     function changeDay(offset) {
       const dateSelect = document.getElementById('dateSelect');
-      // availableDates is sorted newest first, so +1 day is index - 1
       const newIdx = dateSelect.selectedIndex - offset;
       if (newIdx >= 0 && newIdx < availableDates.length) {
         dateSelect.selectedIndex = newIdx;
@@ -498,7 +509,7 @@
 
     function renderWeeklyChart() {
       const chartEl = document.getElementById('weeklyChart');
-      const last7 = availableDates.slice(0, 7).reverse(); // oldest -> newest
+      const last7 = availableDates.slice(0, 7).reverse();
       const selectedDate = document.getElementById('dateSelect').value;
 
       const stats = last7.map(dk => {
@@ -579,7 +590,6 @@
         }
       });
 
-      // Update KPIs
       document.getElementById('kpiMilkTotal').textContent = `${totalMl} ml`;
       const nursingMins = Math.round(nursingSeconds / 60);
       document.getElementById('kpiMilkDetail').textContent =
@@ -607,7 +617,6 @@
         document.getElementById('barFormula').style.width = '0%';
       }
 
-      // Filter timeline items
       const filtered = items.filter(a => {
         if (currentTypeFilter === 'all') return true;
         if (currentTypeFilter === 'feed') return a.type === 'bottle' || a.type === 'nursing';
@@ -744,41 +753,80 @@
       };
     }
 
-    // Handle local file upload
+    // Upload JSON file to Cloudflare KV via Worker API
     document.getElementById('jsonFileInput').addEventListener('change', function (e) {
       const file = e.target.files?.[0];
       if (!file) return;
+
+      const uploadBtn = document.getElementById('uploadBtn');
+      const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+      uploadBtn.disabled = true;
+      uploadBtnLabel.textContent = 'Đang đồng bộ...';
+
       const reader = new FileReader();
-      reader.onload = function (evt) {
+      reader.onload = async function (evt) {
         try {
           const json = JSON.parse(evt.target.result);
+          // Validate & render immediately on screen
+          loadDataIntoUI(json, `Đang đẩy ${file.name} lên đám mây...`);
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json }));
-          loadDataIntoUI(json, `Nguồn: ${file.name} (vừa nạp)`);
+
+          // Push to Cloudflare KV
+          const res = await fetch('../api/embe-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fileName: file.name, data: json })
+          });
+
+          const result = await res.json();
+          if (!res.ok) {
+            throw new Error(result.error || `HTTP ${res.status}`);
+          }
+
+          document.getElementById('dataSourceBadge').textContent =
+            `Nguồn: Đám mây gia đình (${file.name} • vừa đồng bộ)`;
+          showToast('Đã lưu lên Cloudflare KV! Cả nhà mở web sẽ thấy dữ liệu mới nhất.');
         } catch (err) {
-          alert('Tệp JSON không hợp lệ: ' + err.message);
+          document.getElementById('dataSourceBadge').textContent =
+            `Nguồn: Bộ nhớ máy (${file.name} • chưa đồng bộ KV)`;
+          showToast(err.message, true);
+        } finally {
+          uploadBtn.disabled = false;
+          uploadBtnLabel.textContent = 'Cập nhật file embé (.json)';
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
     });
 
-    // Boot sequence: 1) Try fetching master data from ../data/embe.json -> 2) Fallback to localStorage
+    // Boot sequence: 1) Fetch from Worker KV API -> 2) Fallback to localStorage
     async function init() {
       try {
-        const res = await fetch('../data/embe.json', { cache: 'no-store' });
+        const res = await fetch('../api/embe-data', { cache: 'no-store' });
         if (res.ok) {
-          const masterJson = await res.json();
-          loadDataIntoUI(masterJson, 'Nguồn: Master Data thư viện (/data/embe.json)');
-          return;
+          const payload = await res.json();
+          if (payload && payload.data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: payload.fileName, data: payload.data }));
+            let label = 'Nguồn: Dữ liệu gốc GitHub (/data/embe.json)';
+            if (payload.source === 'kv') {
+              const upTime = payload.uploadedAt
+                ? ` • cập nhật ${formatTime(new Date(payload.uploadedAt).getTime())} ngày ${toLocalDateKey(new Date(payload.uploadedAt).getTime()).split('-').reverse().join('/')}`
+                : '';
+              label = `Nguồn: Đám mây gia đình (${payload.fileName}${upTime})`;
+            }
+            loadDataIntoUI(payload.data, label);
+            return;
+          }
         }
       } catch (e) {
-        // Ignore fetch error if file not uploaded to repo yet
+        // Fallback to localStorage below
       }
 
       const cached = localStorage.getItem(STORAGE_KEY);
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
-          loadDataIntoUI(parsed.data, `Nguồn: ${parsed.fileName || 'Bộ nhớ trình duyệt'}`);
+          loadDataIntoUI(parsed.data, `Nguồn: Bộ nhớ trình duyệt (${parsed.fileName || 'offline'})`);
           return;
         } catch (e) {
           localStorage.removeItem(STORAGE_KEY);

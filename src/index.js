@@ -1,6 +1,6 @@
 export default {
   async fetch(request, env) {
-    // 1. Đọc biến FAMILY_PASS từ Cloudflare Secrets (tự động cắt khoảng trắng thừa nếu có)
+    // 1. Kiểm tra mật khẩu gia đình từ Cloudflare Runtime Secrets
     const rawPass = env.FAMILY_PASS;
     if (!rawPass || String(rawPass).trim() === "") {
       return new Response(
@@ -15,10 +15,11 @@ export default {
     const PASS = String(rawPass).trim();
     const SECRET = env.COOKIE_SECRET || `luca-family-secret-${PASS}`;
     const COOKIE_NAME = "luca_family_auth";
+    const KV_KEY = "embe_master_json";
 
     const url = new URL(request.url);
 
-    // Hàm tạo chữ ký HMAC-SHA256 để chống giả mạo cookie
+    // Hàm ký token cookie bằng HMAC-SHA256
     async function signToken(value) {
       const enc = new TextEncoder();
       const key = await crypto.subtle.importKey(
@@ -36,7 +37,7 @@ export default {
 
     const expectedToken = await signToken("authorized_luca_family");
 
-    // Kiểm tra cookie hiện tại
+    // Đọc cookie xác thực hiện tại
     const cookieHeader = request.headers.get("Cookie") || "";
     const cookies = Object.fromEntries(
       cookieHeader.split(";").map((c) => {
@@ -49,7 +50,7 @@ export default {
 
     const isAuthenticated = cookies[COOKIE_NAME] === expectedToken;
 
-    // 1. Đăng xuất nếu truy cập /logout
+    // 2. Đăng xuất nếu truy cập /logout
     if (url.pathname === "/logout") {
       return new Response(null, {
         status: 302,
@@ -60,7 +61,7 @@ export default {
       });
     }
 
-    // 2. Xử lý khi người dùng bấm nút Đăng nhập (POST)
+    // 3. Xử lý đăng nhập (POST /__luca_login)
     if (request.method === "POST" && url.pathname === "/__luca_login") {
       try {
         const formData = await request.formData();
@@ -69,7 +70,6 @@ export default {
         const safeRedirect = redirectTo.startsWith("/") ? redirectTo : "/";
 
         if (inputPass === PASS) {
-          // Lưu cookie 90 ngày (7776000 giây) để người nhà không phải nhập lại nhiều lần
           return new Response(null, {
             status: 302,
             headers: {
@@ -79,7 +79,7 @@ export default {
           });
         }
       } catch (e) {
-        // Bỏ qua lỗi parse form, trả về trang login báo sai mật khẩu
+        // Bỏ qua lỗi đọc form và báo sai mật khẩu
       }
 
       const backPath = encodeURIComponent(url.searchParams.get("redirect") || "/");
@@ -91,25 +91,178 @@ export default {
       });
     }
 
-    // 3. Nếu đã đăng nhập hợp lệ -> Trả về trang web tĩnh trong public/
-    if (isAuthenticated) {
-      return env.ASSETS.fetch(request);
+    // 4. Chặn truy cập nếu chưa đăng nhập
+    if (!isAuthenticated) {
+      if (url.pathname.startsWith("/api/")) {
+        return new Response(JSON.stringify({ error: "Chưa đăng nhập" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json; charset=UTF-8" },
+        });
+      }
+
+      const hasError = url.searchParams.get("error") === "1";
+      const targetPath =
+        url.pathname === "/" && url.searchParams.get("redirect")
+          ? url.searchParams.get("redirect")
+          : url.pathname + url.search;
+
+      return new Response(renderLoginPage({ hasError, targetPath }), {
+        status: 401,
+        headers: {
+          "Content-Type": "text/html; charset=UTF-8",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      });
     }
 
-    // 4. Chưa đăng nhập -> Hiển thị giao diện Login đồng bộ phong cách Bé Luca
-    const hasError = url.searchParams.get("error") === "1";
-    const targetPath =
-      url.pathname === "/" && url.searchParams.get("redirect")
-        ? url.searchParams.get("redirect")
-        : url.pathname + url.search;
+    // =========================================================================
+    // 5. API ĐỒNG BỘ DỮ LIỆU EMBÉ QUA CLOUDFLARE KV (ĐÃ XÁC THỰC)
+    // =========================================================================
 
-    return new Response(renderLoginPage({ hasError, targetPath }), {
-      status: 401,
-      headers: {
-        "Content-Type": "text/html; charset=UTF-8",
-        "Cache-Control": "no-store, no-cache, must-revalidate",
-      },
-    });
+    // GET /api/embe-data -> Lấy dữ liệu mới nhất từ KV (hoặc fallback từ GitHub)
+    if (request.method === "GET" && url.pathname === "/api/embe-data") {
+      if (env.LUCA_KV) {
+        try {
+          const kvRecord = await env.LUCA_KV.get(KV_KEY, "json");
+          if (kvRecord && kvRecord.data) {
+            return new Response(
+              JSON.stringify({
+                source: "kv",
+                fileName: kvRecord.fileName || "embe.json",
+                uploadedAt: kvRecord.uploadedAt || null,
+                data: kvRecord.data,
+              }),
+              {
+                status: 200,
+                headers: {
+                  "Content-Type": "application/json; charset=UTF-8",
+                  "Cache-Control": "no-store",
+                },
+              }
+            );
+          }
+        } catch (e) {
+          // Nếu lỗi đọc KV, thử fallback sang file tĩnh trên GitHub
+        }
+      }
+
+      // Fallback sang file tĩnh public/data/embe.json nếu KV chưa có dữ liệu
+      try {
+        const assetRes = await env.ASSETS.fetch(
+          new Request(new URL("/data/embe.json", request.url))
+        );
+        if (assetRes.ok) {
+          const assetData = await assetRes.json();
+          return new Response(
+            JSON.stringify({
+              source: "github",
+              fileName: "embe.json",
+              uploadedAt: null,
+              data: assetData,
+            }),
+            {
+              status: 200,
+              headers: {
+                "Content-Type": "application/json; charset=UTF-8",
+                "Cache-Control": "no-store",
+              },
+            }
+          );
+        }
+      } catch (e) {}
+
+      return new Response(
+        JSON.stringify({ error: "Chưa có dữ liệu nhật ký nào được lưu." }),
+        {
+          status: 404,
+          headers: { "Content-Type": "application/json; charset=UTF-8" },
+        }
+      );
+    }
+
+    // POST /api/embe-data -> Ghi đè file embé mới lên Cloudflare KV cho cả nhà
+    if (request.method === "POST" && url.pathname === "/api/embe-data") {
+      if (!env.LUCA_KV) {
+        return new Response(
+          JSON.stringify({
+            error:
+              "Chưa gắn KV Namespace (binding: LUCA_KV) trong wrangler.jsonc hoặc Cloudflare Dashboard.",
+          }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+
+      try {
+        const body = await request.json();
+        const rawData = body?.data;
+        const fileName = String(body?.fileName || "embe.json").slice(0, 120);
+
+        if (!rawData || !Array.isArray(rawData.activities)) {
+          return new Response(
+            JSON.stringify({
+              error: "Tệp JSON không đúng cấu trúc xuất từ ứng dụng embé.",
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+            }
+          );
+        }
+
+        const recordToSave = {
+          uploadedAt: new Date().toISOString(),
+          fileName,
+          data: rawData,
+        };
+
+        await env.LUCA_KV.put(KV_KEY, JSON.stringify(recordToSave));
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            uploadedAt: recordToSave.uploadedAt,
+            fileName: recordToSave.fileName,
+            count: rawData.activities.length,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({
+            error: "Lỗi lưu dữ liệu lên Cloudflare KV: " + (err?.message || "Unknown"),
+          }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+    }
+
+    // 6. Tự động trả dữ liệu KV mới nhất khi Trang chủ gọi ./data/embe.json
+    if (request.method === "GET" && url.pathname === "/data/embe.json" && env.LUCA_KV) {
+      try {
+        const kvRecord = await env.LUCA_KV.get(KV_KEY, "json");
+        if (kvRecord && kvRecord.data) {
+          return new Response(JSON.stringify(kvRecord.data), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=UTF-8",
+              "Cache-Control": "no-store",
+            },
+          });
+        }
+      } catch (e) {}
+    }
+
+    // 7. Trả về các file tĩnh bình thường trong public/
+    return env.ASSETS.fetch(request);
   },
 };
 
@@ -134,8 +287,6 @@ function renderLoginPage({ hasError, targetPath }) {
       --sage-500: #4E8068;
       --sage-600: #3D6653;
       --sage-700: #2E4E40;
-      --peach-50: #FFF6F2;
-      --peach-600: #D16245;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -184,10 +335,7 @@ function renderLoginPage({ hasError, targetPath }) {
       border-radius: 999px;
       margin-bottom: 10px;
     }
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
+    .header { text-align: center; margin-bottom: 24px; }
     h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 24px;
@@ -195,12 +343,7 @@ function renderLoginPage({ hasError, targetPath }) {
       color: #1E293B;
       letter-spacing: -0.02em;
     }
-    .subtitle {
-      font-size: 14px;
-      color: #64748B;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
+    .subtitle { font-size: 14px; color: #64748B; margin-top: 6px; line-height: 1.5; }
     .error-box {
       background: #FEF2F2;
       border: 1px solid #FECACA;
@@ -214,17 +357,8 @@ function renderLoginPage({ hasError, targetPath }) {
       align-items: center;
       gap: 8px;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 8px;
-    }
-    .input-group {
-      position: relative;
-      margin-bottom: 18px;
-    }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+    .input-group { position: relative; margin-bottom: 18px; }
     input[type="password"],
     input[type="text"] {
       width: 100%;
@@ -258,10 +392,7 @@ function renderLoginPage({ hasError, targetPath }) {
       align-items: center;
       justify-content: center;
     }
-    .toggle-btn:hover {
-      color: var(--sage-700);
-      background: var(--cream-100);
-    }
+    .toggle-btn:hover { color: var(--sage-700); background: var(--cream-100); }
     .submit-btn {
       width: 100%;
       padding: 14px 20px;
@@ -276,12 +407,8 @@ function renderLoginPage({ hasError, targetPath }) {
       box-shadow: 0 8px 18px -4px rgba(61, 102, 83, 0.32);
       transition: background-color 0.2s, transform 0.15s;
     }
-    .submit-btn:hover {
-      background: var(--sage-700);
-    }
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
+    .submit-btn:hover { background: var(--sage-700); }
+    .submit-btn:active { transform: scale(0.99); }
     .footer-note {
       margin-top: 20px;
       padding-top: 16px;
@@ -304,7 +431,7 @@ function renderLoginPage({ hasError, targetPath }) {
       </div>
       <div class="badge">🔒 Khu vực nội bộ gia đình</div>
       <h1>Thư Viện Của Bé Luca</h1>
-      <p class="subtitle">Vui lòng nhập mật khẩu gia đình.</p>
+      <p class="subtitle">Nhập mật khẩu gia đình để xem cẩm nang chăm sóc và hướng dẫn sử dụng.</p>
     </div>
 
     ${
@@ -330,7 +457,7 @@ function renderLoginPage({ hasError, targetPath }) {
           autofocus
         />
         <button type="button" class="toggle-btn" id="togglePass" aria-label="Hiện hoặc ẩn mật khẩu">
-          <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
@@ -349,8 +476,7 @@ function renderLoginPage({ hasError, targetPath }) {
     const passInput = document.getElementById('passwordInput');
     const toggleBtn = document.getElementById('togglePass');
     toggleBtn.addEventListener('click', () => {
-      const isPwd = passInput.type === 'password';
-      passInput.type = isPwd ? 'text' : 'password';
+      passInput.type = passInput.type === 'password' ? 'text' : 'password';
     });
   </script>
 </body>

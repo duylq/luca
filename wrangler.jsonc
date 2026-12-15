@@ -6,5 +6,11 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LUCA_KV",
+      "id": "89077428c1754b4e8f34b18b2eef425a"
+    }
+  ]
 }
