@@ -1,6 +1,119 @@
 export default {
   async fetch(request, env) {
-    // 1. Kiểm tra mật khẩu gia đình từ Cloudflare Runtime Secrets
+    const url = new URL(request.url);
+    const KV_KEY = "embe_master_json";
+
+    // =========================================================================
+    // 1. API ĐỒNG BỘ TỪ APPLE SHORTCUTS (XÁC THỰC BẰNG HEADER X-Sync-Token)
+    // =========================================================================
+    if (request.method === "POST" && url.pathname === "/api/sync-embe") {
+      const configuredSyncToken = String(env.SYNC_TOKEN || "").trim();
+      const incomingToken = String(request.headers.get("X-Sync-Token") || "").trim();
+
+      if (!configuredSyncToken) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Chưa cấu hình biến bí mật SYNC_TOKEN trên Cloudflare Dashboard.",
+          }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+
+      if (!incomingToken || incomingToken !== configuredSyncToken) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Sai mã xác thực X-Sync-Token.",
+          }),
+          {
+            status: 401,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+
+      if (!env.LUCA_KV) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Chưa gắn KV Namespace (binding: LUCA_KV) trong wrangler.jsonc.",
+          }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+
+      try {
+        const rawBody = await request.text();
+        const parsed = JSON.parse(rawBody);
+
+        // Hỗ trợ cả file JSON gốc từ app embé lẫn dạng bọc trong { data: ... }
+        const rawData = Array.isArray(parsed?.activities) ? parsed : parsed?.data;
+
+        if (!rawData || !Array.isArray(rawData.activities)) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Tệp JSON không đúng định dạng xuất từ ứng dụng embé.",
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+            }
+          );
+        }
+
+        // Tạo tên tệp hiển thị gọn gàng theo ngày xuất dữ liệu
+        const headerFileName = request.headers.get("X-File-Name");
+        const dateTag = (rawData.exportedAt || new Date().toISOString()).slice(0, 10);
+        const fileName = headerFileName
+          ? String(headerFileName).slice(0, 120)
+          : `embe-shortcuts-${dateTag}.json`;
+
+        const recordToSave = {
+          uploadedAt: new Date().toISOString(),
+          fileName,
+          data: rawData,
+        };
+
+        await env.LUCA_KV.put(KV_KEY, JSON.stringify(recordToSave));
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            message: "Đã đồng bộ dữ liệu bé Luca lên Cloudflare KV!",
+            fileName: recordToSave.fileName,
+            uploadedAt: recordToSave.uploadedAt,
+            activitiesCount: rawData.activities.length,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Lỗi đọc hoặc lưu dữ liệu JSON: " + (err?.message || "Unknown"),
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+          }
+        );
+      }
+    }
+
+    // =========================================================================
+    // 2. KIỂM TRA CẤU HÌNH MẬT KHẨU GIA ĐÌNH (FAMILY_PASS)
+    // =========================================================================
     const rawPass = env.FAMILY_PASS;
     if (!rawPass || String(rawPass).trim() === "") {
       return new Response(
@@ -15,11 +128,8 @@ export default {
     const PASS = String(rawPass).trim();
     const SECRET = env.COOKIE_SECRET || `luca-family-secret-${PASS}`;
     const COOKIE_NAME = "luca_family_auth";
-    const KV_KEY = "embe_master_json";
 
-    const url = new URL(request.url);
-
-    // Hàm ký token cookie bằng HMAC-SHA256
+    // Hàm ký token cookie bằng HMAC-SHA256 chống giả mạo
     async function signToken(value) {
       const enc = new TextEncoder();
       const key = await crypto.subtle.importKey(
@@ -50,7 +160,7 @@ export default {
 
     const isAuthenticated = cookies[COOKIE_NAME] === expectedToken;
 
-    // 2. Đăng xuất nếu truy cập /logout
+    // 3. Đăng xuất nếu truy cập /logout
     if (url.pathname === "/logout") {
       return new Response(null, {
         status: 302,
@@ -61,7 +171,7 @@ export default {
       });
     }
 
-    // 3. Xử lý đăng nhập (POST /__luca_login)
+    // 4. Xử lý đăng nhập từ form web (POST /__luca_login)
     if (request.method === "POST" && url.pathname === "/__luca_login") {
       try {
         const formData = await request.formData();
@@ -91,7 +201,7 @@ export default {
       });
     }
 
-    // 4. Chặn truy cập nếu chưa đăng nhập
+    // 5. Chặn truy cập nếu trình duyệt chưa đăng nhập
     if (!isAuthenticated) {
       if (url.pathname.startsWith("/api/")) {
         return new Response(JSON.stringify({ error: "Chưa đăng nhập" }), {
@@ -116,7 +226,7 @@ export default {
     }
 
     // =========================================================================
-    // 5. API ĐỒNG BỘ DỮ LIỆU EMBÉ QUA CLOUDFLARE KV (ĐÃ XÁC THỰC)
+    // 6. API ĐỒNG BỘ DỮ LIỆU EMBÉ QUA TRÌNH DUYỆT WEB (ĐÃ XÁC THỰC COOKIE)
     // =========================================================================
 
     // GET /api/embe-data -> Lấy dữ liệu mới nhất từ KV (hoặc fallback từ GitHub)
@@ -180,7 +290,7 @@ export default {
       );
     }
 
-    // POST /api/embe-data -> Ghi đè file embé mới lên Cloudflare KV cho cả nhà
+    // POST /api/embe-data -> Ghi đè file embé mới từ nút upload trên web
     if (request.method === "POST" && url.pathname === "/api/embe-data") {
       if (!env.LUCA_KV) {
         return new Response(
@@ -245,7 +355,7 @@ export default {
       }
     }
 
-    // 6. Tự động trả dữ liệu KV mới nhất khi Trang chủ gọi ./data/embe.json
+    // 7. Tự động trả dữ liệu KV mới nhất khi Trang chủ gọi ./data/embe.json
     if (request.method === "GET" && url.pathname === "/data/embe.json" && env.LUCA_KV) {
       try {
         const kvRecord = await env.LUCA_KV.get(KV_KEY, "json");
@@ -261,7 +371,7 @@ export default {
       } catch (e) {}
     }
 
-    // 7. Trả về các file tĩnh bình thường trong public/
+    // 8. Trả về các file tĩnh bình thường trong public/
     return env.ASSETS.fetch(request);
   },
 };
