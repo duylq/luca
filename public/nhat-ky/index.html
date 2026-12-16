@@ -40,43 +40,40 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
+  <!-- Compact Single-Row Sticky Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <a
           href="../"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
           title="Quay về trang chủ Thư viện Luca"
         >
-          <i data-lucide="arrow-left" class="w-4 h-4 text-sage-600"></i>
-          <span>Thư viện Luca</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
         </a>
 
-        <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 shrink-0">
-          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <div class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-lg sm:text-xl text-slate-800 leading-tight">
-            Nhật Ký &amp; Thống Kê Luca
-          </h1>
-          <p id="dataSourceBadge" class="text-xs text-slate-500">
-            Đang tải dữ liệu mới nhất...
-          </p>
-        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Nhật Ký Luca
+        </h1>
       </div>
 
-      <!-- Import JSON Button (Uploads directly to Cloudflare KV) -->
-      <div class="flex items-center gap-2">
+      <!-- Compact Import JSON Button -->
+      <div class="shrink-0">
         <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
         <button
           type="button"
           id="uploadBtn"
           onclick="document.getElementById('jsonFileInput').click()"
-          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
         >
-          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-          <span id="uploadBtnLabel">Cập nhật file embé (.json)</span>
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span id="uploadBtnLabel">Nạp JSON</span>
         </button>
       </div>
     </div>
@@ -92,7 +89,7 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
     <!-- Empty / Fallback State when no JSON loaded yet -->
     <div id="noDataState" class="hidden bg-white rounded-3xl border border-cream-200 p-8 sm:p-10 text-center space-y-4">
@@ -116,29 +113,32 @@
     </div>
 
     <!-- Dashboard Content -->
-    <div id="dashboardContent" class="hidden space-y-6">
+    <div id="dashboardContent" class="hidden space-y-4 sm:space-y-6">
 
-      <!-- Date Selector & Profile Strip -->
-      <section class="bg-white rounded-3xl border border-cream-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
-            <i data-lucide="baby" class="w-6 h-6"></i>
+      <!-- 1. Date Selector & Profile Strip -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
+            <i data-lucide="baby" class="w-5 h-5"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="babyNameTitle" class="font-display font-extrabold text-lg text-slate-800">Bé Luca</h2>
-              <span id="babyVitalsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70">
+              <h2 id="babyNameTitle" class="font-display font-extrabold text-base sm:text-lg text-slate-800">Bé Luca</h2>
+              <span id="babyVitalsBadge" class="text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70">
                 2.66 kg • 46 cm
               </span>
             </div>
             <p id="exportMetaText" class="text-xs text-slate-500 mt-0.5">
               Cập nhật lần cuối: --
             </p>
+            <p id="dataSourceBadge" class="text-[11px] text-sage-700 font-medium mt-0.5">
+              Đang tải dữ liệu mới nhất...
+            </p>
           </div>
         </div>
 
         <!-- Date Navigation -->
-        <div class="flex items-center gap-2 self-start md:self-auto">
+        <div class="flex items-center justify-between sm:justify-start gap-2 pt-2.5 border-t border-cream-100 md:pt-0 md:border-t-0">
           <button
             type="button"
             onclick="changeDay(-1)"
@@ -150,7 +150,7 @@
           <select
             id="dateSelect"
             onchange="renderSelectedDate()"
-            class="px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+            class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-slate-800 text-center focus:outline-none focus:ring-2 focus:ring-sage-500/40"
           ></select>
           <button
             type="button"
@@ -163,97 +163,78 @@
         </div>
       </section>
 
-      <!-- Daily KPI Cards -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Tổng sữa bú</span>
-            <div class="w-9 h-9 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center">
-              <i data-lucide="milk" class="w-5 h-5"></i>
+      <!-- 2. Daily KPI Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sage-600">Tổng sữa bú</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center">
+              <i data-lucide="milk" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
           </div>
-          <div id="kpiMilkTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0 ml</div>
-          <p id="kpiMilkDetail" class="text-xs text-slate-500 mt-1.5">0 cữ bình • 0 phút ti mẹ</p>
+          <div id="kpiMilkTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0 ml</div>
+          <p id="kpiMilkDetail" class="text-xs text-slate-500 mt-1">0 cữ bình • 0 phút ti mẹ</p>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Tổng giấc ngủ</span>
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <i data-lucide="moon" class="w-5 h-5"></i>
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-600">Tổng giấc ngủ</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
           </div>
-          <div id="kpiSleepTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0g 00p</div>
-          <p id="kpiSleepDetail" class="text-xs text-slate-500 mt-1.5">0 giấc ngủ trong ngày</p>
+          <div id="kpiSleepTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0g 00p</div>
+          <p id="kpiSleepDetail" class="text-xs text-slate-500 mt-1">0 giấc ngủ trong ngày</p>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Thay tã</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-600">Thay tã</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
           </div>
-          <div id="kpiDiaperTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800">0 lần</div>
-          <p id="kpiDiaperDetail" class="text-xs text-slate-500 mt-1.5">0 tã ướt • 0 tã bẩn</p>
+          <div id="kpiDiaperTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0 lần</div>
+          <p id="kpiDiaperDetail" class="text-xs text-slate-500 mt-1">0 tã ướt • 0 tã bẩn</p>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-peach-600">Tỷ lệ sữa</span>
-            <div class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center">
-              <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-peach-600">Tỷ lệ sữa</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center">
+              <i data-lucide="pie-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
           </div>
-          <div id="kpiMilkRatio" class="font-display font-extrabold text-lg sm:text-xl text-slate-800 mt-1">--</div>
-          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden flex mt-2.5">
+          <div id="kpiMilkRatio" class="font-display font-extrabold text-base sm:text-xl text-slate-800 mt-0.5">--</div>
+          <div class="w-full h-2 bg-cream-100 rounded-full overflow-hidden flex mt-2">
             <div id="barBreastMilk" class="bg-emerald-500 h-full transition-all" style="width: 0%"></div>
             <div id="barMixed" class="bg-amber-400 h-full transition-all" style="width: 0%"></div>
             <div id="barFormula" class="bg-sky-500 h-full transition-all" style="width: 0%"></div>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1.5">Sữa mẹ / Pha / Công thức</p>
+          <p class="text-[11px] text-slate-400 mt-1">Sữa mẹ / Pha / Công thức</p>
         </div>
       </section>
 
-      <!-- 7-Day Trend Chart + Milestones & Meds -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section class="lg:col-span-7 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
-                Xu hướng lượng sữa &amp; giấc ngủ (7 ngày gần nhất)
-              </h3>
-              <p class="text-xs text-slate-500">Bấm vào từng cột ngày để xem chi tiết nhật ký ngày đó</p>
-            </div>
-            <div class="flex items-center gap-3 text-xs font-medium text-slate-600 shrink-0">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage-600"></span> Sữa (ml)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span> Ngủ (giờ)</span>
-            </div>
-          </div>
-
-          <div id="weeklyChart" class="grid grid-cols-7 gap-2 items-end h-44 pt-4 border-b border-cream-200 pb-2"></div>
-        </section>
-
-        <section class="lg:col-span-5 bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 space-y-4">
+      <!-- 3. 7-Day Trend Chart -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
-              <i data-lucide="pill" class="w-5 h-5 text-peach-600"></i>
-              Vitamin &amp; Cột mốc của Luca
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
+              Xu hướng 7 ngày gần nhất
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Đồng bộ từ lịch nhắc và ghi nhận phát triển</p>
+            <p class="text-xs text-slate-500">Chạm vào cột ngày để xem chi tiết bên dưới</p>
           </div>
-
-          <div id="medScheduleList" class="space-y-2"></div>
-
-          <div class="pt-3 border-t border-cream-100">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tiêm chủng &amp; Cột mốc đã ghi</div>
-            <div id="milestoneList" class="space-y-2"></div>
+          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 shrink-0">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage-600"></span> Sữa (ml)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span> Ngủ (giờ)</span>
           </div>
-        </section>
-      </div>
+        </div>
 
-      <!-- Daily Activity Timeline -->
-      <section class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 space-y-4">
+        <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-44 pt-2 border-b border-cream-200 pb-2"></div>
+      </section>
+
+      <!-- 4. Daily Activity Timeline (Placed directly below 7-day trend for instant view on mobile) -->
+      <section id="timelineSection" class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4 transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
@@ -272,6 +253,29 @@
         </div>
 
         <div id="activityTimeline" class="divide-y divide-cream-100"></div>
+      </section>
+
+      <!-- 5. Medication Schedules & Baby Milestones (Moved below daily activities) -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+            <i data-lucide="pill" class="w-5 h-5 text-peach-600"></i>
+            Vitamin &amp; Cột mốc của Luca
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Đồng bộ từ lịch nhắc và ghi nhận phát triển</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Lịch uống Vitamin hằng ngày</div>
+            <div id="medScheduleList" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Tiêm chủng &amp; Cột mốc đã ghi</div>
+            <div id="milestoneList" class="space-y-2"></div>
+          </div>
+        </div>
       </section>
 
     </div>
@@ -528,18 +532,18 @@
 
       chartEl.innerHTML = stats
         .map(s => {
-          const mlPct = Math.round((s.ml / maxMl) * 100);
-          const slPct = Math.round((s.sleepHours / maxSleep) * 100);
+          const mlPct = Math.round((s.ml / maxMl) * 82);
+          const slPct = Math.round((s.sleepHours / maxSleep) * 82);
           const isSelected = s.dk === selectedDate;
           const shortDate = s.dk.slice(5).split('-').reverse().join('/');
           return `
             <button
               type="button"
               onclick="selectDateFromChart('${s.dk}')"
-              class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer rounded-xl p-1 ${isSelected ? 'bg-sage-50 ring-1 ring-sage-500/40' : 'hover:bg-cream-50'}"
+              class="flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${isSelected ? 'bg-sage-50 ring-1.5 ring-sage-600/50' : 'hover:bg-cream-50'}"
               title="${formatDisplayDate(s.dk)}: ${s.ml}ml sữa, ${s.sleepHours}h ngủ"
             >
-              <span class="text-[10px] font-bold text-slate-600">${s.ml > 0 ? s.ml : ''}</span>
+              <span class="text-[10px] font-bold leading-none ${isSelected ? 'text-sage-700' : 'text-slate-500'}">${s.ml > 0 ? s.ml : ''}</span>
               <div class="w-full flex items-end justify-center gap-1 h-28">
                 <div class="w-2.5 sm:w-3.5 rounded-t-md bg-sage-600 transition-all" style="height: ${Math.max(mlPct, 6)}%"></div>
                 <div class="w-2.5 sm:w-3.5 rounded-t-md bg-indigo-400 transition-all" style="height: ${Math.max(slPct, 6)}%"></div>
@@ -554,6 +558,12 @@
     function selectDateFromChart(dk) {
       document.getElementById('dateSelect').value = dk;
       renderSelectedDate();
+
+      const timelineSec = document.getElementById('timelineSection');
+      if (timelineSec) {
+        timelineSec.classList.add('ring-2', 'ring-sage-500/40');
+        setTimeout(() => timelineSec.classList.remove('ring-2', 'ring-sage-500/40'), 650);
+      }
     }
 
     function renderSelectedDate() {
@@ -767,11 +777,9 @@
       reader.onload = async function (evt) {
         try {
           const json = JSON.parse(evt.target.result);
-          // Validate & render immediately on screen
           loadDataIntoUI(json, `Đang đẩy ${file.name} lên đám mây...`);
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json }));
 
-          // Push to Cloudflare KV
           const res = await fetch('../api/embe-data', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -792,7 +800,7 @@
           showToast(err.message, true);
         } finally {
           uploadBtn.disabled = false;
-          uploadBtnLabel.textContent = 'Cập nhật file embé (.json)';
+          uploadBtnLabel.textContent = 'Nạp JSON';
           e.target.value = '';
         }
       };
@@ -812,7 +820,7 @@
               const upTime = payload.uploadedAt
                 ? ` • cập nhật ${formatTime(new Date(payload.uploadedAt).getTime())} ngày ${toLocalDateKey(new Date(payload.uploadedAt).getTime()).split('-').reverse().join('/')}`
                 : '';
-              label = `Nguồn: Đám mây gia đình (${payload.fileName}${upTime})`;
+              label = `Nguồn: Đám mây (${payload.fileName}${upTime})`;
             }
             loadDataIntoUI(payload.data, label);
             return;
@@ -834,7 +842,7 @@
       }
 
       document.getElementById('noDataState').classList.remove('hidden');
-      document.getElementById('dataSourceBadge').textContent = 'Chưa có dữ liệu — bấm nút bên phải để nạp file JSON';
+      document.getElementById('dataSourceBadge').textContent = 'Chưa có dữ liệu — bấm nút Nạp JSON ở góc trên';
     }
 
     init();
