@@ -385,10 +385,395 @@ export default {
       } catch (e) {}
     }
 
-    // 8. Trả về các file tĩnh bình thường trong public/
+    // =========================================================================
+    // 8. API PHÂN TÍCH DỮ LIỆU CHUYÊN SÂU BẰNG GEMINI AI (/api/analyze-luca)
+    // =========================================================================
+    if (url.pathname === "/api/analyze-luca") {
+      const AI_CACHE_KEY = "embe_ai_analysis_cache";
+
+      // Lấy dữ liệu mới nhất của Luca từ KV hoặc fallback từ GitHub
+      let kvRecord = null;
+      if (env.LUCA_KV) {
+        try {
+          kvRecord = await env.LUCA_KV.get(KV_KEY, "json");
+        } catch (e) {}
+      }
+
+      let rawData = kvRecord?.data || null;
+      if (!rawData) {
+        try {
+          const assetRes = await env.ASSETS.fetch(
+            new Request(new URL("/data/embe.json", request.url))
+          );
+          if (assetRes.ok) rawData = await assetRes.json();
+        } catch (e) {}
+      }
+
+      if (!rawData || !Array.isArray(rawData.activities)) {
+        return new Response(
+          JSON.stringify({ ok: false, error: "Chưa có dữ liệu nhật ký của Luca để phân tích." }),
+          { status: 404, headers: { "Content-Type": "application/json; charset=UTF-8" } }
+        );
+      }
+
+      const dataVersion = String(kvRecord?.uploadedAt || rawData.exportedAt || "v1");
+
+      // GET: Kiểm tra xem đã có bản phân tích lưu sẵn trong KV cho dữ liệu hiện tại chưa
+      if (request.method === "GET") {
+        if (env.LUCA_KV) {
+          try {
+            const cached = await env.LUCA_KV.get(AI_CACHE_KEY, "json");
+            if (cached && cached.dataVersion === dataVersion && cached.analysis) {
+              return new Response(
+                JSON.stringify({
+                  ok: true,
+                  cached: true,
+                  analysis: cached.analysis,
+                  generatedAt: cached.generatedAt,
+                  model: cached.model || "gemini-2.5-flash",
+                }),
+                {
+                  status: 200,
+                  headers: {
+                    "Content-Type": "application/json; charset=UTF-8",
+                    "Cache-Control": "no-store",
+                  },
+                }
+              );
+            }
+          } catch (e) {}
+        }
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            cached: false,
+            hasApiKey: Boolean(env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim()),
+          }),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=UTF-8",
+              "Cache-Control": "no-store",
+            },
+          }
+        );
+      }
+
+      // POST: Chạy phân tích mới hoặc trả lời câu hỏi tùy chọn của Ba/Mẹ
+      if (request.method === "POST") {
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        if (!apiKey) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error:
+                "Chưa cấu hình biến bí mật GEMINI_API_KEY trên Cloudflare Dashboard (Settings → Variables and Secrets).",
+            }),
+            { status: 500, headers: { "Content-Type": "application/json; charset=UTF-8" } }
+          );
+        }
+
+        let body = {};
+        try {
+          body = await request.json();
+        } catch (e) {}
+
+        const customQuestion = String(body?.question || "").trim().slice(0, 500);
+        const forceRefresh = Boolean(body?.forceRefresh);
+
+        // Nếu là báo cáo tổng quan và không ép làm mới -> ưu tiên trả từ cache KV
+        if (!customQuestion && !forceRefresh && env.LUCA_KV) {
+          try {
+            const cached = await env.LUCA_KV.get(AI_CACHE_KEY, "json");
+            if (cached && cached.dataVersion === dataVersion && cached.analysis) {
+              return new Response(
+                JSON.stringify({
+                  ok: true,
+                  cached: true,
+                  analysis: cached.analysis,
+                  generatedAt: cached.generatedAt,
+                  model: cached.model || "gemini-2.5-flash",
+                }),
+                { status: 200, headers: { "Content-Type": "application/json; charset=UTF-8" } }
+              );
+            }
+          } catch (e) {}
+        }
+
+        try {
+          const summaryPayload = buildLucaSummaryForAI(rawData);
+          const systemInstruction =
+            "Bạn là Trợ lý Chăm sóc Nhi khoa & Dinh dưỡng Sơ sinh đồng hành cùng gia đình bé Luca (sinh ngày 24/11/2026). " +
+            "Hãy phân tích dữ liệu theo dõi thực tế từ ứng dụng embé bằng tiếng Việt ấm áp, rõ ràng, dễ hiểu cho cả bố mẹ và ông bà. " +
+            "Luôn đối chiếu với số ngày tuổi, tuần tuổi và cân nặng thực tế của bé. " +
+            "Trình bày mạch lạc bằng các tiêu đề ngắn (###), gạch đầu dòng (-) và in đậm (**...**) các con số quan trọng. " +
+            "Không chẩn đoán bệnh thay bác sĩ; nếu thấy dấu hiệu bất thường cần đi khám, hãy nhắc nhẹ nhàng.";
+
+          const userPrompt = customQuestion
+            ? `Dựa trên dữ liệu nhật ký thực tế dưới đây của bé Luca, hãy trả lời ngắn gọn, thực tế câu hỏi sau của gia đình:\n\n**Câu hỏi:** ${customQuestion}\n\n**Dữ liệu tổng hợp của Luca (JSON):**\n${JSON.stringify(summaryPayload)}`
+            : `Hãy phân tích chuyên sâu dữ liệu theo dõi gần đây của bé Luca theo 4 mục rõ ràng:\n` +
+              `1. **Đánh giá lượng sữa & nhịp bú** (so với cân nặng và tuần tuổi hiện tại, tỷ lệ sữa mẹ/công thức, khoảng cách giữa các cữ).\n` +
+              `2. **Đánh giá giấc ngủ & nhịp ngày/đêm** (tổng giờ ngủ, tỷ lệ ngủ ban ngày 06:00–19:00 so với ban đêm 19:00–06:00, độ dài các giấc).\n` +
+              `3. **Tiêu hóa & chăm sóc hằng ngày** (số lần thay tã ướt/bẩn, vitamin, các ghi chú đặc biệt).\n` +
+              `4. **Gợi ý điều chỉnh thực tế cho 2–3 ngày tới** (ngắn gọn, dễ áp dụng).\n\n` +
+              `**Dữ liệu tổng hợp của Luca (JSON):**\n${JSON.stringify(summaryPayload)}`;
+
+          const modelName = "gemini-2.5-flash";
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          const geminiRes = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemInstruction }],
+              },
+              contents: [
+                {
+                  role: "user",
+                  parts: [{ text: userPrompt }],
+                },
+              ],
+              generationConfig: {
+                temperature: 0.4,
+                maxOutputTokens: 2048,
+              },
+            }),
+          });
+
+          const geminiJson = await geminiRes.json();
+          if (!geminiRes.ok) {
+            const errMsg = geminiJson?.error?.message || `Gemini API HTTP ${geminiRes.status}`;
+            throw new Error(errMsg);
+          }
+
+          const analysisText =
+            geminiJson?.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("")
+              .trim() || "";
+
+          if (!analysisText) {
+            throw new Error("Gemini không trả về nội dung phân tích.");
+          }
+
+          const generatedAt = new Date().toISOString();
+
+          // Lưu cache báo cáo tổng quan vào KV
+          if (!customQuestion && env.LUCA_KV) {
+            try {
+              await env.LUCA_KV.put(
+                AI_CACHE_KEY,
+                JSON.stringify({
+                  dataVersion,
+                  generatedAt,
+                  model: modelName,
+                  analysis: analysisText,
+                })
+              );
+            } catch (e) {}
+          }
+
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              cached: false,
+              analysis: analysisText,
+              generatedAt,
+              model: modelName,
+            }),
+            { status: 200, headers: { "Content-Type": "application/json; charset=UTF-8" } }
+          );
+        } catch (err) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Lỗi khi gọi Gemini AI: " + (err?.message || "Unknown"),
+            }),
+            { status: 500, headers: { "Content-Type": "application/json; charset=UTF-8" } }
+          );
+        }
+      }
+    }
+
+    // 9. Trả về các file tĩnh bình thường trong public/
     return env.ASSETS.fetch(request);
   },
 };
+
+// Hàm tổng hợp dữ liệu embé theo múi giờ Việt Nam (GMT+7) để gửi Gemini phân tích chuẩn xác
+function buildLucaSummaryForAI(raw) {
+  const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const toVnDateKey = (ms) => {
+    const d = new Date(ms + VN_OFFSET_MS);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  };
+
+  const toVnTime = (ms) => {
+    const d = new Date(ms + VN_OFFSET_MS);
+    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  };
+
+  const getVnHour = (ms) => new Date(ms + VN_OFFSET_MS).getUTCHours();
+
+  const active = (raw.activities || [])
+    .filter((item) => item && item.data && !item.data.deletedAt && item.data.startAt)
+    .map((item) => item.data)
+    .sort((a, b) => b.startAt - a.startAt);
+
+  // Tính tuổi của Luca từ 24/11/2026
+  const dobMs = Date.UTC(2026, 10, 24);
+  const latestMs = active[0]?.startAt || Date.now();
+  const ageDays = Math.max(0, Math.floor((latestMs - dobMs) / 86400000));
+  const ageWeeks = Math.floor(ageDays / 7);
+
+  // Chỉ số phát triển & cột mốc
+  let latestWeightKg = null;
+  let latestHeightCm = null;
+  const milestones = [];
+
+  for (const a of active) {
+    if (a.type === "weight" && a.payload?.valueGrams && !latestWeightKg) {
+      latestWeightKg = +(a.payload.valueGrams / 1000).toFixed(2);
+    }
+    if (a.type === "height" && a.payload?.valueMm && !latestHeightCm) {
+      latestHeightCm = +(a.payload.valueMm / 10).toFixed(1);
+    }
+    if (a.type === "vaccination" || a.type === "milestone") {
+      milestones.push({
+        type: a.type,
+        title: a.payload?.title || a.type,
+        date: toVnDateKey(a.startAt),
+      });
+    }
+  }
+
+  // Gom thống kê từng ngày (14 ngày gần nhất)
+  const byDate = {};
+  for (const a of active) {
+    const dk = toVnDateKey(a.startAt);
+    if (!byDate[dk]) byDate[dk] = [];
+    byDate[dk].push(a);
+  }
+
+  const recentDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+  const dailyStats = recentDates.map((dk) => {
+    const items = byDate[dk].slice().sort((a, b) => a.startAt - b.startAt);
+    let totalMl = 0;
+    let breastMilkMl = 0;
+    let formulaMl = 0;
+    let mixedMl = 0;
+    let bottleCount = 0;
+    let nursingMinutes = 0;
+    let totalSleepMins = 0;
+    let daySleepMins = 0; // 06:00 - 18:59
+    let nightSleepMins = 0; // 19:00 - 05:59
+    let sleepCount = 0;
+    let wetDiapers = 0;
+    let dirtyDiapers = 0;
+    const notes = [];
+    const bottleTimes = [];
+
+    for (const a of items) {
+      if (a.note) notes.push(`${toVnTime(a.startAt)} (${a.type}): ${a.note}`);
+
+      if (a.type === "bottle") {
+        const ml = Number(a.payload?.amountMl || 0);
+        totalMl += ml;
+        bottleCount++;
+        bottleTimes.push(a.startAt);
+        const c = a.payload?.contents;
+        if (c === "breastMilk") breastMilkMl += ml;
+        else if (c === "mixed") mixedMl += ml;
+        else formulaMl += ml;
+      } else if (a.type === "nursing") {
+        const secs = Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0);
+        nursingMinutes += Math.round(secs / 60);
+      } else if (a.type === "sleep" && a.endAt && a.endAt > a.startAt) {
+        sleepCount++;
+        const mins = Math.round((a.endAt - a.startAt) / 60000);
+        totalSleepMins += mins;
+        const startHour = getVnHour(a.startAt);
+        if (startHour >= 6 && startHour < 19) daySleepMins += mins;
+        else nightSleepMins += mins;
+      } else if (a.type === "diaper") {
+        if (a.payload?.wet) wetDiapers++;
+        if (a.payload?.dirty) dirtyDiapers++;
+      }
+    }
+
+    let avgFeedIntervalMins = null;
+    if (bottleTimes.length >= 2) {
+      let sumDiff = 0;
+      for (let i = 1; i < bottleTimes.length; i++) {
+        sumDiff += (bottleTimes[i] - bottleTimes[i - 1]) / 60000;
+      }
+      avgFeedIntervalMins = Math.round(sumDiff / (bottleTimes.length - 1));
+    }
+
+    return {
+      date: dk,
+      totalMilkMl: totalMl,
+      milkBreakdown: { breastMilkMl, formulaMl, mixedMl },
+      bottleCount,
+      avgFeedIntervalMins,
+      nursingMinutes,
+      totalSleepHours: +(totalSleepMins / 60).toFixed(1),
+      daySleepHours: +(daySleepMins / 60).toFixed(1),
+      nightSleepHours: +(nightSleepMins / 60).toFixed(1),
+      sleepSessions: sleepCount,
+      diapers: { wet: wetDiapers, dirty: dirtyDiapers },
+      notes,
+    };
+  });
+
+  // Chi tiết 2 ngày gần nhất để AI thấy khung giờ ăn/ngủ cụ thể
+  const latestTwoDaysLogs = recentDates.slice(0, 2).map((dk) => ({
+    date: dk,
+    events: byDate[dk]
+      .slice()
+      .sort((a, b) => a.startAt - b.startAt)
+      .map((a) => {
+        const base = { time: toVnTime(a.startAt), type: a.type };
+        if (a.type === "bottle") {
+          base.amountMl = a.payload?.amountMl;
+          base.contents = a.payload?.contents;
+        } else if (a.type === "sleep") {
+          base.endTime = a.endAt ? toVnTime(a.endAt) : "ongoing";
+          if (a.endAt) base.durationMins = Math.round((a.endAt - a.startAt) / 60000);
+        } else if (a.type === "nursing") {
+          base.minutes = Math.round(
+            (Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0)) / 60
+          );
+        } else if (a.type === "diaper") {
+          base.wet = Boolean(a.payload?.wet);
+          base.dirty = Boolean(a.payload?.dirty);
+          if (a.payload?.color) base.color = a.payload.color;
+        } else if (a.type === "medication") {
+          base.name = a.payload?.name;
+        }
+        if (a.note) base.note = a.note;
+        return base;
+      }),
+  }));
+
+  return {
+    baby: {
+      name: "Luca",
+      birthDate: "2026-11-24",
+      ageDays,
+      ageWeeks,
+      latestWeightKg,
+      latestHeightCm,
+      milestones,
+    },
+    dailyStatsLast14Days: dailyStats,
+    latestTwoDaysLogs,
+  };
+}
 
 function renderLoginPage({ hasError, targetPath }) {
   const safeTarget = targetPath.replace(/"/g, "&quot;");
