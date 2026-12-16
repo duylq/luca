@@ -36,6 +36,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #F8F4EC; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    /* Ngăn iOS Safari tự động phóng to giao diện khi chạm vào ô nhập liệu hoặc chọn ngày */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
@@ -293,7 +297,7 @@
 
         <!-- Chart Container (Auto-switches between 7-col grid and horizontal scroll) -->
         <div id="chartScrollWrapper" class="relative overflow-x-auto pb-1">
-          <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-48 pt-2 border-b border-cream-200 pb-2"></div>
+          <div id="weeklyChart" class="grid grid-cols-7 gap-1 sm:gap-2 items-end h-48 pt-2.5 px-1 border-b border-cream-200 pb-2"></div>
         </div>
       </section>
 
@@ -382,8 +386,8 @@
           <input
             type="text"
             id="aiQuestionInput"
-            placeholder="Hỏi thêm về Luca (VD: Tối nay nên cho bú cữ cuối lúc mấy giờ?)..."
-            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+            placeholder="Hỏi thêm về Luca (VD: Cữ bú cuối lúc mấy giờ?)..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-base sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
           />
           <button
             type="submit"
@@ -935,14 +939,14 @@
       // Switch layout between 7-col fixed grid and horizontal scrollable flex
       const useHorizontalScroll = buckets.length > 7;
       if (useHorizontalScroll) {
-        chartEl.className = 'relative flex items-end gap-1.5 sm:gap-2 h-48 pt-2 border-b border-cream-200 pb-2 min-w-max';
+        chartEl.className = 'relative flex items-end gap-1.5 sm:gap-2 h-48 pt-2.5 px-1 border-b border-cream-200 pb-2 min-w-max';
       } else {
-        chartEl.className = 'relative grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-48 pt-2 border-b border-cream-200 pb-2';
+        chartEl.className = 'relative grid grid-cols-7 gap-1 sm:gap-2 items-end h-48 pt-2.5 px-1 border-b border-cream-200 pb-2';
       }
 
       const avgLineHtml = avgMl > 0
         ? `<div
-            class="pointer-events-none absolute left-0 right-0 border-t border-dashed border-sage-600/45 flex justify-end"
+            class="pointer-events-none absolute left-1 right-1 border-t border-dashed border-sage-600/45 flex justify-end"
             style="bottom: calc(${avgMlPct}% * 0.68 + 26px)"
           >
             <span class="text-[9px] font-bold text-sage-700 bg-sage-50/95 px-1.5 py-0.5 rounded -mt-3">TB ${avgMl}ml</span>
@@ -953,12 +957,12 @@
         .map(s => {
           const mlPct = Math.round((s.ml / maxMl) * 82);
           const slPct = Math.round((s.sleepHours / maxSleep) * 82);
-          const widthClass = useHorizontalScroll ? 'w-12 sm:w-14 shrink-0' : '';
+          const widthClass = useHorizontalScroll ? 'w-12 sm:w-14 shrink-0' : 'min-w-0';
           return `
             <button
               type="button"
               onclick="selectDateFromChart('${s.dk}')"
-              class="${widthClass} flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${s.isSelected ? 'bg-sage-50 ring-2 ring-sage-600/40' : 'hover:bg-cream-50'}"
+              class="${widthClass} flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${s.isSelected ? 'bg-sage-50 ring-2 ring-inset ring-sage-600/45' : 'hover:bg-cream-50'}"
               title="${s.tooltip}"
             >
               <span class="text-[10px] font-bold leading-none ${s.isSelected ? 'text-sage-700' : 'text-slate-500'}">${s.ml > 0 ? s.ml : ''}</span>
