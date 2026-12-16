@@ -430,7 +430,7 @@ export default {
                   cached: true,
                   analysis: cached.analysis,
                   generatedAt: cached.generatedAt,
-                  model: cached.model || "gemini-2.5-flash",
+                  model: cached.model || "gemini-3.5-flash-lite",
                 }),
                 {
                   status: 200,
@@ -519,7 +519,7 @@ export default {
               `4. **Gợi ý điều chỉnh thực tế cho 2–3 ngày tới** (ngắn gọn, dễ áp dụng).\n\n` +
               `**Dữ liệu tổng hợp của Luca (JSON):**\n${JSON.stringify(summaryPayload)}`;
 
-          const modelName = "gemini-2.5-flash";
+          const modelName = String(env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
           const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
           const geminiRes = await fetch(geminiUrl, {
