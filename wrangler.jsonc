@@ -2,6 +2,10 @@
   "name": "luca",
   "main": "src/index.js",
   "compatibility_date": "2026-01-01",
+  // Định hướng Worker chạy tại cụm máy chủ gần AWS Singapore (hỗ trợ Gemini API & tối ưu tốc độ từ Việt Nam)
+  "placement": {
+    "region": "aws:ap-southeast-1"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
