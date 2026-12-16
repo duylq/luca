@@ -4,6 +4,20 @@ export default {
     const KV_KEY = "embe_master_json";
 
     // =========================================================================
+    // 0. MỞ QUYỀN TẢI CÔNG KHAI ICON & MANIFEST CHO MÀN HÌNH CHÍNH IPHONE/ANDROID
+    // =========================================================================
+    const PUBLIC_ICON_PATHS = [
+      "/apple-touch-icon.png",
+      "/apple-touch-icon-precomposed.png",
+      "/favicon.ico",
+      "/favicon.png",
+      "/manifest.json",
+    ];
+    if (request.method === "GET" && PUBLIC_ICON_PATHS.includes(url.pathname)) {
+      return env.ASSETS.fetch(request);
+    }
+
+    // =========================================================================
     // 1. API ĐỒNG BỘ TỪ APPLE SHORTCUTS (XÁC THỰC BẰNG HEADER X-Sync-Token)
     // =========================================================================
     if (request.method === "POST" && url.pathname === "/api/sync-embe") {
@@ -384,6 +398,9 @@ function renderLoginPage({ hasError, targetPath }) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng Nhập — Thư Viện Gia Đình Bé Luca</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Bé Luca" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
