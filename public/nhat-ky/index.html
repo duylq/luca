@@ -128,11 +128,8 @@
                 2.66 kg • 46 cm
               </span>
             </div>
-            <p id="exportMetaText" class="text-xs text-slate-500 mt-0.5">
-              Cập nhật lần cuối: --
-            </p>
-            <p id="dataSourceBadge" class="text-[11px] text-sage-700 font-medium mt-0.5">
-              Đang tải dữ liệu mới nhất...
+            <p id="lastUpdatedText" class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+              <span>🕒 Đang tải dữ liệu...</span>
             </p>
           </div>
         </div>
@@ -213,6 +210,30 @@
           </div>
           <p class="text-[11px] text-slate-400 mt-1">Sữa mẹ / Pha / Công thức</p>
         </div>
+      </section>
+
+      <!-- 2.5. Daily Vitamin & Medication Tracker (Placed right below KPIs for quick check) -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-3" aria-label="Theo dõi uống vitamin và thuốc trong ngày">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
+              <i data-lucide="pill" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 leading-tight truncate">
+                Vitamin &amp; Thuốc hằng ngày
+              </h3>
+              <p id="medDayStatusSubtitle" class="text-[11px] text-slate-500 mt-0.5">
+                Theo dõi lịch uống trong ngày
+              </p>
+            </div>
+          </div>
+          <span id="medSummaryBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cream-100 text-slate-600 shrink-0">
+            Đang kiểm tra...
+          </span>
+        </div>
+
+        <div id="medScheduleList" class="grid grid-cols-2 gap-2.5"></div>
       </section>
 
       <!-- 3. Expandable Trend Chart (7d / 14d / 30d / All + Daily / Weekly) -->
@@ -394,64 +415,37 @@
         </div>
       </section>
 
-      <!-- 6. Optimized 2-Card Layout: Vitamin Schedule & Milestones/Vaccines -->
-      <section class="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Vitamin, cột mốc và tiêm chủng của Luca">
-        <!-- Card Left: Daily Vitamin Schedule -->
-        <div class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 flex flex-col gap-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
-                <i data-lucide="pill" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <h3 class="font-display font-bold text-base text-slate-800 leading-tight">
-                  Lịch uống Vitamin
-                </h3>
-                <p id="medDayStatusSubtitle" class="text-[11px] text-slate-500 mt-0.5">
-                  Nhắc hằng ngày từ app embé
-                </p>
-              </div>
+      <!-- 6. Milestones Timeline & Vaccine Chips -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-4" aria-label="Cột mốc và tiêm chủng của Luca">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
             </div>
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cream-100 text-slate-600 shrink-0">
-              Hằng ngày
-            </span>
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-800 leading-tight">
+                Cột mốc &amp; Tiêm chủng
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Ghi nhận phát triển của Luca
+              </p>
+            </div>
           </div>
-
-          <div id="medScheduleList" class="grid grid-cols-2 gap-2.5"></div>
+          <a
+            href="../tiem-chung/"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-sage-700 bg-sage-50 hover:bg-sage-100 px-3 py-1.5 rounded-full border border-sage-200/70 transition shrink-0"
+          >
+            <span>Lịch tiêm</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
         </div>
 
-        <!-- Card Right: Milestones Timeline & Vaccine Chips -->
-        <div class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
-                  <i data-lucide="award" class="w-4 h-4"></i>
-                </div>
-                <div>
-                  <h3 class="font-display font-bold text-base text-slate-800 leading-tight">
-                    Cột mốc &amp; Tiêm chủng
-                  </h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5">
-                    Ghi nhận phát triển của Luca
-                  </p>
-                </div>
-              </div>
-              <a
-                href="../tiem-chung/"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-sage-700 bg-sage-50 hover:bg-sage-100 px-3 py-1.5 rounded-full border border-sage-200/70 transition shrink-0"
-              >
-                <span>Lịch tiêm</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </a>
-            </div>
-
-            <!-- Compact Milestone Timeline -->
-            <div id="milestoneList"></div>
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <!-- Compact Milestone Timeline -->
+          <div id="milestoneList"></div>
 
           <!-- Compact Vaccine Chips -->
-          <div class="pt-3.5 border-t border-dashed border-cream-200 space-y-2">
+          <div class="pt-3.5 md:pt-0 border-t md:border-t-0 md:border-l border-dashed border-cream-200 md:pl-4 space-y-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Mũi tiêm đã ghi nhận
             </div>
@@ -533,6 +527,19 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
+    function formatCompactUpdatedAt(isoOrMs) {
+      if (!isoOrMs) return null;
+      const ms = typeof isoOrMs === 'number' ? isoOrMs : new Date(isoOrMs).getTime();
+      if (isNaN(ms)) return null;
+      const dateStr = toLocalDateKey(ms).split('-').reverse().join('/');
+      return `${formatTime(ms)} • ${dateStr}`;
+    }
+
+    function setLastUpdatedDisplay(text) {
+      const el = document.getElementById('lastUpdatedText');
+      if (el) el.textContent = text;
+    }
+
     function processEmbeJson(raw) {
       if (!raw || !Array.isArray(raw.activities)) {
         throw new Error('Định dạng tệp không hợp lệ (thiếu danh sách activities).');
@@ -582,7 +589,7 @@
 
       const medSchedules = (raw.medicationSchedules || [])
         .filter(m => m.data && !m.data.deletedAt && m.data.enabled)
-        .map(m => m.data);
+        .map(m => ({ id: m.id, ...m.data }));
 
       return {
         exportedAt: raw.exportedAt || null,
@@ -596,7 +603,7 @@
       };
     }
 
-    function loadDataIntoUI(rawJson, sourceLabel) {
+    function loadDataIntoUI(rawJson, updatedTimestamp = null) {
       try {
         parsedState = processEmbeJson(rawJson);
         availableDates = Object.keys(parsedState.byDate).sort((a, b) => b.localeCompare(a));
@@ -604,16 +611,12 @@
         document.getElementById('noDataState').classList.add('hidden');
         document.getElementById('dashboardContent').classList.remove('hidden');
 
-        document.getElementById('dataSourceBadge').textContent = sourceLabel;
         document.getElementById('babyNameTitle').textContent = `Bé ${parsedState.babyName}`;
         document.getElementById('babyVitalsBadge').textContent =
           parsedState.vitals.length > 0 ? parsedState.vitals.join(' • ') : 'Sơ sinh';
 
-        if (parsedState.exportedAt) {
-          const expDate = new Date(parsedState.exportedAt);
-          document.getElementById('exportMetaText').textContent =
-            `Xuất từ app embé lúc ${formatTime(expDate.getTime())} ngày ${toLocalDateKey(expDate.getTime()).split('-').reverse().join('/')} • Tổng ${parsedState.activeActivities.length} ghi chép`;
-        }
+        const displayStamp = formatCompactUpdatedAt(updatedTimestamp || parsedState.exportedAt);
+        setLastUpdatedDisplay(displayStamp ? `🕒 Cập nhật: ${displayStamp}` : '🕒 Đã tải dữ liệu');
 
         const dateSelect = document.getElementById('dateSelect');
         dateSelect.innerHTML = availableDates
@@ -682,24 +685,38 @@
     }
 
     function renderMedsAndMilestones(selectedDateKey) {
-      // 1. Render Vitamin Cards (2-col compact tiles with auto check for selected day)
+      // 1. Render Vitamin Cards with 3 states: Taken / Overdue Warning / Upcoming
       const medContainer = document.getElementById('medScheduleList');
       const medSub = document.getElementById('medDayStatusSubtitle');
+      const summaryBadge = document.getElementById('medSummaryBadge');
       const dayItems = (selectedDateKey && parsedState.byDate[selectedDateKey]) ? parsedState.byDate[selectedDateKey] : [];
       const dayMeds = dayItems.filter(a => a.type === 'medication');
 
+      const now = new Date();
+      const todayKey = toLocalDateKey(now.getTime());
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
       if (selectedDateKey && medSub) {
         const shortDay = selectedDateKey.split('-').slice(1).reverse().join('/');
-        medSub.textContent = `Đối chiếu ngày đang xem (${shortDay})`;
+        medSub.textContent = selectedDateKey === todayKey
+          ? `Hôm nay (${shortDay})`
+          : `Ngày đang xem (${shortDay})`;
       }
 
       if (parsedState.medSchedules.length === 0) {
         medContainer.className = 'grid grid-cols-1 gap-2.5';
         medContainer.innerHTML = `<p class="text-xs text-slate-400">Chưa có lịch nhắc vitamin.</p>`;
+        if (summaryBadge) {
+          summaryBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cream-100 text-slate-500 shrink-0';
+          summaryBadge.textContent = 'Chưa cài lịch';
+        }
       } else {
         medContainer.className = parsedState.medSchedules.length === 1
           ? 'grid grid-cols-1 gap-2.5'
           : 'grid grid-cols-2 gap-2.5';
+
+        let takenCount = 0;
+        let warningCount = 0;
 
         medContainer.innerHTML = parsedState.medSchedules
           .map(m => {
@@ -709,29 +726,41 @@
             const sessionIcon = isMorning ? '☀️' : '💧';
             const sessionText = isMorning ? 'Buổi sáng' : 'Buổi chiều';
 
-            // Check if this vitamin was logged on the selected date
+            // Match logged medication by scheduleId or name
             const schedLower = String(m.name || '').trim().toLowerCase();
             const takenLog = dayMeds.find(dm => {
+              if (m.id && dm.payload?.scheduleId && dm.payload.scheduleId === m.id) return true;
               const logName = String(dm.payload?.name || '').trim().toLowerCase();
               return logName && schedLower && (logName.includes(schedLower) || schedLower.includes(logName));
             });
 
-            const cardClass = takenLog
-              ? 'bg-emerald-50/70 border-emerald-200'
-              : 'bg-peach-50/60 border-peach-100';
+            const isPastDay = selectedDateKey && selectedDateKey < todayKey;
+            const isOverdueToday = selectedDateKey === todayKey && nowMins >= firstMins;
+            const isWarning = !takenLog && (isPastDay || isOverdueToday);
 
-            const badgeHtml = takenLog
-              ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">✓ ${formatTime(takenLog.startAt)}</span>`
-              : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-peach-600 border border-peach-100">⏰ ${times}</span>`;
+            if (takenLog) takenCount++;
+            if (isWarning) warningCount++;
 
-            const subHtml = takenLog
-              ? `<span class="text-[11px] font-semibold text-emerald-700">Đã uống hôm nay</span>`
-              : `<span class="text-[11px] text-slate-500">${sessionText} • Lịch ${times}</span>`;
+            let cardClass = 'bg-amber-50/50 border-amber-200/70';
+            let badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-700 border border-amber-200">⏰ ${times}</span>`;
+            let subHtml = `<span class="text-[11px] text-slate-500">${sessionText} • Chờ đến giờ</span>`;
+
+            if (takenLog) {
+              cardClass = 'bg-emerald-50/70 border-emerald-200';
+              badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">✓ ${formatTime(takenLog.startAt)}</span>`;
+              subHtml = `<span class="text-[11px] font-semibold text-emerald-700">Đã uống • Lịch ${times}</span>`;
+            } else if (isWarning) {
+              cardClass = 'bg-rose-50/80 border-rose-300 ring-1 ring-rose-200/70';
+              badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">⚠️ Chưa uống</span>`;
+              subHtml = isOverdueToday
+                ? `<span class="text-[11px] font-semibold text-rose-700">Quá giờ ${times} • Bổ sung ngay</span>`
+                : `<span class="text-[11px] font-semibold text-rose-700">Chưa ghi nhận • Lịch ${times}</span>`;
+            }
 
             return `
-              <div class="rounded-2xl border p-3.5 flex flex-col justify-between gap-2 transition ${cardClass}">
+              <div class="rounded-2xl border p-3 sm:p-3.5 flex flex-col justify-between gap-2 transition ${cardClass}">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="text-base leading-none">${sessionIcon}</span>
+                  <span class="text-base leading-none">${isWarning ? '🔔' : sessionIcon}</span>
                   ${badgeHtml}
                 </div>
                 <div>
@@ -742,6 +771,21 @@
             `;
           })
           .join('');
+
+        // Update card header summary status badge
+        if (summaryBadge) {
+          const totalMeds = parsedState.medSchedules.length;
+          if (takenCount === totalMeds) {
+            summaryBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0';
+            summaryBadge.textContent = `✓ Đủ ${takenCount}/${totalMeds}`;
+          } else if (warningCount > 0) {
+            summaryBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shrink-0';
+            summaryBadge.textContent = `⚠️ Còn ${warningCount} chưa uống`;
+          } else {
+            summaryBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0';
+            summaryBadge.textContent = `Đã uống ${takenCount}/${totalMeds}`;
+          }
+        }
       }
 
       // 2. Render Milestones as Compact Vertical Timeline (with age in days)
@@ -901,7 +945,7 @@
             class="pointer-events-none absolute left-0 right-0 border-t border-dashed border-sage-600/45 flex justify-end"
             style="bottom: calc(${avgMlPct}% * 0.68 + 26px)"
           >
-            <span class="text-[9px] font-bold text-sage-700 bg-sage-50/95 px-1.5 py-0.2 rounded -mt-3">TB ${avgMl}ml</span>
+            <span class="text-[9px] font-bold text-sage-700 bg-sage-50/95 px-1.5 py-0.5 rounded -mt-3">TB ${avgMl}ml</span>
           </div>`
         : '';
 
@@ -914,7 +958,7 @@
             <button
               type="button"
               onclick="selectDateFromChart('${s.dk}')"
-              class="${widthClass} flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${s.isSelected ? 'bg-sage-50 ring-1.5 ring-sage-600/50' : 'hover:bg-cream-50'}"
+              class="${widthClass} flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${s.isSelected ? 'bg-sage-50 ring-2 ring-sage-600/40' : 'hover:bg-cream-50'}"
               title="${s.tooltip}"
             >
               <span class="text-[10px] font-bold leading-none ${s.isSelected ? 'text-sage-700' : 'text-slate-500'}">${s.ml > 0 ? s.ml : ''}</span>
@@ -1316,8 +1360,9 @@
       reader.onload = async function (evt) {
         try {
           const json = JSON.parse(evt.target.result);
-          loadDataIntoUI(json, `Đang đẩy ${file.name} lên đám mây...`);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json }));
+          loadDataIntoUI(json, json.exportedAt || Date.now());
+          setLastUpdatedDisplay('⏳ Đang đồng bộ lên đám mây...');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json, uploadedAt: new Date().toISOString() }));
 
           const res = await fetch('../api/embe-data', {
             method: 'POST',
@@ -1330,12 +1375,12 @@
             throw new Error(result.error || `HTTP ${res.status}`);
           }
 
-          document.getElementById('dataSourceBadge').textContent =
-            `Nguồn: Đám mây gia đình (${file.name} • vừa đồng bộ)`;
+          const syncedStamp = formatCompactUpdatedAt(result.uploadedAt || Date.now());
+          setLastUpdatedDisplay(`🕒 Cập nhật: ${syncedStamp}`);
           showToast('Đã lưu lên Cloudflare KV! Cả nhà mở web sẽ thấy dữ liệu mới nhất.');
         } catch (err) {
-          document.getElementById('dataSourceBadge').textContent =
-            `Nguồn: Bộ nhớ máy (${file.name} • chưa đồng bộ KV)`;
+          const fallbackStamp = formatCompactUpdatedAt(Date.now());
+          setLastUpdatedDisplay(`🕒 Cập nhật: ${fallbackStamp} (lưu tạm trên máy)`);
           showToast(err.message, true);
         } finally {
           uploadBtn.disabled = false;
@@ -1353,15 +1398,9 @@
         if (res.ok) {
           const payload = await res.json();
           if (payload && payload.data) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: payload.fileName, data: payload.data }));
-            let label = 'Nguồn: Dữ liệu gốc GitHub (/data/embe.json)';
-            if (payload.source === 'kv') {
-              const upTime = payload.uploadedAt
-                ? ` • cập nhật ${formatTime(new Date(payload.uploadedAt).getTime())} ngày ${toLocalDateKey(new Date(payload.uploadedAt).getTime()).split('-').reverse().join('/')}`
-                : '';
-              label = `Nguồn: Đám mây (${payload.fileName}${upTime})`;
-            }
-            loadDataIntoUI(payload.data, label);
+            const stamp = payload.uploadedAt || payload.data.exportedAt || null;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: payload.fileName, uploadedAt: stamp, data: payload.data }));
+            loadDataIntoUI(payload.data, stamp);
             return;
           }
         }
@@ -1373,7 +1412,7 @@
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
-          loadDataIntoUI(parsed.data, `Nguồn: Bộ nhớ trình duyệt (${parsed.fileName || 'offline'})`);
+          loadDataIntoUI(parsed.data, parsed.uploadedAt || parsed.data?.exportedAt || null);
           return;
         } catch (e) {
           localStorage.removeItem(STORAGE_KEY);
@@ -1381,7 +1420,7 @@
       }
 
       document.getElementById('noDataState').classList.remove('hidden');
-      document.getElementById('dataSourceBadge').textContent = 'Chưa có dữ liệu — bấm nút Nạp JSON ở góc trên';
+      setLastUpdatedDisplay('🕒 Chưa có dữ liệu');
     }
 
     init();
