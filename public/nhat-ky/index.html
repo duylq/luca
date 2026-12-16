@@ -172,68 +172,68 @@
               <i data-lucide="milk" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
           </div>
-          <div id="kpiMilkTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0 ml</div>
-          <p id="kpiMilkDetail" class="text-xs text-slate-500 mt-1">0 cữ bình • 0 phút ti mẹ</p>
-        </div>
-
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-600">Tổng giấc ngủ</span>
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div id="kpiSleepTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0g 00p</div>
-          <p id="kpiSleepDetail" class="text-xs text-slate-500 mt-1">0 giấc ngủ trong ngày</p>
-        </div>
-
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-600">Thay tã</span>
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div id="kpiDiaperTotal" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800">0 lần</div>
-          <p id="kpiDiaperDetail" class="text-xs text-slate-500 mt-1">0 tã ướt • 0 tã bẩn</p>
-        </div>
-
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-peach-600">Tỷ lệ sữa</span>
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center">
-              <i data-lucide="pie-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div id="kpiMilkRatio" class="font-display font-extrabold text-base sm:text-xl text-slate-800 mt-0.5">--</div>
-          <div class="w-full h-2 bg-cream-100 rounded-full overflow-hidden flex mt-2">
-            <div id="barBreastMilk" class="bg-emerald-500 h-full transition-all" style="width: 0%"></div>
-            <div id="barMixed" class="bg-amber-400 h-full transition-all" style="width: 0%"></div>
-            <div id="barFormula" class="bg-sky-500 h-full transition-all" style="width: 0%"></div>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Sữa mẹ / Pha / Công thức</p>
-        </div>
-      </section>
-
-      <!-- 3. 7-Day Trend Chart -->
-      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      <!-- 3. Expandable Trend Chart (7d / 14d / 30d / All + Daily / Weekly) -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
-              Xu hướng 7 ngày gần nhất
-            </h3>
-            <p class="text-xs text-slate-500">Chạm vào cột ngày để xem chi tiết bên dưới</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="trendChartTitle" class="font-display font-bold text-base sm:text-lg text-slate-800">
+                Xu hướng 7 ngày gần nhất
+              </h3>
+              <!-- Mode Toggle: Daily vs Weekly -->
+              <div class="inline-flex rounded-xl bg-cream-100 p-0.5 border border-cream-200 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onclick="setChartMode('daily')"
+                  data-cmode="daily"
+                  class="cmode-btn bg-white text-sage-700 shadow-xs px-2.5 py-1 rounded-lg transition"
+                >
+                  Theo ngày
+                </button>
+                <button
+                  type="button"
+                  onclick="setChartMode('weekly')"
+                  data-cmode="weekly"
+                  class="cmode-btn text-slate-500 hover:text-slate-700 px-2.5 py-1 rounded-lg transition"
+                >
+                  Tuần tuổi
+                </button>
+              </div>
+            </div>
+            <p id="trendChartSubtitle" class="text-xs text-slate-500 mt-0.5">
+              Chạm vào cột để xem chi tiết bên dưới
+            </p>
           </div>
-          <div class="flex items-center gap-3 text-xs font-medium text-slate-600 shrink-0">
+
+          <!-- Range Selector Pills (Only in Daily mode) -->
+          <div id="rangeSelectorWrap" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+            <button type="button" onclick="setChartRange(7)" data-range="7" class="range-pill pill-active px-2.5 py-1 rounded-xl text-xs font-bold transition shrink-0">7N</button>
+            <button type="button" onclick="setChartRange(14)" data-range="14" class="range-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-2.5 py-1 rounded-xl text-xs font-bold border border-cream-200 transition shrink-0">14N</button>
+            <button type="button" onclick="setChartRange(30)" data-range="30" class="range-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-2.5 py-1 rounded-xl text-xs font-bold border border-cream-200 transition shrink-0">30N</button>
+            <button type="button" onclick="setChartRange(0)" data-range="0" class="range-pill bg-cream-50 text-slate-600 hover:bg-cream-100 px-2.5 py-1 rounded-xl text-xs font-bold border border-cream-200 transition shrink-0">Tất cả</button>
+          </div>
+        </div>
+
+        <!-- Period Averages & Legend Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-cream-50 border border-cream-200/80 text-xs">
+          <div class="flex items-center gap-3 font-semibold text-slate-700">
+            <span id="avgMilkStat">TB sữa: -- ml/ngày</span>
+            <span class="text-slate-300">•</span>
+            <span id="avgSleepStat">TB ngủ: --g/ngày</span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage-600"></span> Sữa (ml)</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span> Ngủ (giờ)</span>
           </div>
         </div>
 
-        <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-44 pt-2 border-b border-cream-200 pb-2"></div>
+        <!-- Chart Container (Auto-switches between 7-col grid and horizontal scroll) -->
+        <div id="chartScrollWrapper" class="relative overflow-x-auto pb-1">
+          <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-48 pt-2 border-b border-cream-200 pb-2"></div>
+        </div>
       </section>
 
-      <!-- 4. Daily Activity Timeline (Placed directly below 7-day trend for instant view on mobile) -->
+      <!-- 4. Daily Activity Timeline (Placed directly below trend chart for instant view on mobile) -->
       <section id="timelineSection" class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4 transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -255,7 +255,103 @@
         <div id="activityTimeline" class="divide-y divide-cream-100"></div>
       </section>
 
-      <!-- 5. Medication Schedules & Baby Milestones (Moved below daily activities) -->
+      <!-- 5. Gemini AI Deep Analysis Section -->
+      <section id="aiAnalysisSection" class="bg-gradient-to-br from-white via-sage-50/40 to-indigo-50/40 rounded-3xl border-2 border-sage-500/25 p-4 sm:p-6 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">
+                  Trợ Lý AI Phân Tích Lịch Sinh Hoạt
+                </h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                  Gemini 2.5
+                </span>
+              </div>
+              <p id="aiMetaSubtitle" class="text-xs text-slate-500 mt-0.5">
+                Phân tích sâu lượng sữa, giấc ngủ ngày/đêm &amp; gợi ý điều chỉnh theo tuần tuổi của Luca
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="runAiBtn"
+            onclick="runGeminiAnalysis(true)"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span id="runAiBtnLabel">Phân tích dữ liệu</span>
+          </button>
+        </div>
+
+        <!-- Quick Question Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onclick="askQuickAi('Đánh giá lượng sữa trung bình mỗi ngày và khoảng cách các cữ bú của Luca theo cân nặng hiện tại.')"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-sage-50 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            🍼 Lượng sữa &amp; giãn cữ
+          </button>
+          <button
+            type="button"
+            onclick="askQuickAi('Nhận xét tỷ lệ ngủ ban ngày và ban đêm của Luca 7 ngày qua, làm sao để bé ngủ đêm sâu giấc hơn?')"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-sage-50 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            🌙 Ngủ ngày &amp; ngủ đêm
+          </button>
+          <button
+            type="button"
+            onclick="askQuickAi('Tình hình thay tã ướt/bẩn và tiêu hóa của Luca gần đây có ổn định không?')"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-sage-50 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            🧷 Tiêu hóa &amp; thay tã
+          </button>
+        </div>
+
+        <!-- Custom Question Input -->
+        <form onsubmit="handleCustomAiSubmit(event)" class="flex items-center gap-2">
+          <input
+            type="text"
+            id="aiQuestionInput"
+            placeholder="Hỏi thêm về Luca (VD: Tối nay nên cho bú cữ cuối lúc mấy giờ?)..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          />
+          <button
+            type="submit"
+            id="askAiBtn"
+            class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Hỏi AI</span>
+          </button>
+        </form>
+
+        <!-- AI Loading Skeleton -->
+        <div id="aiLoadingBox" class="hidden bg-white rounded-2xl border border-cream-200 p-5 space-y-3">
+          <div class="flex items-center gap-2.5 text-sm font-semibold text-sage-700">
+            <span class="w-4 h-4 border-2 border-sage-600 border-t-transparent rounded-full animate-spin"></span>
+            <span>Gemini đang đọc 14 ngày nhật ký của bé Luca...</span>
+          </div>
+          <div class="space-y-2 animate-pulse">
+            <div class="h-3 bg-cream-100 rounded-full w-3/4"></div>
+            <div class="h-3 bg-cream-100 rounded-full w-full"></div>
+            <div class="h-3 bg-cream-100 rounded-full w-5/6"></div>
+          </div>
+        </div>
+
+        <!-- AI Result Output -->
+        <div id="aiResultBox" class="hidden bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 space-y-2.5">
+          <div id="aiQuestionBadge" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100"></div>
+          <div id="aiResultContent" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 6. Medication Schedules & Baby Milestones (Moved below AI section) -->
       <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4">
         <div>
           <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
@@ -292,9 +388,12 @@
     lucide.createIcons();
 
     const STORAGE_KEY = 'luca_embe_master_json_v1';
+    const LUCA_DOB_MS = new Date(2026, 10, 24).getTime(); // 24/11/2026
     let parsedState = null;
     let availableDates = [];
     let currentTypeFilter = 'all';
+    let currentChartRange = 7; // 7, 14, 30, 0 (All)
+    let currentChartMode = 'daily'; // 'daily' | 'weekly'
     let toastTimer = null;
 
     function showToast(message, isError = false) {
@@ -438,10 +537,40 @@
         renderMedsAndMilestones();
         renderWeeklyChart();
         renderSelectedDate();
+        loadCachedAiAnalysis();
         lucide.createIcons();
       } catch (err) {
         showToast('Không thể đọc dữ liệu JSON: ' + err.message, true);
       }
+    }
+
+    function setChartRange(days) {
+      currentChartRange = days;
+      document.querySelectorAll('.range-pill').forEach(btn => {
+        if (Number(btn.dataset.range) === days) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+      renderWeeklyChart();
+    }
+
+    function setChartMode(mode) {
+      currentChartMode = mode;
+      document.querySelectorAll('.cmode-btn').forEach(btn => {
+        if (btn.dataset.cmode === mode) {
+          btn.classList.add('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.add('text-slate-500');
+        }
+      });
+      document.getElementById('rangeSelectorWrap').classList.toggle('hidden', mode === 'weekly');
+      renderWeeklyChart();
     }
 
     function changeDay(offset) {
@@ -513,46 +642,151 @@
 
     function renderWeeklyChart() {
       const chartEl = document.getElementById('weeklyChart');
-      const last7 = availableDates.slice(0, 7).reverse();
+      const scrollWrapper = document.getElementById('chartScrollWrapper');
       const selectedDate = document.getElementById('dateSelect').value;
 
-      const stats = last7.map(dk => {
-        const items = parsedState.byDate[dk] || [];
-        let ml = 0;
-        let sleepMs = 0;
-        items.forEach(a => {
-          if (a.type === 'bottle') ml += Number(a.payload?.amountMl || 0);
-          if (a.type === 'sleep' && a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
+      let buckets = [];
+
+      if (currentChartMode === 'weekly') {
+        // Group all available dates into Luca's weeks of life (Tuần 1, Tuần 2...)
+        const weekMap = {};
+        const chronologicalDates = availableDates.slice().reverse();
+
+        chronologicalDates.forEach(dk => {
+          const [y, m, d] = dk.split('-').map(Number);
+          const dayMs = new Date(y, m - 1, d).getTime();
+          const diffDays = Math.max(0, Math.floor((dayMs - LUCA_DOB_MS) / 86400000));
+          const weekNum = Math.floor(diffDays / 7) + 1;
+          const wKey = `W${weekNum}`;
+
+          if (!weekMap[wKey]) {
+            weekMap[wKey] = {
+              key: wKey,
+              label: `Tuần ${weekNum}`,
+              subLabel: dk.slice(5).split('-').reverse().join('/'),
+              targetDk: dk,
+              daysCount: 0,
+              totalMl: 0,
+              totalSleepHours: 0,
+              dates: []
+            };
+          }
+
+          const items = parsedState.byDate[dk] || [];
+          let ml = 0;
+          let sleepMs = 0;
+          items.forEach(a => {
+            if (a.type === 'bottle') ml += Number(a.payload?.amountMl || 0);
+            if (a.type === 'sleep' && a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
+          });
+
+          weekMap[wKey].daysCount += 1;
+          weekMap[wKey].totalMl += ml;
+          weekMap[wKey].totalSleepHours += sleepMs / 3600000;
+          weekMap[wKey].targetDk = dk; // latest date in that week
+          weekMap[wKey].dates.push(dk);
         });
-        return { dk, ml, sleepHours: +(sleepMs / 3600000).toFixed(1) };
-      });
 
-      const maxMl = Math.max(...stats.map(s => s.ml), 100);
-      const maxSleep = Math.max(...stats.map(s => s.sleepHours), 12);
+        buckets = Object.values(weekMap).map(w => ({
+          dk: w.targetDk,
+          ml: Math.round(w.totalMl / Math.max(1, w.daysCount)),
+          sleepHours: +(w.totalSleepHours / Math.max(1, w.daysCount)).toFixed(1),
+          label: w.label,
+          tooltip: `${w.label} (${w.daysCount} ngày): TB ${Math.round(w.totalMl / w.daysCount)}ml/ngày, ${(w.totalSleepHours / w.daysCount).toFixed(1)}h ngủ/ngày`,
+          isSelected: w.dates.includes(selectedDate)
+        }));
 
-      chartEl.innerHTML = stats
+        document.getElementById('trendChartTitle').textContent = `Xu hướng trung bình theo tuần tuổi (${buckets.length} tuần)`;
+        document.getElementById('trendChartSubtitle').textContent = 'Hiển thị mức trung bình/ngày của từng tuần • Chạm cột để xem ngày cuối tuần đó';
+      } else {
+        const slicedDates = (currentChartRange > 0
+          ? availableDates.slice(0, currentChartRange)
+          : availableDates.slice()
+        ).reverse();
+
+        buckets = slicedDates.map(dk => {
+          const items = parsedState.byDate[dk] || [];
+          let ml = 0;
+          let sleepMs = 0;
+          items.forEach(a => {
+            if (a.type === 'bottle') ml += Number(a.payload?.amountMl || 0);
+            if (a.type === 'sleep' && a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
+          });
+          const shortDate = dk.slice(5).split('-').reverse().join('/');
+          return {
+            dk,
+            ml,
+            sleepHours: +(sleepMs / 3600000).toFixed(1),
+            label: shortDate,
+            tooltip: `${formatDisplayDate(dk)}: ${ml}ml sữa, ${(sleepMs / 3600000).toFixed(1)}h ngủ`,
+            isSelected: dk === selectedDate
+          };
+        });
+
+        const rangeText = currentChartRange > 0 ? `${buckets.length} ngày gần nhất` : `toàn bộ ${buckets.length} ngày`;
+        document.getElementById('trendChartTitle').textContent = `Xu hướng ${rangeText}`;
+        document.getElementById('trendChartSubtitle').textContent = 'Chạm vào cột ngày để xem chi tiết bên dưới';
+      }
+
+      // Compute period averages
+      const validDays = buckets.length || 1;
+      const avgMl = Math.round(buckets.reduce((s, b) => s + b.ml, 0) / validDays);
+      const avgSleep = (buckets.reduce((s, b) => s + b.sleepHours, 0) / validDays).toFixed(1);
+      document.getElementById('avgMilkStat').textContent = `TB sữa: ${avgMl} ml/ngày`;
+      document.getElementById('avgSleepStat').textContent = `TB ngủ: ${avgSleep}g/ngày`;
+
+      const maxMl = Math.max(...buckets.map(s => s.ml), 100);
+      const maxSleep = Math.max(...buckets.map(s => s.sleepHours), 12);
+      const avgMlPct = Math.min(82, Math.round((avgMl / maxMl) * 82));
+
+      // Switch layout between 7-col fixed grid and horizontal scrollable flex
+      const useHorizontalScroll = buckets.length > 7;
+      if (useHorizontalScroll) {
+        chartEl.className = 'relative flex items-end gap-1.5 sm:gap-2 h-48 pt-2 border-b border-cream-200 pb-2 min-w-max';
+      } else {
+        chartEl.className = 'relative grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-48 pt-2 border-b border-cream-200 pb-2';
+      }
+
+      const avgLineHtml = avgMl > 0
+        ? `<div
+            class="pointer-events-none absolute left-0 right-0 border-t border-dashed border-sage-600/45 flex justify-end"
+            style="bottom: calc(${avgMlPct}% * 0.68 + 26px)"
+          >
+            <span class="text-[9px] font-bold text-sage-700 bg-sage-50/95 px-1.5 py-0.2 rounded -mt-3">TB ${avgMl}ml</span>
+          </div>`
+        : '';
+
+      const barsHtml = buckets
         .map(s => {
           const mlPct = Math.round((s.ml / maxMl) * 82);
           const slPct = Math.round((s.sleepHours / maxSleep) * 82);
-          const isSelected = s.dk === selectedDate;
-          const shortDate = s.dk.slice(5).split('-').reverse().join('/');
+          const widthClass = useHorizontalScroll ? 'w-12 sm:w-14 shrink-0' : '';
           return `
             <button
               type="button"
               onclick="selectDateFromChart('${s.dk}')"
-              class="flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${isSelected ? 'bg-sage-50 ring-1.5 ring-sage-600/50' : 'hover:bg-cream-50'}"
-              title="${formatDisplayDate(s.dk)}: ${s.ml}ml sữa, ${s.sleepHours}h ngủ"
+              class="${widthClass} flex flex-col items-center gap-1 h-full justify-end group cursor-pointer rounded-xl px-0.5 py-1.5 transition ${s.isSelected ? 'bg-sage-50 ring-1.5 ring-sage-600/50' : 'hover:bg-cream-50'}"
+              title="${s.tooltip}"
             >
-              <span class="text-[10px] font-bold leading-none ${isSelected ? 'text-sage-700' : 'text-slate-500'}">${s.ml > 0 ? s.ml : ''}</span>
+              <span class="text-[10px] font-bold leading-none ${s.isSelected ? 'text-sage-700' : 'text-slate-500'}">${s.ml > 0 ? s.ml : ''}</span>
               <div class="w-full flex items-end justify-center gap-1 h-28">
                 <div class="w-2.5 sm:w-3.5 rounded-t-md bg-sage-600 transition-all" style="height: ${Math.max(mlPct, 6)}%"></div>
                 <div class="w-2.5 sm:w-3.5 rounded-t-md bg-indigo-400 transition-all" style="height: ${Math.max(slPct, 6)}%"></div>
               </div>
-              <span class="text-[11px] font-semibold ${isSelected ? 'text-sage-700' : 'text-slate-500'}">${shortDate}</span>
+              <span class="text-[10px] sm:text-[11px] font-semibold ${s.isSelected ? 'text-sage-700' : 'text-slate-500'} whitespace-nowrap">${s.label}</span>
             </button>
           `;
         })
         .join('');
+
+      chartEl.innerHTML = avgLineHtml + barsHtml;
+
+      // Auto-scroll to most recent dates on the right when scrollable
+      if (useHorizontalScroll && scrollWrapper) {
+        requestAnimationFrame(() => {
+          scrollWrapper.scrollLeft = scrollWrapper.scrollWidth;
+        });
+      }
     }
 
     function selectDateFromChart(dk) {
@@ -761,6 +995,161 @@
         badgeClass: '',
         rightValue: ''
       };
+    }
+
+    // =========================================================================
+    // GEMINI AI ANALYSIS & CUSTOM Q&A HANDLERS
+    // =========================================================================
+    function formatAiMarkdownToHtml(mdText) {
+      const escaped = String(mdText || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const lines = escaped.split('\n');
+      let html = '';
+      let inList = false;
+
+      const applyInline = (str) =>
+        str
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          continue;
+        }
+
+        if (line.startsWith('### ') || line.startsWith('## ')) {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          const title = line.replace(/^#{2,3}\s+/, '');
+          html += `<h4 class="font-display font-bold text-sm sm:text-base text-sage-700 pt-2 first:pt-0">${applyInline(title)}</h4>`;
+        } else if (/^[-*•]\s+/.test(line)) {
+          if (!inList) {
+            html += '<ul class="list-disc pl-5 space-y-1.5 text-slate-700">';
+            inList = true;
+          }
+          html += `<li>${applyInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          html += `<p class="font-semibold text-slate-800 pt-1.5">${applyInline(line)}</p>`;
+        } else {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          html += `<p class="text-slate-700">${applyInline(line)}</p>`;
+        }
+      }
+
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function renderAiOutput({ analysis, generatedAt, cached, question }) {
+      const resultBox = document.getElementById('aiResultBox');
+      const resultContent = document.getElementById('aiResultContent');
+      const questionBadge = document.getElementById('aiQuestionBadge');
+      const metaSubtitle = document.getElementById('aiMetaSubtitle');
+      const runBtnLabel = document.getElementById('runAiBtnLabel');
+
+      resultBox.classList.remove('hidden');
+      resultContent.innerHTML = formatAiMarkdownToHtml(analysis);
+
+      if (question) {
+        questionBadge.classList.remove('hidden');
+        questionBadge.textContent = `❓ Câu hỏi: ${question}`;
+      } else {
+        questionBadge.classList.add('hidden');
+        runBtnLabel.textContent = 'Phân tích lại';
+      }
+
+      if (generatedAt) {
+        const ms = new Date(generatedAt).getTime();
+        metaSubtitle.textContent = `Phân tích lúc ${formatTime(ms)} ngày ${toLocalDateKey(ms).split('-').reverse().join('/')}${cached ? ' (đã lưu sẵn)' : ''}`;
+      }
+    }
+
+    async function loadCachedAiAnalysis() {
+      try {
+        const res = await fetch('../api/analyze-luca', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.ok && data.cached && data.analysis) {
+          renderAiOutput({
+            analysis: data.analysis,
+            generatedAt: data.generatedAt,
+            cached: true,
+            question: null,
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function runGeminiAnalysis(forceRefresh = false, customQuestion = '') {
+      const runBtn = document.getElementById('runAiBtn');
+      const askBtn = document.getElementById('askAiBtn');
+      const loadingBox = document.getElementById('aiLoadingBox');
+
+      runBtn.disabled = true;
+      askBtn.disabled = true;
+      loadingBox.classList.remove('hidden');
+
+      try {
+        const res = await fetch('../api/analyze-luca', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            forceRefresh,
+            question: customQuestion || undefined,
+          }),
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result.ok) {
+          throw new Error(result.error || `HTTP ${res.status}`);
+        }
+
+        renderAiOutput({
+          analysis: result.analysis,
+          generatedAt: result.generatedAt,
+          cached: result.cached,
+          question: customQuestion || null,
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        loadingBox.classList.add('hidden');
+        runBtn.disabled = false;
+        askBtn.disabled = false;
+      }
+    }
+
+    function askQuickAi(promptText) {
+      document.getElementById('aiQuestionInput').value = promptText;
+      runGeminiAnalysis(false, promptText);
+    }
+
+    function handleCustomAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiQuestionInput');
+      const q = input.value.trim();
+      if (!q) {
+        runGeminiAnalysis(true, '');
+        return;
+      }
+      runGeminiAnalysis(false, q);
     }
 
     // Upload JSON file to Cloudflare KV via Worker API
