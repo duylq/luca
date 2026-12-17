@@ -90,6 +90,10 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+    /* Ngăn iOS Safari tự động zoom khi chạm vào ô nhập ghi chú */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
@@ -276,6 +280,175 @@
         </div>
       </div>
     </a>
+
+    <!-- Family Shift Handover Notes Board (Synced via Cloudflare KV) -->
+    <section
+      id="handoverSection"
+      aria-label="Bảng ghi chú bàn giao ca"
+      class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm space-y-4"
+    >
+      <!-- Header Row -->
+      <div class="flex items-center justify-between gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
+                Ghi Chú Bàn Giao Ca
+              </h2>
+              <span
+                id="handoverActiveCount"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70"
+              >
+                0 việc
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Dặn dò nhanh giữa Ba, Mẹ &amp; Ông Bà — tự đồng bộ cho cả nhà
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="refreshNotesBtn"
+            onclick="loadHandoverNotes(true)"
+            class="p-2 rounded-xl bg-cream-50 hover:bg-cream-100 text-slate-600 border border-cream-200 transition cursor-pointer"
+            title="Làm mới ghi chú từ đám mây"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            id="toggleComposerBtn"
+            onclick="toggleHandoverComposer()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span id="toggleComposerLabel">Viết ghi chú</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Composer Form -->
+      <form
+        id="handoverComposerForm"
+        onsubmit="submitHandoverNote(event)"
+        class="hidden bg-cream-50/90 border border-cream-200 rounded-2xl p-3.5 sm:p-4 space-y-3"
+      >
+        <!-- Author & Tag Selectors -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Người ghi:</span>
+            <button type="button" onclick="selectNoteAuthor('Mẹ Luca')" data-author="Mẹ Luca" class="author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">Mẹ Luca</button>
+            <button type="button" onclick="selectNoteAuthor('Ba Luca')" data-author="Ba Luca" class="author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">Ba Luca</button>
+            <button type="button" onclick="selectNoteAuthor('Bà Ngoại')" data-author="Bà Ngoại" class="author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">Bà Ngoại</button>
+            <button type="button" onclick="selectNoteAuthor('Bà Nội')" data-author="Bà Nội" class="author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">Bà Nội</button>
+            <button type="button" onclick="selectNoteAuthor('Ông')" data-author="Ông" class="author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">Ông</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+            <button type="button" onclick="selectNoteTag('milk')" data-tag="milk" class="tag-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">🍼 Sữa</button>
+            <button type="button" onclick="selectNoteTag('sleep')" data-tag="sleep" class="tag-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">😴 Ngủ</button>
+            <button type="button" onclick="selectNoteTag('health')" data-tag="health" class="tag-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">💊 Thuốc</button>
+            <button type="button" onclick="selectNoteTag('general')" data-tag="general" class="tag-chip px-2.5 py-1 rounded-lg text-xs font-semibold border transition shrink-0">📝 Chung</button>
+          </div>
+        </div>
+
+        <!-- 1-Tap Quick Templates -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button
+            type="button"
+            onclick="fillQuickHandover('milk', 'Sữa mẹ mới hút để ngăn mát, dùng ưu tiên ở cữ tới nhé!')"
+            class="px-2.5 py-1 rounded-full bg-white hover:bg-sage-50 text-[11px] font-medium text-slate-600 border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            + Sữa mẹ ngăn mát
+          </button>
+          <button
+            type="button"
+            onclick="fillQuickHandover('milk', 'Cữ vừa rồi bé hơi trớ, cữ sau cho bú chậm và vỗ ợ hơi kỹ hơn.')"
+            class="px-2.5 py-1 rounded-full bg-white hover:bg-sage-50 text-[11px] font-medium text-slate-600 border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            + Lưu ý bé hơi trớ
+          </button>
+          <button
+            type="button"
+            onclick="fillQuickHandover('health', 'Bé đã uống Vitamin D3K2 / BioGaia đủ cữ hôm nay.')"
+            class="px-2.5 py-1 rounded-full bg-white hover:bg-sage-50 text-[11px] font-medium text-slate-600 border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            + Đã uống Vitamin
+          </button>
+          <button
+            type="button"
+            onclick="fillQuickHandover('sleep', 'Bé ngủ ngày hơi dài, nhớ đánh thức dậy bú nếu quá 2.5 tiếng.')"
+            class="px-2.5 py-1 rounded-full bg-white hover:bg-sage-50 text-[11px] font-medium text-slate-600 border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            + Canh giấc ngủ ngày
+          </button>
+        </div>
+
+        <!-- Note Text Input & Actions -->
+        <div class="space-y-2.5">
+          <textarea
+            id="handoverContentInput"
+            rows="2"
+            maxlength="300"
+            placeholder="Nhập lời dặn bàn giao ca (VD: Sữa mẹ 70ml để ngăn mát cánh trong, dùng trước 18:00)..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-base sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40 resize-none"
+            required
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="handoverPinInput"
+                class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 border-cream-200"
+              />
+              <span>📌 Ghim nổi bật lên đầu</span>
+            </label>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="toggleHandoverComposer(false)"
+                class="px-3 py-2 rounded-xl bg-white hover:bg-cream-100 text-slate-600 text-xs font-semibold border border-cream-200 transition cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="submit"
+                id="submitNoteBtn"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Lưu ghi chú</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Notes List Container -->
+      <div id="handoverNotesList" class="space-y-2.5">
+        <div class="text-xs text-slate-400 py-3 text-center">Đang tải ghi chú bàn giao ca...</div>
+      </div>
+
+      <!-- Done Notes Cleanup Bar (Only shown when there are completed notes) -->
+      <div id="handoverDoneFooter" class="hidden pt-2 border-t border-cream-100 flex items-center justify-between gap-2 text-xs">
+        <span id="handoverDoneInfo" class="text-slate-400 font-medium"></span>
+        <button
+          type="button"
+          onclick="clearCompletedHandoverNotes()"
+          class="text-rose-600 hover:text-rose-700 font-semibold hover:underline cursor-pointer"
+        >
+          Dọn các mục đã xong
+        </button>
+      </div>
+    </section>
 
     <!-- Empty Search State -->
     <div id="emptyState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
@@ -896,6 +1069,310 @@
     function showComingSoon(title, slug) {
       showToast(`Chủ đề "${title}" đang được chuẩn bị (/${slug}/)`);
     }
+
+    // --- 5. FAMILY SHIFT HANDOVER NOTES (CLOUDFLARE KV) ---
+    const HANDOVER_AUTHOR_KEY = 'luca_handover_author_v1';
+    let handoverNotes = [];
+    let selectedNoteAuthor = localStorage.getItem(HANDOVER_AUTHOR_KEY) || 'Mẹ Luca';
+    let selectedNoteTag = 'milk';
+
+    const NOTE_TAG_META = {
+      milk: { label: '🍼 Sữa', badge: 'bg-sage-50 text-sage-700 border-sage-200/80' },
+      sleep: { label: '😴 Giấc ngủ', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/80' },
+      health: { label: '💊 Thuốc/Sức khỏe', badge: 'bg-rose-50 text-rose-700 border-rose-200/80' },
+      general: { label: '📝 Nhắc chung', badge: 'bg-cream-100 text-slate-700 border-cream-200' },
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeNoteTime(isoStr) {
+      if (!isoStr) return '';
+      const ms = new Date(isoStr).getTime();
+      if (isNaN(ms)) return '';
+      const diffMins = Math.floor((Date.now() - ms) / 60000);
+      if (diffMins < 1) return 'Vừa xong';
+      if (diffMins < 60) return `${diffMins} phút trước`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return `${diffHours} giờ trước`;
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} • ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    }
+
+    function selectNoteAuthor(author) {
+      selectedNoteAuthor = author;
+      localStorage.setItem(HANDOVER_AUTHOR_KEY, author);
+      document.querySelectorAll('.author-chip').forEach(btn => {
+        if (btn.dataset.author === author) {
+          btn.className = 'author-chip px-2.5 py-1 rounded-lg text-xs font-bold border border-sage-600 bg-sage-600 text-white transition shrink-0 cursor-pointer';
+        } else {
+          btn.className = 'author-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-cream-200 bg-white text-slate-600 hover:bg-cream-100 transition shrink-0 cursor-pointer';
+        }
+      });
+    }
+
+    function selectNoteTag(tag) {
+      selectedNoteTag = tag;
+      document.querySelectorAll('.tag-chip').forEach(btn => {
+        if (btn.dataset.tag === tag) {
+          btn.className = 'tag-chip px-2.5 py-1 rounded-lg text-xs font-bold border border-peach-500 bg-peach-50 text-peach-600 transition shrink-0 cursor-pointer';
+        } else {
+          btn.className = 'tag-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-cream-200 bg-white text-slate-600 hover:bg-cream-100 transition shrink-0 cursor-pointer';
+        }
+      });
+    }
+
+    function toggleHandoverComposer(forceState) {
+      const form = document.getElementById('handoverComposerForm');
+      const label = document.getElementById('toggleComposerLabel');
+      const willOpen = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !willOpen);
+      label.textContent = willOpen ? 'Thu gọn' : 'Viết ghi chú';
+      if (willOpen) {
+        selectNoteAuthor(selectedNoteAuthor);
+        selectNoteTag(selectedNoteTag);
+        setTimeout(() => document.getElementById('handoverContentInput')?.focus(), 50);
+      }
+    }
+
+    function fillQuickHandover(tag, text) {
+      selectNoteTag(tag);
+      const input = document.getElementById('handoverContentInput');
+      if (input) {
+        input.value = text;
+        input.focus();
+      }
+    }
+
+    function renderHandoverNotes() {
+      const listEl = document.getElementById('handoverNotesList');
+      const countBadge = document.getElementById('handoverActiveCount');
+      const doneFooter = document.getElementById('handoverDoneFooter');
+      const doneInfo = document.getElementById('handoverDoneInfo');
+
+      const activeNotes = handoverNotes.filter(n => !n.done);
+      const doneNotes = handoverNotes.filter(n => n.done);
+
+      if (countBadge) {
+        countBadge.textContent = activeNotes.length > 0 ? `${activeNotes.length} lưu ý` : 'Trống';
+        countBadge.className = activeNotes.length > 0
+          ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200'
+          : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70';
+      }
+
+      if (handoverNotes.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-cream-50/80 border border-dashed border-cream-200 px-4 py-5 text-center space-y-1.5">
+            <p class="text-sm font-semibold text-slate-600">Chưa có ghi chú bàn giao ca nào</p>
+            <p class="text-xs text-slate-400">Bấm <strong>Viết ghi chú</strong> ở góc trên để dặn dò nhanh về sữa trong tủ, giấc ngủ hay cữ thuốc của Luca.</p>
+          </div>
+        `;
+        doneFooter.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = handoverNotes.map(n => {
+        const tagInfo = NOTE_TAG_META[n.tag] || NOTE_TAG_META.general;
+        const cardStyle = n.done
+          ? 'bg-slate-50/80 border-cream-200/70 opacity-70'
+          : (n.pinned
+              ? 'bg-amber-50/70 border-amber-300/80 ring-1 ring-amber-200/60'
+              : 'bg-cream-50/60 border-cream-200');
+
+        return `
+          <div class="rounded-2xl border p-3.5 transition flex items-start gap-3 ${cardStyle}">
+            <button
+              type="button"
+              onclick="toggleHandoverDone('${n.id}', ${!n.done})"
+              class="mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${n.done ? 'bg-sage-600 border-sage-600 text-white' : 'bg-white border-slate-300 hover:border-sage-600'}"
+              title="${n.done ? 'Đánh dấu chưa xong' : 'Đánh dấu đã xử lý'}"
+            >
+              ${n.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                ${n.pinned && !n.done ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">📌 Ghim</span>' : ''}
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${tagInfo.badge}">${tagInfo.label}</span>
+                <span class="text-xs font-bold text-slate-700">${escapeHtml(n.author)}</span>
+                <span class="text-[11px] text-slate-400">• ${formatRelativeNoteTime(n.createdAt)}</span>
+              </div>
+              <p class="text-sm leading-relaxed break-words ${n.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
+                ${escapeHtml(n.content)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              ${!n.done ? `
+                <button
+                  type="button"
+                  onclick="toggleHandoverPin('${n.id}', ${!n.pinned})"
+                  class="p-1.5 rounded-lg transition cursor-pointer ${n.pinned ? 'text-amber-600 bg-amber-100/80' : 'text-slate-400 hover:text-amber-600 hover:bg-white'}"
+                  title="${n.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}"
+                >
+                  <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+              <button
+                type="button"
+                onclick="deleteHandoverNote('${n.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white transition cursor-pointer"
+                title="Xóa ghi chú"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (doneNotes.length > 0) {
+        doneFooter.classList.remove('hidden');
+        doneInfo.textContent = `Đã xử lý ${doneNotes.length} ghi chú`;
+      } else {
+        doneFooter.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    async function loadHandoverNotes(showFeedback = false) {
+      const refreshBtn = document.getElementById('refreshNotesBtn');
+      if (refreshBtn && showFeedback) refreshBtn.classList.add('animate-spin');
+
+      try {
+        const res = await fetch('./api/handover-notes', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        if (payload?.ok && Array.isArray(payload.notes)) {
+          handoverNotes = payload.notes;
+          renderHandoverNotes();
+          if (showFeedback) showToast('Đã cập nhật ghi chú bàn giao mới nhất!');
+        }
+      } catch (e) {
+        const listEl = document.getElementById('handoverNotesList');
+        if (listEl && handoverNotes.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa thể kết nối bảng ghi chú đám mây. Hãy thử tải lại trang.</p>`;
+        }
+        if (showFeedback) showToast('Không thể tải ghi chú từ máy chủ.');
+      } finally {
+        if (refreshBtn) refreshBtn.classList.remove('animate-spin');
+      }
+    }
+
+    async function submitHandoverNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('handoverContentInput');
+      const pinInput = document.getElementById('handoverPinInput');
+      const btn = document.getElementById('submitNoteBtn');
+      const content = input.value.trim();
+      if (!content) return;
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('./api/handover-notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            author: selectedNoteAuthor,
+            tag: selectedNoteTag,
+            content,
+            pinned: Boolean(pinInput.checked),
+          }),
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+
+        handoverNotes = payload.notes || [];
+        input.value = '';
+        pinInput.checked = false;
+        toggleHandoverComposer(false);
+        renderHandoverNotes();
+        showToast('Đã lưu ghi chú bàn giao ca lên đám mây!');
+      } catch (err) {
+        showToast('Lỗi lưu ghi chú: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleHandoverDone(id, nextDone) {
+      try {
+        const res = await fetch('./api/handover-notes', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, done: nextDone }),
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+        handoverNotes = payload.notes || [];
+        renderHandoverNotes();
+      } catch (err) {
+        showToast('Không thể cập nhật trạng thái: ' + err.message);
+      }
+    }
+
+    async function toggleHandoverPin(id, nextPinned) {
+      try {
+        const res = await fetch('./api/handover-notes', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, pinned: nextPinned }),
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+        handoverNotes = payload.notes || [];
+        renderHandoverNotes();
+        showToast(nextPinned ? 'Đã ghim ghi chú lên đầu!' : 'Đã bỏ ghim ghi chú.');
+      } catch (err) {
+        showToast('Không thể ghim ghi chú: ' + err.message);
+      }
+    }
+
+    async function deleteHandoverNote(id) {
+      try {
+        const res = await fetch('./api/handover-notes', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+        handoverNotes = payload.notes || [];
+        renderHandoverNotes();
+        showToast('Đã xóa ghi chú.');
+      } catch (err) {
+        showToast('Không thể xóa ghi chú: ' + err.message);
+      }
+    }
+
+    async function clearCompletedHandoverNotes() {
+      try {
+        const res = await fetch('./api/handover-notes', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clearDone: true }),
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+        handoverNotes = payload.notes || [];
+        renderHandoverNotes();
+        showToast('Đã dọn sạch các ghi chú hoàn thành!');
+      } catch (err) {
+        showToast('Không thể dọn ghi chú: ' + err.message);
+      }
+    }
+
+    selectNoteAuthor(selectedNoteAuthor);
+    selectNoteTag(selectedNoteTag);
+    loadHandoverNotes(false);
   </script>
 </body>
 </html>
