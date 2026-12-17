@@ -597,7 +597,191 @@ export default {
       }
     }
 
-    // 9. Trả về các file tĩnh bình thường trong public/
+    // =========================================================================
+    // 9. API BẢNG GHI CHÚ BÀN GIAO CA GIA ĐÌNH (/api/handover-notes)
+    // =========================================================================
+    if (url.pathname === "/api/handover-notes") {
+      const NOTES_KV_KEY = "luca_handover_notes_v1";
+      const jsonHeaders = {
+        "Content-Type": "application/json; charset=UTF-8",
+        "Cache-Control": "no-store",
+      };
+
+      if (!env.LUCA_KV) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Chưa gắn KV Namespace (binding: LUCA_KV) trong wrangler.jsonc.",
+          }),
+          { status: 500, headers: jsonHeaders }
+        );
+      }
+
+      const readNotes = async () => {
+        try {
+          const raw = await env.LUCA_KV.get(NOTES_KV_KEY, "json");
+          return Array.isArray(raw) ? raw : [];
+        } catch (e) {
+          return [];
+        }
+      };
+
+      const sortNotes = (list) =>
+        list.slice().sort((a, b) => {
+          // Ghi chú chưa xong nằm trên ghi chú đã xong
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          // Trong cùng nhóm, ghi chú được ghim nằm trên cùng
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          // Mới nhất lên trước
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        });
+
+      // GET: Lấy toàn bộ danh sách ghi chú bàn giao ca
+      if (request.method === "GET") {
+        const notes = sortNotes(await readNotes());
+        return new Response(JSON.stringify({ ok: true, notes }), {
+          status: 200,
+          headers: jsonHeaders,
+        });
+      }
+
+      // POST: Thêm ghi chú bàn giao mới
+      if (request.method === "POST") {
+        try {
+          const body = await request.json();
+          const content = String(body?.content || "").trim().slice(0, 300);
+          const author = String(body?.author || "Gia đình").trim().slice(0, 40);
+          const allowedTags = ["milk", "sleep", "health", "general"];
+          const tag = allowedTags.includes(body?.tag) ? body.tag : "general";
+          const pinned = Boolean(body?.pinned);
+
+          if (!content) {
+            return new Response(
+              JSON.stringify({ ok: false, error: "Vui lòng nhập nội dung ghi chú." }),
+              { status: 400, headers: jsonHeaders }
+            );
+          }
+
+          const notes = await readNotes();
+          const newNote = {
+            id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+            author,
+            tag,
+            content,
+            pinned,
+            done: false,
+            createdAt: new Date().toISOString(),
+          };
+
+          // Giữ tối đa 50 ghi chú gần nhất để dữ liệu KV luôn nhẹ và nhanh
+          const updated = sortNotes([newNote, ...notes]).slice(0, 50);
+          await env.LUCA_KV.put(NOTES_KV_KEY, JSON.stringify(updated));
+
+          return new Response(JSON.stringify({ ok: true, note: newNote, notes: updated }), {
+            status: 200,
+            headers: jsonHeaders,
+          });
+        } catch (err) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Lỗi lưu ghi chú: " + (err?.message || "Unknown") }),
+            { status: 400, headers: jsonHeaders }
+          );
+        }
+      }
+
+      // PATCH: Đánh dấu đã xong (done) hoặc ghim/bỏ ghim (pinned)
+      if (request.method === "PATCH") {
+        try {
+          const body = await request.json();
+          const id = String(body?.id || "").trim();
+          if (!id) {
+            return new Response(
+              JSON.stringify({ ok: false, error: "Thiếu mã ghi chú cần cập nhật." }),
+              { status: 400, headers: jsonHeaders }
+            );
+          }
+
+          const notes = await readNotes();
+          let found = false;
+          const updated = notes.map((item) => {
+            if (item.id !== id) return item;
+            found = true;
+            const next = { ...item };
+            if (typeof body.done === "boolean") {
+              next.done = body.done;
+              next.doneAt = body.done ? new Date().toISOString() : null;
+              if (body.done) next.pinned = false;
+            }
+            if (typeof body.pinned === "boolean") {
+              next.pinned = body.pinned;
+            }
+            return next;
+          });
+
+          if (!found) {
+            return new Response(
+              JSON.stringify({ ok: false, error: "Không tìm thấy ghi chú này." }),
+              { status: 404, headers: jsonHeaders }
+            );
+          }
+
+          const sorted = sortNotes(updated);
+          await env.LUCA_KV.put(NOTES_KV_KEY, JSON.stringify(sorted));
+
+          return new Response(JSON.stringify({ ok: true, notes: sorted }), {
+            status: 200,
+            headers: jsonHeaders,
+          });
+        } catch (err) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Lỗi cập nhật ghi chú: " + (err?.message || "Unknown") }),
+            { status: 400, headers: jsonHeaders }
+          );
+        }
+      }
+
+      // DELETE: Xóa 1 ghi chú theo id hoặc dọn toàn bộ ghi chú đã xong (clearDone)
+      if (request.method === "DELETE") {
+        try {
+          let body = {};
+          try {
+            body = await request.json();
+          } catch (e) {}
+
+          const id = String(body?.id || url.searchParams.get("id") || "").trim();
+          const clearDone = Boolean(body?.clearDone || url.searchParams.get("clearDone") === "1");
+
+          const notes = await readNotes();
+          let updated = notes;
+
+          if (clearDone) {
+            updated = notes.filter((item) => !item.done);
+          } else if (id) {
+            updated = notes.filter((item) => item.id !== id);
+          } else {
+            return new Response(
+              JSON.stringify({ ok: false, error: "Thiếu thông tin ghi chú cần xóa." }),
+              { status: 400, headers: jsonHeaders }
+            );
+          }
+
+          const sorted = sortNotes(updated);
+          await env.LUCA_KV.put(NOTES_KV_KEY, JSON.stringify(sorted));
+
+          return new Response(JSON.stringify({ ok: true, notes: sorted }), {
+            status: 200,
+            headers: jsonHeaders,
+          });
+        } catch (err) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Lỗi xóa ghi chú: " + (err?.message || "Unknown") }),
+            { status: 400, headers: jsonHeaders }
+          );
+        }
+      }
+    }
+
+    // 10. Trả về các file tĩnh bình thường trong public/
     return env.ASSETS.fetch(request);
   },
 };
