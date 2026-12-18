@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Khám Nhi &amp; Biểu Đồ WHO — Thư Viện Bé Luca</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: { 50: '#FDFBF7', 100: '#F8F4EC', 200: '#EFE6D5' },
+            sage: { 50: '#F2F7F4', 100: '#E0ECE5', 500: '#4E8068', 600: '#3D6653', 700: '#2E4E40' },
+            peach: { 50: '#FFF6F2', 100: '#FFE8DE', 500: '#E87A5D', 600: '#D16245' },
+            skysoft: { 50: '#F0F7FF', 100: '#E0EFFE', 600: '#2563EB' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill-active {
+      background-color: #3D6653;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(61, 102, 83, 0.22);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F4EC; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    /* Ngăn iOS Safari tự động zoom khi chạm vào ô nhập liệu */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    /* Tối ưu giao diện khi bấm In / Lưu PDF mang đi khám */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      section { break-inside: avoid; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Compact Single-Row Sticky Header -->
+  <header class="no-print sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
+          title="Quay về trang chủ Thư viện Luca"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
+        </a>
+
+        <div class="w-8 h-8 rounded-xl bg-skysoft-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="stethoscope" class="w-4 h-4"></i>
+        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Khám Nhi &amp; Biểu Đồ WHO
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onclick="copyDoctorSummary()"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition cursor-pointer"
+          title="Sao chép bản tóm tắt gửi bác sĩ qua Zalo"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Sao chép</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+          title="In hoặc lưu PDF mang theo khi khám"
+        >
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>In / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastBanner"
+    class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-[92vw]"
+  >
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Đã sao chép bản tóm tắt!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+
+    <!-- 1. DOCTOR-READY SUMMARY REPORT CARD -->
+    <section class="bg-white rounded-3xl border-2 border-skysoft-600/25 p-4 sm:p-6 shadow-sm space-y-4">
+      <!-- Patient Profile & Period Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-cream-200">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 border border-skysoft-100 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-display font-extrabold text-base sm:text-xl text-slate-800">
+                Phiếu Tóm Tắt Khám Nhi — Bé Luca
+              </h2>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 border border-skysoft-100">
+                Bé trai
+              </span>
+            </div>
+            <p id="patientMetaLine" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Sinh ngày 24/11/2026 • Đang tính tuổi...
+            </p>
+            <p id="reportSyncStatus" class="text-[11px] text-sage-700 font-medium mt-0.5">
+              Đang đồng bộ dữ liệu từ app embé...
+            </p>
+          </div>
+        </div>
+
+        <!-- Report Window Selector (7D / 14D) -->
+        <div class="no-print flex items-center gap-1.5 self-start sm:self-center">
+          <span class="text-[11px] font-semibold text-slate-400 mr-1">Thống kê:</span>
+          <button
+            type="button"
+            onclick="setReportDays(7)"
+            data-rdays="7"
+            class="rdays-btn pill-active px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+          >
+            7 ngày qua
+          </button>
+          <button
+            type="button"
+            onclick="setReportDays(14)"
+            data-rdays="14"
+            class="rdays-btn bg-cream-50 text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer"
+          >
+            14 ngày qua
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Key Clinical Metrics Doctors Always Ask -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <!-- 1. Feeding -->
+        <div class="bg-sage-50/70 border border-sage-200/70 rounded-2xl p-3.5 sm:p-4 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sage-700 flex items-center justify-between">
+            <span>🍼 Ăn / Bú TB</span>
+          </div>
+          <div id="repMilkAvg" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800">-- ml/ngày</div>
+          <p id="repMilkSub" class="text-[11px] sm:text-xs text-slate-600 leading-snug">Đang tính dữ liệu...</p>
+        </div>
+
+        <!-- 2. Sleep -->
+        <div class="bg-indigo-50/60 border border-indigo-200/60 rounded-2xl p-3.5 sm:p-4 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center justify-between">
+            <span>😴 Giấc ngủ TB</span>
+          </div>
+          <div id="repSleepAvg" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800">--g/ngày</div>
+          <p id="repSleepSub" class="text-[11px] sm:text-xs text-slate-600 leading-snug">Ngày --g • Đêm --g</p>
+        </div>
+
+        <!-- 3. Diapers & Digestion -->
+        <div class="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-3.5 sm:p-4 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center justify-between">
+            <span>🧷 Tã &amp; Tiêu hóa</span>
+          </div>
+          <div id="repDiaperAvg" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800">-- tã/ngày</div>
+          <p id="repDiaperSub" class="text-[11px] sm:text-xs text-slate-600 leading-snug">-- ướt • -- bẩn</p>
+        </div>
+
+        <!-- 4. Current Vitals & Growth -->
+        <div class="bg-peach-50/80 border border-peach-100 rounded-2xl p-3.5 sm:p-4 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-peach-600 flex items-center justify-between">
+            <span>⚖️ Chỉ số gần nhất</span>
+          </div>
+          <div id="repVitalsMain" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800">-- kg</div>
+          <p id="repVitalsSub" class="text-[11px] sm:text-xs text-slate-600 leading-snug">Dài -- cm • Đầu -- cm</p>
+        </div>
+      </div>
+
+      <!-- Vaccines, Vitamins & Recent Notes Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-1">
+        <!-- Vaccines & Vitamins -->
+        <div class="bg-cream-50/90 border border-cream-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="syringe" class="w-3.5 h-3.5 text-sage-600"></i>
+            <span>Tiêm chủng &amp; Bổ sung vi chất</span>
+          </div>
+          <div id="repVaxChips" class="flex flex-wrap gap-1.5">
+            <span class="text-xs text-slate-400">Đang tải...</span>
+          </div>
+          <div id="repMedSummary" class="text-xs text-slate-600 pt-1.5 border-t border-cream-200/80">
+            Lịch uống Vitamin: Đang tải...
+          </div>
+        </div>
+
+        <!-- Logged Notes / Unusual Signs from embé -->
+        <div class="bg-cream-50/90 border border-cream-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Ghi chú gần đây từ app embé</span>
+          </div>
+          <div id="repNotesList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-slate-700">
+            <p class="text-slate-400">Chưa có ghi chú bất thường nào trong giai đoạn này.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parent Questions for the Doctor (Persisted in localStorage) -->
+      <div class="bg-skysoft-50/60 border border-skysoft-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="doctorQuestionsInput" class="text-xs font-bold uppercase tracking-wider text-skysoft-600 flex items-center gap-1.5">
+            <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
+            <span>Câu hỏi ba mẹ chuẩn bị hỏi bác sĩ</span>
+          </label>
+          <span id="questionsSavedHint" class="text-[11px] font-medium text-sage-700 hidden">✓ Đã tự lưu</span>
+        </div>
+        <textarea
+          id="doctorQuestionsInput"
+          rows="2"
+          placeholder="Ghi sẵn câu hỏi trước khi đi khám (VD: Lịch uống Rota tuần thứ 6, cách tăng cữ sữa, bé hay vặn mình buổi sáng...)"
+          class="w-full px-3 py-2 rounded-xl bg-white border border-skysoft-100 text-base sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-skysoft-600/30 resize-none"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- 2. WHO CHILD GROWTH STANDARDS CHART (BOYS 0 - 12 MONTHS) -->
+    <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-display font-bold text-base sm:text-xl text-slate-800 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-5 h-5 text-sage-600"></i>
+              <span>Biểu Đồ Tăng Trưởng Chuẩn WHO</span>
+            </h2>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70">
+              Bé trai • 0–12 tháng
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            So sánh chỉ số thực tế của Luca với các đường bách phân vị WHO (P3 – P97)
+          </p>
+        </div>
+
+        <!-- Horizon Switcher: 0-6m (Zoomed for Newborn) vs 0-12m -->
+        <div class="no-print inline-flex rounded-xl bg-cream-100 p-0.5 border border-cream-200 text-xs font-bold self-start sm:self-center">
+          <button
+            type="button"
+            onclick="setWhoHorizon(6)"
+            data-horizon="6"
+            class="horizon-btn bg-white text-sage-700 shadow-xs px-3 py-1 rounded-lg transition cursor-pointer"
+          >
+            0–6 tháng
+          </button>
+          <button
+            type="button"
+            onclick="setWhoHorizon(12)"
+            data-horizon="12"
+            class="horizon-btn text-slate-500 hover:text-slate-700 px-3 py-1 rounded-lg transition cursor-pointer"
+          >
+            0–12 tháng
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Selector Pills -->
+      <div class="no-print flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button
+          type="button"
+          onclick="setWhoMetric('weight')"
+          data-metric="weight"
+          class="metric-btn pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer"
+        >
+          ⚖️ Cân nặng (kg)
+        </button>
+        <button
+          type="button"
+          onclick="setWhoMetric('height')"
+          data-metric="height"
+          class="metric-btn bg-cream-50 text-slate-600 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+        >
+          📏 Chiều dài (cm)
+        </button>
+        <button
+          type="button"
+          onclick="setWhoMetric('head')"
+          data-metric="head"
+          class="metric-btn bg-cream-50 text-slate-600 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+        >
+          🧠 Vòng đầu (cm)
+        </button>
+      </div>
+
+      <!-- Automatic WHO Evaluation Banner -->
+      <div id="whoAssessmentBox" class="rounded-2xl bg-sage-50/80 border border-sage-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div id="whoAssessmentTitle" class="font-display font-bold text-sm sm:text-base text-sage-700">
+            Đang phân tích vị trí trên đường cong WHO...
+          </div>
+          <p id="whoAssessmentDesc" class="text-xs text-slate-600 leading-relaxed">
+            Biểu đồ tự động lấy dữ liệu cân nặng, chiều dài, vòng đầu từ nhật ký embé.
+          </p>
+        </div>
+        <span id="whoPercentileBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-white text-sage-700 border border-sage-200 shrink-0 w-fit">
+          --
+        </span>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-600 px-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-peach-500 ring-2 ring-peach-100"></span>
+            <strong class="text-slate-800">Bé Luca</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 h-0.5 bg-sage-600"></span>
+            <span>Chuẩn TB (P50)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-sage-100 border border-sage-500/30"></span>
+            <span>Bình thường (P15–P85)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 h-0.5 border-t border-dashed border-amber-500"></span>
+            <span>Ngưỡng P3 / P97</span>
+          </span>
+        </div>
+        <span id="whoPointCountText" class="text-slate-400">0 điểm đo</span>
+      </div>
+
+      <!-- Responsive SVG WHO Chart -->
+      <div class="w-full overflow-hidden rounded-2xl bg-cream-50/60 border border-cream-200/80 p-2 sm:p-3">
+        <div id="whoSvgContainer" class="w-full"></div>
+      </div>
+
+      <!-- Quick Manual Measurement Entry (Saved locally so parents can check WHO immediately at the clinic) -->
+      <div class="no-print bg-cream-50 border border-cream-200 rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-xs sm:text-sm text-slate-800">
+              + Thêm mốc đo tại phòng khám (xem ngay trên biểu đồ WHO)
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Lưu tạm trên thiết bị này để so sánh liền với chuẩn WHO khi vừa cân đo xong
+            </p>
+          </div>
+          <button
+            type="button"
+            id="clearManualBtn"
+            onclick="clearManualMeasurements()"
+            class="hidden text-[11px] font-semibold text-rose-600 hover:underline shrink-0 cursor-pointer"
+          >
+            Xóa mốc thêm tay
+          </button>
+        </div>
+
+        <form onsubmit="addManualMeasurement(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <input
+            type="date"
+            id="manualDateInput"
+            class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+            required
+          />
+          <input
+            type="number"
+            id="manualWeightInput"
+            step="0.01"
+            min="1.5"
+            max="20"
+            placeholder="Cân nặng (kg)"
+            class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          />
+          <input
+            type="number"
+            id="manualHeightInput"
+            step="0.1"
+            min="35"
+            max="100"
+            placeholder="Chiều dài (cm)"
+            class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          />
+          <input
+            type="number"
+            id="manualHeadInput"
+            step="0.1"
+            min="25"
+            max="55"
+            placeholder="Vòng đầu (cm)"
+            class="px-3 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          />
+          <button
+            type="submit"
+            class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Thêm &amp; Vẽ
+          </button>
+        </form>
+      </div>
+
+      <!-- Measurements History Table -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+          Lịch sử các mốc đo của Luca
+        </div>
+        <div id="measurementsTableWrap" class="divide-y divide-cream-100 rounded-2xl border border-cream-200 overflow-hidden bg-white">
+          <div class="p-4 text-xs text-slate-400 text-center">Đang tải lịch sử đo...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Links to Related Pages -->
+    <section class="no-print grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a
+        href="../nhat-ky/"
+        class="bg-white hover:border-sage-600 border border-cream-200 rounded-2xl p-4 flex items-center justify-between gap-3 transition"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm text-slate-800">Nhật Ký &amp; Thống Kê Chi Tiết</div>
+            <div class="text-xs text-slate-500 truncate">Xem từng cữ bú, giấc ngủ &amp; phân tích Gemini AI</div>
+          </div>
+        </div>
+        <i data-lucide="arrow-right" class="w-4 h-4 text-sage-600 shrink-0"></i>
+      </a>
+
+      <a
+        href="../wonder-weeks/"
+        class="bg-white hover:border-sage-600 border border-cream-200 rounded-2xl p-4 flex items-center justify-between gap-3 transition"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm text-slate-800">Lịch Wonder Weeks của Luca</div>
+            <div class="text-xs text-slate-500 truncate">Theo dõi 10 tuần khủng hoảng &amp; gợi ý chơi cùng bé</div>
+          </div>
+        </div>
+        <i data-lucide="arrow-right" class="w-4 h-4 text-sage-600 shrink-0"></i>
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Chuẩn tăng trưởng tham khảo: <strong>WHO Child Growth Standards (Bé trai 0–12 tháng)</strong>.</p>
+      <a href="../" class="text-sage-700 font-semibold hover:underline">← Về Trang Chủ Thư Viện Luca</a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const LUCA_DOB = new Date(2026, 10, 24); // 24/11/2026
+    const LUCA_DOB_MS = LUCA_DOB.getTime();
+    const EMBE_CACHE_KEY = 'luca_embe_master_json_v1';
+    const MANUAL_WHO_KEY = 'luca_manual_who_measurements_v1';
+    const DOC_QUESTIONS_KEY = 'luca_doctor_questions_v1';
+
+    // =========================================================================
+    // WHO CHILD GROWTH STANDARDS — BOYS (0 to 12 MONTHS)
+    // Percentiles: P3 (-2SD), P15 (-1SD), P50 (Median), P85 (+1SD), P97 (+2SD)
+    // =========================================================================
+    const WHO_BOYS = {
+      weight: {
+        label: 'Cân nặng',
+        unit: 'kg',
+        decimals: 2,
+        yMin: 2,
+        yMax6: 10.5,
+        yMax12: 12.5,
+        p3:  [2.5, 3.4, 4.4, 5.1, 5.6, 6.1, 6.4, 6.7, 7.0, 7.2, 7.5, 7.7, 7.8],
+        p15: [2.9, 3.9, 4.9, 5.7, 6.2, 6.7, 7.1, 7.4, 7.7, 8.0, 8.2, 8.4, 8.6],
+        p50: [3.3, 4.5, 5.6, 6.4, 7.0, 7.5, 7.9, 8.3, 8.6, 8.9, 9.2, 9.4, 9.6],
+        p85: [3.9, 5.1, 6.3, 7.2, 7.8, 8.4, 8.8, 9.2, 9.6, 9.9, 10.2, 10.5, 10.8],
+        p97: [4.3, 5.7, 7.0, 7.9, 8.6, 9.2, 9.7, 10.2, 10.5, 10.9, 11.2, 11.5, 11.8],
+      },
+      height: {
+        label: 'Chiều dài',
+        unit: 'cm',
+        decimals: 1,
+        yMin: 44,
+        yMax6: 74,
+        yMax12: 82,
+        p3:  [46.3, 51.1, 54.7, 57.6, 60.0, 61.9, 63.6, 65.1, 66.5, 67.7, 69.0, 70.2, 71.3],
+        p15: [48.0, 52.8, 56.4, 59.4, 61.8, 63.8, 65.5, 67.0, 68.4, 69.7, 71.0, 72.2, 73.4],
+        p50: [49.9, 54.7, 58.4, 61.4, 63.9, 65.9, 67.6, 69.2, 70.6, 72.0, 73.3, 74.5, 75.7],
+        p85: [51.8, 56.7, 60.4, 63.5, 66.0, 68.0, 69.8, 71.3, 72.8, 74.2, 75.6, 76.9, 78.1],
+        p97: [53.4, 58.4, 62.2, 65.3, 67.8, 69.9, 71.6, 73.2, 74.7, 76.2, 77.6, 78.9, 80.2],
+      },
+      head: {
+        label: 'Vòng đầu',
+        unit: 'cm',
+        decimals: 1,
+        yMin: 31,
+        yMax6: 47,
+        yMax12: 50,
+        p3:  [32.1, 35.1, 36.9, 38.3, 39.4, 40.3, 41.0, 41.7, 42.2, 42.6, 43.0, 43.4, 43.6],
+        p15: [33.1, 36.1, 37.9, 39.3, 40.4, 41.3, 42.1, 42.7, 43.2, 43.7, 44.1, 44.4, 44.7],
+        p50: [34.5, 37.3, 39.1, 40.5, 41.6, 42.6, 43.3, 44.0, 44.5, 45.0, 45.4, 45.8, 46.1],
+        p85: [35.8, 38.5, 40.3, 41.8, 42.9, 43.8, 44.6, 45.3, 45.8, 46.3, 46.7, 47.1, 47.4],
+        p97: [36.9, 39.5, 41.3, 42.8, 43.9, 44.9, 45.6, 46.3, 46.9, 47.4, 47.8, 48.2, 48.5],
+      },
+    };
+
+    let rawEmbeData = null;
+    let reportDays = 7;
+    let currentWhoMetric = 'weight';
+    let currentWhoHorizon = 6;
+    let lastReportTextSummary = '';
+    let toastTimer = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function toDateKey(ms) {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDateVN(ms) {
+      const d = new Date(ms);
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function formatTime(ms) {
+      const d = new Date(ms);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = isError ? '⚠️' : '✅';
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3400);
+    }
+
+    function getAgeSummaryString() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dob = new Date(LUCA_DOB_MS);
+      dob.setHours(0, 0, 0, 0);
+      const diffDays = Math.max(0, Math.floor((today - dob) / 86400000));
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+
+      let months = (today.getFullYear() - dob.getFullYear()) * 12 + (today.getMonth() - dob.getMonth());
+      let anchor = new Date(dob.getFullYear(), dob.getMonth() + months, dob.getDate());
+      if (anchor > today) {
+        months -= 1;
+        anchor = new Date(dob.getFullYear(), dob.getMonth() + months, dob.getDate());
+      }
+      const extraDays = Math.floor((today - anchor) / 86400000);
+
+      if (months >= 1) {
+        return `${diffDays} ngày tuổi (${months} tháng ${extraDays} ngày • ${weeks} tuần ${remDays} ngày)`;
+      }
+      return `${diffDays} ngày tuổi (${weeks} tuần ${remDays} ngày)`;
+    }
+
+    // =========================================================================
+    // MANUAL MEASUREMENTS STORAGE (LOCAL)
+    // =========================================================================
+    function getManualMeasurements() {
+      try {
+        const list = JSON.parse(localStorage.getItem(MANUAL_WHO_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveManualMeasurements(list) {
+      localStorage.setItem(MANUAL_WHO_KEY, JSON.stringify(list));
+    }
+
+    function addManualMeasurement(e) {
+      e.preventDefault();
+      const dateStr = document.getElementById('manualDateInput').value;
+      const w = parseFloat(document.getElementById('manualWeightInput').value);
+      const h = parseFloat(document.getElementById('manualHeightInput').value);
+      const head = parseFloat(document.getElementById('manualHeadInput').value);
+
+      if (!dateStr || (isNaN(w) && isNaN(h) && isNaN(head))) {
+        showToast('Hãy nhập ít nhất 1 chỉ số (cân nặng, chiều dài hoặc vòng đầu).', true);
+        return;
+      }
+
+      const [yy, mm, dd] = dateStr.split('-').map(Number);
+      const ts = new Date(yy, mm - 1, dd, 12, 0, 0).getTime();
+
+      const list = getManualMeasurements();
+      list.push({
+        id: 'm-' + Date.now(),
+        startAt: ts,
+        weight: isNaN(w) ? null : w,
+        height: isNaN(h) ? null : h,
+        head: isNaN(head) ? null : head,
+        source: 'manual',
+      });
+      saveManualMeasurements(list);
+
+      document.getElementById('manualWeightInput').value = '';
+      document.getElementById('manualHeightInput').value = '';
+      document.getElementById('manualHeadInput').value = '';
+
+      renderAll();
+      showToast('Đã thêm mốc đo mới lên biểu đồ WHO!');
+    }
+
+    function clearManualMeasurements() {
+      localStorage.removeItem(MANUAL_WHO_KEY);
+      renderAll();
+      showToast('Đã xóa các mốc đo thêm tay.');
+    }
+
+    // =========================================================================
+    // EXTRACT MEASUREMENTS & MERGE EMBE + MANUAL
+    // =========================================================================
+    function getAllGrowthPoints() {
+      const byDateMap = {};
+
+      const upsert = (dateKey, startAt, field, val, source) => {
+        if (val == null || isNaN(val)) return;
+        if (!byDateMap[dateKey]) {
+          byDateMap[dateKey] = { dateKey, startAt, weight: null, height: null, head: null, source };
+        }
+        byDateMap[dateKey][field] = val;
+        if (source === 'manual') byDateMap[dateKey].source = 'manual';
+      };
+
+      if (rawEmbeData && Array.isArray(rawEmbeData.activities)) {
+        rawEmbeData.activities
+          .filter(item => item && item.data && !item.data.deletedAt && item.data.startAt)
+          .map(item => item.data)
+          .sort((a, b) => a.startAt - b.startAt)
+          .forEach(a => {
+            const dk = toDateKey(a.startAt);
+            if (a.type === 'weight' && a.payload?.valueGrams) {
+              upsert(dk, a.startAt, 'weight', +(a.payload.valueGrams / 1000).toFixed(2), 'embe');
+            } else if (a.type === 'height' && a.payload?.valueMm) {
+              upsert(dk, a.startAt, 'height', +(a.payload.valueMm / 10).toFixed(1), 'embe');
+            } else if (a.type === 'headCircumference' && a.payload?.valueMm) {
+              upsert(dk, a.startAt, 'head', +(a.payload.valueMm / 10).toFixed(1), 'embe');
+            }
+          });
+      }
+
+      const manuals = getManualMeasurements();
+      const clearBtn = document.getElementById('clearManualBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', manuals.length === 0);
+
+      manuals.forEach(m => {
+        const dk = toDateKey(m.startAt);
+        if (m.weight != null) upsert(dk, m.startAt, 'weight', m.weight, 'manual');
+        if (m.height != null) upsert(dk, m.startAt, 'height', m.height, 'manual');
+        if (m.head != null) upsert(dk, m.startAt, 'head', m.head, 'manual');
+      });
+
+      return Object.values(byDateMap)
+        .map(p => {
+          const daysOld = Math.max(0, (p.startAt - LUCA_DOB_MS) / 86400000);
+          const ageMonths = +(daysOld / 30.4375).toFixed(2);
+          return { ...p, daysOld: Math.round(daysOld), ageMonths };
+        })
+        .sort((a, b) => a.startAt - b.startAt);
+    }
+
+    // Linear interpolation for WHO reference curve at fractional month age
+    function interpolateWho(curveArr, ageMonths) {
+      const clamped = Math.max(0, Math.min(12, ageMonths));
+      const lo = Math.floor(clamped);
+      const hi = Math.min(12, Math.ceil(clamped));
+      if (lo === hi) return curveArr[lo];
+      const frac = clamped - lo;
+      return curveArr[lo] + (curveArr[hi] - curveArr[lo]) * frac;
+    }
+
+    function evaluateWhoPoint(metricKey, ageMonths, value) {
+      const spec = WHO_BOYS[metricKey];
+      const p3 = interpolateWho(spec.p3, ageMonths);
+      const p15 = interpolateWho(spec.p15, ageMonths);
+      const p50 = interpolateWho(spec.p50, ageMonths);
+      const p85 = interpolateWho(spec.p85, ageMonths);
+      const p97 = interpolateWho(spec.p97, ageMonths);
+
+      if (value < p3) {
+        return {
+          band: '< P3 (-2SD)',
+          status: 'Dưới ngưỡng P3 — Cần bác sĩ theo dõi đà tăng trưởng',
+          tone: 'amber',
+          desc: `Chuẩn trung bình (P50) ở mốc này là ${p50.toFixed(spec.decimals)} ${spec.unit} (P3: ${p3.toFixed(spec.decimals)} ${spec.unit}). Nếu cân nặng lúc sinh nhỏ, điều quan trọng nhất là bé tăng đều theo đường cong riêng hằng tuần.`
+        };
+      }
+      if (value < p15) {
+        return {
+          band: 'P3 – P15',
+          status: 'Trong giới hạn bình thường (nhóm nhỏ nhắn)',
+          tone: 'sage',
+          desc: `Bé nằm trên ngưỡng P3 (${p3.toFixed(spec.decimals)} ${spec.unit}) và đang tiến gần mốc trung bình P50 (${p50.toFixed(spec.decimals)} ${spec.unit}). Tiếp tục duy trì dinh dưỡng đều đặn.`
+        };
+      }
+      if (value <= p85) {
+        return {
+          band: 'P15 – P85',
+          status: 'Phát triển rất chuẩn (ngưỡng trung bình WHO)',
+          tone: 'emerald',
+          desc: `Chỉ số ${value.toFixed(spec.decimals)} ${spec.unit} nằm gọn trong vùng tối ưu của WHO (P50: ${p50.toFixed(spec.decimals)} ${spec.unit}).`
+        };
+      }
+      if (value <= p97) {
+        return {
+          band: 'P85 – P97',
+          status: 'Phát triển vượt trội (nhóm trộm vía cứng cáp)',
+          tone: 'sage',
+          desc: `Chỉ số nằm trong ngưỡng trên bình thường (P50: ${p50.toFixed(spec.decimals)} ${spec.unit}, P97: ${p97.toFixed(spec.decimals)} ${spec.unit}).`
+        };
+      }
+      return {
+        band: '> P97 (+2SD)',
+        status: 'Cao hơn ngưỡng P97 — Trao đổi thêm với bác sĩ',
+        tone: 'amber',
+        desc: `Chỉ số cao hơn ngưỡng P97 (${p97.toFixed(spec.decimals)} ${spec.unit}). Bố mẹ tham khảo ý kiến bác sĩ trong lần khám định kỳ.`
+      };
+    }
+
+    // =========================================================================
+    // RENDER PEDIATRICIAN REPORT CARD
+    // =========================================================================
+    function setReportDays(days) {
+      reportDays = days;
+      document.querySelectorAll('.rdays-btn').forEach(btn => {
+        if (Number(btn.dataset.rdays) === days) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+      renderReportCard();
+    }
+
+    function renderReportCard() {
+      document.getElementById('patientMetaLine').textContent =
+        `Sinh ngày 24/11/2026 • ${getAgeSummaryString()}`;
+
+      const growthPoints = getAllGrowthPoints();
+      const latestWeightPt = growthPoints.slice().reverse().find(p => p.weight != null);
+      const latestHeightPt = growthPoints.slice().reverse().find(p => p.height != null);
+      const latestHeadPt = growthPoints.slice().reverse().find(p => p.head != null);
+
+      document.getElementById('repVitalsMain').textContent =
+        latestWeightPt ? `${latestWeightPt.weight.toFixed(2)} kg` : '-- kg';
+
+      // Compute weekly weight gain if >= 2 weight measurements exist
+      const weightPts = growthPoints.filter(p => p.weight != null);
+      let gainText = '';
+      if (weightPts.length >= 2) {
+        const firstW = weightPts[0];
+        const lastW = weightPts[weightPts.length - 1];
+        const diffDays = Math.max(1, (lastW.startAt - firstW.startAt) / 86400000);
+        const gramsPerWeek = Math.round(((lastW.weight - firstW.weight) * 1000) / (diffDays / 7));
+        if (gramsPerWeek > 0) gainText = ` • Tăng ~${gramsPerWeek}g/tuần`;
+      }
+
+      document.getElementById('repVitalsSub').textContent =
+        `Dài ${latestHeightPt ? latestHeightPt.height + ' cm' : '--'} • Đầu ${latestHeadPt ? latestHeadPt.head + ' cm' : '--'}${gainText}`;
+
+      if (!rawEmbeData || !Array.isArray(rawEmbeData.activities)) {
+        document.getElementById('repMilkAvg').textContent = 'Chưa có dữ liệu';
+        document.getElementById('repSleepAvg').textContent = '--';
+        document.getElementById('repDiaperAvg').textContent = '--';
+        return;
+      }
+
+      const active = rawEmbeData.activities
+        .filter(item => item && item.data && !item.data.deletedAt && item.data.startAt)
+        .map(item => item.data)
+        .sort((a, b) => b.startAt - a.startAt);
+
+      const byDate = {};
+      active.forEach(a => {
+        const dk = toDateKey(a.startAt);
+        if (!byDate[dk]) byDate[dk] = [];
+        byDate[dk].push(a);
+      });
+
+      const allDatesDesc = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+      // Use completed or active recent days (exclude a barely-started day only if > 1 day exists? Better: include last N days and note if today is partial)
+      const windowDates = allDatesDesc.slice(0, reportDays);
+      const dayCount = Math.max(1, windowDates.length);
+
+      let totalMl = 0, bmMl = 0, formulaMl = 0, bottleCount = 0, nursingMins = 0;
+      let totalSleepMins = 0, daySleepMins = 0, nightSleepMins = 0;
+      let wetCount = 0, dirtyCount = 0, diaperCount = 0;
+      const stoolColors = {};
+      const recentNotes = [];
+      let medLogsCount = 0;
+
+      windowDates.forEach(dk => {
+        (byDate[dk] || []).forEach(a => {
+          if (a.note) {
+            recentNotes.push({
+              dateStr: dk.split('-').slice(1).reverse().join('/'),
+              timeStr: formatTime(a.startAt),
+              type: a.type,
+              note: a.note,
+            });
+          }
+
+          if (a.type === 'bottle') {
+            const amt = Number(a.payload?.amountMl || 0);
+            totalMl += amt;
+            bottleCount++;
+            if (a.payload?.contents === 'breastMilk') bmMl += amt;
+            else if (a.payload?.contents === 'formula') formulaMl += amt;
+          } else if (a.type === 'nursing') {
+            nursingMins += Math.round(
+              (Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0)) / 60
+            );
+          } else if (a.type === 'sleep' && a.endAt && a.endAt > a.startAt) {
+            const mins = Math.round((a.endAt - a.startAt) / 60000);
+            totalSleepMins += mins;
+            const hr = new Date(a.startAt).getHours();
+            if (hr >= 6 && hr < 19) daySleepMins += mins;
+            else nightSleepMins += mins;
+          } else if (a.type === 'diaper') {
+            diaperCount++;
+            if (a.payload?.wet) wetCount++;
+            if (a.payload?.dirty) dirtyCount++;
+            if (a.payload?.color) {
+              stoolColors[a.payload.color] = (stoolColors[a.payload.color] || 0) + 1;
+            }
+          } else if (a.type === 'medication') {
+            medLogsCount++;
+          }
+        });
+      });
+
+      const avgMl = Math.round(totalMl / dayCount);
+      const avgBottles = (bottleCount / dayCount).toFixed(1);
+      const bmPct = totalMl > 0 ? Math.round((bmMl / totalMl) * 100) : 0;
+      const fmPct = totalMl > 0 ? Math.round((formulaMl / totalMl) * 100) : 0;
+      const avgSleepH = (totalSleepMins / 60 / dayCount).toFixed(1);
+      const avgDaySleepH = (daySleepMins / 60 / dayCount).toFixed(1);
+      const avgNightSleepH = (nightSleepMins / 60 / dayCount).toFixed(1);
+      const avgDiapers = (diaperCount / dayCount).toFixed(1);
+      const avgWet = (wetCount / dayCount).toFixed(1);
+      const avgDirty = (dirtyCount / dayCount).toFixed(1);
+
+      document.getElementById('repMilkAvg').textContent = `${avgMl} ml/ngày`;
+      document.getElementById('repMilkSub').textContent =
+        `${avgBottles} cữ/ngày • ${bmPct}% mẹ, ${fmPct}% CT` + (nursingMins > 0 ? ` • ${Math.round(nursingMins / dayCount)}p ti mẹ` : '');
+
+      document.getElementById('repSleepAvg').textContent = `${avgSleepH}g/ngày`;
+      document.getElementById('repSleepSub').textContent =
+        `Ban ngày ${avgDaySleepH}g • Ban đêm ${avgNightSleepH}g`;
+
+      const colorMap = { yellow: 'Vàng', green: 'Xanh', brown: 'Nâu' };
+      const topColor = Object.entries(stoolColors).sort((a, b) => b[1] - a[1])[0];
+      const colorNote = topColor ? ` • Phân ${colorMap[topColor[0]] || topColor[0]}` : '';
+
+      document.getElementById('repDiaperAvg').textContent = `${avgDiapers} lần/ngày`;
+      document.getElementById('repDiaperSub').textContent =
+        `${avgWet} tã ướt • ${avgDirty} tã bẩn${colorNote}`;
+
+      // Vaccinations & Medications
+      const vaccines = active.filter(a => a.type === 'vaccination');
+      const vaxEl = document.getElementById('repVaxChips');
+      if (vaccines.length === 0) {
+        vaxEl.innerHTML = `<span class="text-xs text-slate-400">Chưa ghi nhận mũi tiêm nào.</span>`;
+      } else {
+        vaxEl.innerHTML = vaccines.map(v => `
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200/80">
+            💉 ${v.payload?.title || 'Vắc-xin'} (${formatDateVN(v.startAt)})
+          </span>
+        `).join('');
+      }
+
+      const medScheds = (rawEmbeData.medicationSchedules || [])
+        .filter(m => m.data && !m.data.deletedAt && m.data.enabled)
+        .map(m => m.data.name);
+      document.getElementById('repMedSummary').textContent = medScheds.length > 0
+        ? `💊 Đang bổ sung: ${medScheds.join(', ')} (${medLogsCount} lượt ghi trong ${dayCount} ngày qua)`
+        : `💊 Số lượt ghi uống thuốc/vitamin: ${medLogsCount} lần trong ${dayCount} ngày qua`;
+
+      // Recent notes
+      const notesEl = document.getElementById('repNotesList');
+      if (recentNotes.length === 0) {
+        notesEl.innerHTML = `<p class="text-slate-400">Không có ghi chú bất thường nào trong ${dayCount} ngày qua.</p>`;
+      } else {
+        notesEl.innerHTML = recentNotes.slice(0, 10).map(n => `
+          <div class="bg-white rounded-xl px-2.5 py-1.5 border border-cream-200/80">
+            <span class="font-bold text-slate-700">${n.dateStr} ${n.timeStr}:</span>
+            <span class="text-slate-600"> ${n.note}</span>
+          </div>
+        `).join('');
+      }
+
+      // Prepare plain-text summary for 1-tap copy (e.g. send to pediatrician on Zalo)
+      const qVal = (document.getElementById('doctorQuestionsInput')?.value || '').trim();
+      lastReportTextSummary = [
+        `📋 BÁO CÁO KHÁM NHI — BÉ LUCA (Nam)`,
+        `• Ngày sinh: 24/11/2026 (${getAgeSummaryString()})`,
+        `• Chỉ số gần nhất: ${latestWeightPt ? latestWeightPt.weight.toFixed(2) + ' kg' : '--'} | Dài: ${latestHeightPt ? latestHeightPt.height + ' cm' : '--'} | Vòng đầu: ${latestHeadPt ? latestHeadPt.head + ' cm' : '--'}${gainText}`,
+        `• Thống kê ${dayCount} ngày gần nhất:`,
+        `  - Sữa bú TB: ${avgMl} ml/ngày (${avgBottles} cữ/ngày; ${bmPct}% sữa mẹ, ${fmPct}% CT)`,
+        `  - Giấc ngủ TB: ${avgSleepH} giờ/ngày (Ngày: ${avgDaySleepH}g, Đêm: ${avgNightSleepH}g)`,
+        `  - Thay tã TB: ${avgDiapers} lần/ngày (${avgWet} tã ướt, ${avgDirty} tã bẩn${colorNote})`,
+        `• Vitamin đang dùng: ${medScheds.length ? medScheds.join(', ') : 'Không ghi nhận'}`,
+        `• Mũi tiêm đã ghi: ${vaccines.length ? vaccines.map(v => `${v.payload?.title} (${formatDateVN(v.startAt)})`).join(', ') : 'Chưa ghi nhận'}`,
+        qVal ? `• Câu hỏi của gia đình: ${qVal}` : '',
+      ].filter(Boolean).join('\n');
+    }
+
+    function copyDoctorSummary() {
+      renderReportCard();
+      if (!lastReportTextSummary) {
+        showToast('Chưa có dữ liệu để sao chép.', true);
+        return;
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lastReportTextSummary;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Đã sao chép phiếu khám Nhi! Dán gửi bác sĩ được ngay.');
+      } catch (err) {
+        showToast('Không thể sao chép tự động, bạn có thể bấm In / PDF.', true);
+      }
+    }
+
+    // =========================================================================
+    // RENDER INTERACTIVE WHO GROWTH CHART (SVG)
+    // =========================================================================
+    function setWhoMetric(metric) {
+      currentWhoMetric = metric;
+      document.querySelectorAll('.metric-btn').forEach(btn => {
+        if (btn.dataset.metric === metric) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('bg-cream-50', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+      renderWhoChart();
+    }
+
+    function setWhoHorizon(months) {
+      currentWhoHorizon = months;
+      document.querySelectorAll('.horizon-btn').forEach(btn => {
+        if (Number(btn.dataset.horizon) === months) {
+          btn.classList.add('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.add('text-slate-500');
+        }
+      });
+      renderWhoChart();
+    }
+
+    function renderWhoChart() {
+      const spec = WHO_BOYS[currentWhoMetric];
+      const maxMonth = currentWhoHorizon;
+      const yMin = spec.yMin;
+      const yMax = maxMonth === 6 ? spec.yMax6 : spec.yMax12;
+
+      const allPoints = getAllGrowthPoints();
+      const metricPoints = allPoints.filter(p => p[currentWhoMetric] != null && p.ageMonths <= maxMonth + 0.3);
+
+      document.getElementById('whoPointCountText').textContent = `${metricPoints.length} mốc đo của Luca`;
+
+      // Update WHO assessment box for latest point
+      const assessBox = document.getElementById('whoAssessmentBox');
+      const assessTitle = document.getElementById('whoAssessmentTitle');
+      const assessDesc = document.getElementById('whoAssessmentDesc');
+      const pctBadge = document.getElementById('whoPercentileBadge');
+
+      const latestPt = allPoints.slice().reverse().find(p => p[currentWhoMetric] != null);
+      if (latestPt) {
+        const evalRes = evaluateWhoPoint(currentWhoMetric, latestPt.ageMonths, latestPt[currentWhoMetric]);
+        assessTitle.textContent = `${spec.label} gần nhất (${formatDateVN(latestPt.startAt)}): ${latestPt[currentWhoMetric].toFixed(spec.decimals)} ${spec.unit} — ${evalRes.status}`;
+        assessDesc.textContent = evalRes.desc;
+        pctBadge.textContent = evalRes.band;
+
+        if (evalRes.tone === 'amber') {
+          assessBox.className = 'rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          assessTitle.className = 'font-display font-bold text-sm sm:text-base text-amber-800';
+          pctBadge.className = 'text-xs font-extrabold px-3 py-1.5 rounded-xl bg-white text-amber-700 border border-amber-200 shrink-0 w-fit';
+        } else {
+          assessBox.className = 'rounded-2xl bg-sage-50/80 border border-sage-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          assessTitle.className = 'font-display font-bold text-sm sm:text-base text-sage-700';
+          pctBadge.className = 'text-xs font-extrabold px-3 py-1.5 rounded-xl bg-white text-sage-700 border border-sage-200 shrink-0 w-fit';
+        }
+      } else {
+        assessTitle.textContent = `Chưa có dữ liệu ${spec.label.toLowerCase()} để đối chiếu WHO`;
+        assessDesc.textContent = 'Hãy thêm chỉ số trong app embé hoặc nhập thử ở khung bên dưới.';
+        pctBadge.textContent = '--';
+      }
+
+      // SVG dimensions (responsive viewBox)
+      const W = 680;
+      const H = 310;
+      const padL = 44;
+      const padR = 46;
+      const padT = 18;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xOf = (m) => padL + (Math.min(maxMonth, Math.max(0, m)) / maxMonth) * plotW;
+      const yOf = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+      const buildPath = (arr) => {
+        let d = '';
+        for (let m = 0; m <= maxMonth; m++) {
+          const x = xOf(m).toFixed(1);
+          const y = yOf(arr[m]).toFixed(1);
+          d += (m === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+        }
+        return d;
+      };
+
+      const buildBandPolygon = (upperArr, lowerArr) => {
+        const pts = [];
+        for (let m = 0; m <= maxMonth; m++) pts.push(`${xOf(m).toFixed(1)},${yOf(upperArr[m]).toFixed(1)}`);
+        for (let m = maxMonth; m >= 0; m--) pts.push(`${xOf(m).toFixed(1)},${yOf(lowerArr[m]).toFixed(1)}`);
+        return pts.join(' ');
+      };
+
+      // Horizontal grid lines (5 steps)
+      const ySteps = 5;
+      let gridHtml = '';
+      for (let i = 0; i <= ySteps; i++) {
+        const val = yMin + ((yMax - yMin) / ySteps) * i;
+        const y = yOf(val).toFixed(1);
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="#64748B" font-weight="600">${val.toFixed(currentWhoMetric === 'weight' ? 1 : 0)}</text>
+        `;
+      }
+
+      // Vertical month grid lines
+      for (let m = 0; m <= maxMonth; m++) {
+        const x = xOf(m).toFixed(1);
+        gridHtml += `
+          <line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#EFE6D5" stroke-width="1" />
+          <text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#64748B" font-weight="600">${m === 0 ? 'Sơ sinh' : m + 'T'}</text>
+        `;
+      }
+
+      // Right-edge WHO curve labels
+      const curveLabels = [
+        { key: 'p97', name: 'P97', color: '#D97706' },
+        { key: 'p85', name: 'P85', color: '#4E8068' },
+        { key: 'p50', name: 'P50', color: '#2E4E40' },
+        { key: 'p15', name: 'P15', color: '#4E8068' },
+        { key: 'p3',  name: 'P3',  color: '#D97706' },
+      ];
+
+      const labelsHtml = curveLabels.map(cl => {
+        const y = yOf(spec[cl.key][maxMonth]).toFixed(1);
+        return `<text x="${W - padR + 6}" y="${Number(y) + 3.5}" font-size="10.5" font-weight="700" fill="${cl.color}">${cl.name}</text>`;
+      }).join('');
+
+      // Luca's actual growth polyline & dots
+      let lucaLineHtml = '';
+      let lucaDotsHtml = '';
+
+      if (metricPoints.length >= 2) {
+        const dStr = metricPoints.map((pt, idx) =>
+          `${idx === 0 ? 'M' : 'L'} ${xOf(pt.ageMonths).toFixed(1)} ${yOf(pt[currentWhoMetric]).toFixed(1)}`
+        ).join(' ');
+        lucaLineHtml = `<path d="${dStr}" fill="none" stroke="#E87A5D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+      }
+
+      metricPoints.forEach(pt => {
+        const cx = xOf(pt.ageMonths).toFixed(1);
+        const cy = yOf(pt[currentWhoMetric]).toFixed(1);
+        const valText = `${pt[currentWhoMetric].toFixed(spec.decimals)}`;
+        lucaDotsHtml += `
+          <g>
+            <circle cx="${cx}" cy="${cy}" r="7" fill="#E87A5D" opacity="0.22" />
+            <circle cx="${cx}" cy="${cy}" r="4.5" fill="#E87A5D" stroke="#FFFFFF" stroke-width="2">
+              <title>${formatDateVN(pt.startAt)} (${pt.daysOld} ngày): ${valText} ${spec.unit}</title>
+            </circle>
+            <rect x="${Number(cx) - 18}" y="${Number(cy) - 24}" width="36" height="16" rx="5" fill="#1E293B" opacity="0.9" />
+            <text x="${cx}" y="${Number(cy) - 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${valText}</text>
+          </g>
+        `;
+      });
+
+      document.getElementById('whoSvgContainer').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="Biểu đồ tăng trưởng WHO ${spec.label} bé trai">
+          ${gridHtml}
+          <!-- Outer P3 - P97 shaded zone -->
+          <polygon points="${buildBandPolygon(spec.p97, spec.p3)}" fill="#FEF3C7" opacity="0.28" />
+          <!-- Optimal P15 - P85 shaded zone -->
+          <polygon points="${buildBandPolygon(spec.p85, spec.p15)}" fill="#E0ECE5" opacity="0.65" />
+
+          <!-- WHO Reference Curves -->
+          <path d="${buildPath(spec.p97)}" fill="none" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3" />
+          <path d="${buildPath(spec.p85)}" fill="none" stroke="#4E8068" stroke-width="1.2" opacity="0.7" />
+          <path d="${buildPath(spec.p50)}" fill="none" stroke="#2E4E40" stroke-width="2.2" />
+          <path d="${buildPath(spec.p15)}" fill="none" stroke="#4E8068" stroke-width="1.2" opacity="0.7" />
+          <path d="${buildPath(spec.p3)}"  fill="none" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3" />
+
+          ${labelsHtml}
+          ${lucaLineHtml}
+          ${lucaDotsHtml}
+
+          <!-- Unit indicator top-left -->
+          <text x="${padL - 8}" y="${padT - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${spec.unit}</text>
+        </svg>
+      `;
+
+      renderMeasurementsTable(allPoints);
+    }
+
+    function renderMeasurementsTable(points) {
+      const wrap = document.getElementById('measurementsTableWrap');
+      if (!points || points.length === 0) {
+        wrap.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">Chưa có mốc đo cân nặng / chiều dài nào.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = points
+        .slice()
+        .reverse()
+        .map(p => `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-bold text-slate-800">${formatDateVN(p.startAt)}</span>
+              <span class="text-slate-400 ml-1.5">(${p.daysOld} ngày tuổi)</span>
+              ${p.source === 'manual' ? '<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-peach-50 text-peach-600">Thêm tay</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 font-semibold text-slate-700 shrink-0">
+              <span>⚖️ ${p.weight != null ? p.weight.toFixed(2) + ' kg' : '--'}</span>
+              <span>📏 ${p.height != null ? p.height + ' cm' : '--'}</span>
+              <span class="hidden sm:inline">🧠 ${p.head != null ? p.head + ' cm' : '--'}</span>
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+
+    function renderAll() {
+      renderReportCard();
+      renderWhoChart();
+      lucide.createIcons();
+    }
+
+    // Persist parent questions to localStorage
+    const qInput = document.getElementById('doctorQuestionsInput');
+    const qHint = document.getElementById('questionsSavedHint');
+    qInput.value = localStorage.getItem(DOC_QUESTIONS_KEY) || '';
+    qInput.addEventListener('input', () => {
+      localStorage.setItem(DOC_QUESTIONS_KEY, qInput.value);
+      qHint.classList.remove('hidden');
+      renderReportCard();
+    });
+
+    // Default today's date in manual measurement input
+    document.getElementById('manualDateInput').value = toDateKey(Date.now());
+
+    // Boot: Load latest embé data from Cloudflare KV API -> GitHub JSON -> localStorage
+    async function init() {
+      const statusEl = document.getElementById('reportSyncStatus');
+      try {
+        const res = await fetch('../api/embe-data', { cache: 'no-store' });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.data) {
+            rawEmbeData = payload.data;
+            const stamp = payload.uploadedAt || payload.data.exportedAt;
+            statusEl.textContent = stamp
+              ? `✓ Đồng bộ đám mây (${formatTime(new Date(stamp).getTime())} • ${formatDateVN(new Date(stamp).getTime())})`
+              : '✓ Đã đồng bộ dữ liệu embé';
+            renderAll();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch('../data/embe.json', { cache: 'no-store' });
+        if (res.ok) {
+          rawEmbeData = await res.json();
+          statusEl.textContent = '✓ Đọc từ dữ liệu gốc (/data/embe.json)';
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const cached = localStorage.getItem(EMBE_CACHE_KEY);
+        if (cached) {
+          rawEmbeData = JSON.parse(cached).data;
+          statusEl.textContent = '✓ Đọc từ bộ nhớ tạm trên thiết bị';
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+
+      statusEl.textContent = '⚠️ Chưa tải được dữ liệu embé — Bạn vẫn có thể nhập mốc đo bên dưới';
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
