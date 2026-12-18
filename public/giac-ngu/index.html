@@ -66,6 +66,24 @@
       border-color: #4F46E5;
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
+    .sound-card-active {
+      background-color: #EEF2FF;
+      border-color: #4F46E5;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.18);
+    }
+    .timer-pill-active {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      border-color: #4F46E5;
+    }
+    @keyframes soundWavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: soundWavePulse 1.1s ease-in-out infinite;
+      transform-origin: bottom;
+    }
     .card-hover {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -143,6 +161,14 @@
         >
           <i data-lucide="layout-grid" class="w-4 h-4"></i>
           Tất cả
+        </button>
+        <button
+          onclick="switchTab('whitenoise')"
+          data-tab="whitenoise"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+        >
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          Tiếng ồn trắng
         </button>
         <button
           onclick="switchTab('current')"
@@ -231,6 +257,146 @@
         Xem lại toàn bộ hướng dẫn
       </button>
     </div>
+
+    <!-- SECTION 0: BUILT-IN WHITE NOISE PLAYER (WEB AUDIO API - OFFLINE, ZERO ADS) -->
+    <section id="sec-whitenoise" class="content-section">
+      <div class="searchable-card bg-white rounded-3xl border-2 border-indigo-500/25 p-5 sm:p-6 shadow-sm space-y-5" data-keywords="tieng on trang white noise mua roi song bien quat may say tieng suyt ru ngu hen gio">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cream-200">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+              <i data-lucide="audio-lines" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800">
+                  Máy Phát Tiếng Ồn Trắng Cho Luca
+                </h2>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  Không quảng cáo • Tắt dịu
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Tạo âm thanh trực tiếp trên máy giúp bé giảm giật mình, dễ vào giấc và ngủ sâu hơn
+              </p>
+            </div>
+          </div>
+
+          <!-- Status / Countdown Pill -->
+          <div id="wnStatusPill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs font-bold text-slate-600 self-start sm:self-center shrink-0">
+            <span id="wnWaveIndicator" class="hidden items-end gap-0.5 h-3.5">
+              <span class="wave-bar w-0.5 h-full bg-indigo-600 rounded-full" style="animation-delay: 0s"></span>
+              <span class="wave-bar w-0.5 h-full bg-indigo-600 rounded-full" style="animation-delay: 0.25s"></span>
+              <span class="wave-bar w-0.5 h-full bg-indigo-600 rounded-full" style="animation-delay: 0.5s"></span>
+            </span>
+            <span id="wnStatusText">Đang tắt</span>
+          </div>
+        </div>
+
+        <!-- 4 Sound Preset Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3" id="wnSoundGrid">
+          <button
+            type="button"
+            onclick="selectWhiteNoise('womb')"
+            data-sound="womb"
+            class="wn-sound-card sound-card-active text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-1"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xl">🌀</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-100">Êm nhất</span>
+            </div>
+            <div class="font-display font-bold text-sm text-slate-800 pt-1">Quạt / Bụng mẹ</div>
+            <p class="text-[11px] text-slate-500 leading-snug">Âm trầm ấm (Brown noise) giúp sơ sinh an tâm</p>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectWhiteNoise('rain')"
+            data-sound="rain"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+          >
+            <div class="text-xl">🌧️</div>
+            <div class="font-display font-bold text-sm text-slate-800 pt-1">Tiếng Mưa rơi</div>
+            <p class="text-[11px] text-slate-500 leading-snug">Hạt mưa đều dịu nhẹ che tiếng ồn xung quanh</p>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectWhiteNoise('ocean')"
+            data-sound="ocean"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+          >
+            <div class="text-xl">🌊</div>
+            <div class="font-display font-bold text-sm text-slate-800 pt-1">Sóng biển êm</div>
+            <p class="text-[11px] text-slate-500 leading-snug">Nhịp sóng dập dìu chậm rãi theo hơi thở</p>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectWhiteNoise('shush')"
+            data-sound="shush"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+          >
+            <div class="text-xl">🤫</div>
+            <div class="font-display font-bold text-sm text-slate-800 pt-1">Tiếng Suỵt đều</div>
+            <p class="text-[11px] text-slate-500 leading-snug">Nhịp "suỵt... suỵt..." trấn an bé đang cáu gắt</p>
+          </button>
+        </div>
+
+        <!-- Controls Row: Play/Stop + Volume + Sleep Timer -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Play / Pause & Volume -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 flex-1">
+            <button
+              type="button"
+              id="wnPlayBtn"
+              onclick="toggleWhiteNoise()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0"
+            >
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span id="wnPlayBtnLabel">Bắt đầu phát</span>
+            </button>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i> Âm lượng
+                </span>
+                <span id="wnVolumeLabel" class="text-indigo-700 font-bold">55%</span>
+              </div>
+              <input
+                type="range"
+                id="wnVolumeSlider"
+                min="5"
+                max="100"
+                value="55"
+                oninput="updateWhiteNoiseVolume(this.value)"
+                class="w-full accent-indigo-600 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- Sleep Timer Pills -->
+          <div class="space-y-1.5 lg:border-l lg:border-cream-200 lg:pl-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hẹn giờ tự tắt dịu dần</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="setWhiteNoiseTimer(15)" data-wntimer="15" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">15p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(30)" data-wntimer="30" class="wn-timer-btn timer-pill-active px-2.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">30p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(45)" data-wntimer="45" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">45p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(60)" data-wntimer="60" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">60p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(0)" data-wntimer="0" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">Liên tục</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baby Hearing Safety Reminder -->
+        <div class="flex items-start gap-2 text-xs text-slate-600 bg-sage-50/70 border border-sage-200/70 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+          <i data-lucide="shield-check" class="w-4 h-4 text-sage-600 shrink-0 mt-0.5"></i>
+          <span>
+            <strong>An toàn thính giác cho trẻ sơ sinh (AAP):</strong> Đặt điện thoại/loa cách đầu bé tối thiểu <strong>2 mét</strong> và mở âm lượng êm dịu ngang tiếng vòi hoa sen chảy nhẹ (dưới 50 dB). Khi hết giờ hẹn, âm thanh sẽ tự nhỏ dần trong 8 giây rồi tắt hẳn để không làm Luca giật mình.
+          </span>
+        </div>
+      </div>
+    </section>
 
     <!-- SECTION 1: CURRENT STAGE & EASY RHYTHM -->
     <section id="sec-current" class="content-section space-y-5">
@@ -737,6 +903,7 @@
       }
 
       const sections = {
+        whitenoise: document.getElementById('sec-whitenoise'),
         current: document.getElementById('sec-current'),
         calculator: document.getElementById('sec-calculator'),
         cues: document.getElementById('sec-cues'),
@@ -804,6 +971,355 @@
       searchInput.value = '';
       searchInput.dispatchEvent(new Event('input'));
       switchTab('all');
+    }
+
+    // --- 5. BUILT-IN WHITE NOISE SYNTHESIZER (WEB AUDIO API) ---
+    let wnAudioCtx = null;
+    let wnMasterGain = null;
+    let wnActiveNodes = [];
+    let wnIsPlaying = false;
+    let wnCurrentSound = 'womb';
+    let wnVolume = 0.55;
+    let wnTimerMinutes = 30;
+    let wnEndTimeMs = null;
+    let wnCountdownInterval = null;
+    let wnWakeLock = null;
+
+    const WN_SOUND_LABELS = {
+      womb: 'Quạt / Bụng mẹ',
+      rain: 'Tiếng Mưa rơi',
+      ocean: 'Sóng biển êm',
+      shush: 'Tiếng Suỵt đều',
+    };
+
+    function createNoiseBuffer(ctx, type = 'pink', durationSec = 4) {
+      const sampleRate = ctx.sampleRate;
+      const length = sampleRate * durationSec;
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const output = buffer.getChannelData(0);
+
+      if (type === 'brown') {
+        let lastOut = 0.0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.2;
+        }
+      } else {
+        // Soft Pink Noise (Paul Kellet's filter)
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
+
+    function stopAudioNodesImmediate() {
+      wnActiveNodes.forEach(node => {
+        try {
+          if (typeof node.stop === 'function') node.stop();
+          node.disconnect();
+        } catch (e) {}
+      });
+      wnActiveNodes = [];
+    }
+
+    function buildWhiteNoiseGraph(soundType) {
+      if (!wnAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        wnAudioCtx = new AudioCtx();
+      }
+      if (wnAudioCtx.state === 'suspended') {
+        wnAudioCtx.resume();
+      }
+
+      stopAudioNodesImmediate();
+
+      const ctx = wnAudioCtx;
+      const now = ctx.currentTime;
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(wnVolume * 0.85, now + 1.2);
+      masterGain.connect(ctx.destination);
+      wnMasterGain = masterGain;
+      wnActiveNodes.push(masterGain);
+
+      if (soundType === 'womb') {
+        // Warm low-passed brown noise (resembles fan / womb sound)
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'brown', 5);
+        src.loop = true;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(320, now);
+        lp.Q.setValueAtTime(0.7, now);
+
+        src.connect(lp);
+        lp.connect(masterGain);
+        src.start(now);
+        wnActiveNodes.push(src, lp);
+      } else if (soundType === 'rain') {
+        // Warm rain: filtered pink noise + soft low bed
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'pink', 5);
+        src.loop = true;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(180, now);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1400, now);
+
+        src.connect(hp);
+        hp.connect(lp);
+        lp.connect(masterGain);
+        src.start(now);
+        wnActiveNodes.push(src, hp, lp);
+      } else if (soundType === 'ocean') {
+        // Ocean waves: pink/brown noise modulated by slow 0.11 Hz LFO (~9s wave cycle)
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'brown', 6);
+        src.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(480, now);
+
+        const waveGain = ctx.createGain();
+        waveGain.gain.setValueAtTime(0.65, now);
+
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(0.11, now);
+
+        const lfoFilterDepth = ctx.createGain();
+        lfoFilterDepth.gain.setValueAtTime(260, now);
+
+        const lfoAmpDepth = ctx.createGain();
+        lfoAmpDepth.gain.setValueAtTime(0.32, now);
+
+        lfo.connect(lfoFilterDepth);
+        lfoFilterDepth.connect(filter.frequency);
+        lfo.connect(lfoAmpDepth);
+        lfoAmpDepth.connect(waveGain.gain);
+
+        src.connect(filter);
+        filter.connect(waveGain);
+        waveGain.connect(masterGain);
+
+        src.start(now);
+        lfo.start(now);
+        wnActiveNodes.push(src, filter, waveGain, lfo, lfoFilterDepth, lfoAmpDepth);
+      } else if (soundType === 'shush') {
+        // Gentle rhythmic shushing ("shhh... shhh...") at ~0.65 Hz
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'pink', 4);
+        src.loop = true;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1150, now);
+        bp.Q.setValueAtTime(1.1, now);
+
+        const shushGain = ctx.createGain();
+        shushGain.gain.setValueAtTime(0.55, now);
+
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(0.65, now);
+
+        const lfoDepth = ctx.createGain();
+        lfoDepth.gain.setValueAtTime(0.42, now);
+
+        lfo.connect(lfoDepth);
+        lfoDepth.connect(shushGain.gain);
+
+        src.connect(bp);
+        bp.connect(shushGain);
+        shushGain.connect(masterGain);
+
+        src.start(now);
+        lfo.start(now);
+        wnActiveNodes.push(src, bp, shushGain, lfo, lfoDepth);
+      }
+    }
+
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wnWakeLock) {
+          wnWakeLock = await navigator.wakeLock.request('screen');
+          wnWakeLock.addEventListener('release', () => { wnWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseScreenWakeLock() {
+      try {
+        if (wnWakeLock) {
+          wnWakeLock.release();
+          wnWakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function startWhiteNoise() {
+      try {
+        buildWhiteNoiseGraph(wnCurrentSound);
+        wnIsPlaying = true;
+        requestScreenWakeLock();
+
+        if (wnTimerMinutes > 0) {
+          wnEndTimeMs = Date.now() + wnTimerMinutes * 60000;
+        } else {
+          wnEndTimeMs = null;
+        }
+
+        if (wnCountdownInterval) clearInterval(wnCountdownInterval);
+        wnCountdownInterval = setInterval(tickWhiteNoiseTimer, 1000);
+        updateWhiteNoiseUI();
+      } catch (e) {
+        wnIsPlaying = false;
+        updateWhiteNoiseUI();
+      }
+    }
+
+    function stopWhiteNoise(fadeSeconds = 1.2) {
+      wnIsPlaying = false;
+      wnEndTimeMs = null;
+      if (wnCountdownInterval) {
+        clearInterval(wnCountdownInterval);
+        wnCountdownInterval = null;
+      }
+      releaseScreenWakeLock();
+
+      if (wnAudioCtx && wnMasterGain) {
+        const now = wnAudioCtx.currentTime;
+        try {
+          wnMasterGain.gain.cancelScheduledValues(now);
+          wnMasterGain.gain.setValueAtTime(Math.max(wnMasterGain.gain.value, 0.001), now);
+          wnMasterGain.gain.linearRampToValueAtTime(0.0001, now + fadeSeconds);
+        } catch (e) {}
+        setTimeout(() => {
+          if (!wnIsPlaying) stopAudioNodesImmediate();
+        }, Math.round(fadeSeconds * 1000) + 120);
+      } else {
+        stopAudioNodesImmediate();
+      }
+      updateWhiteNoiseUI();
+    }
+
+    function toggleWhiteNoise() {
+      if (wnIsPlaying) {
+        stopWhiteNoise(1.0);
+      } else {
+        startWhiteNoise();
+      }
+    }
+
+    function selectWhiteNoise(soundType) {
+      wnCurrentSound = soundType;
+      document.querySelectorAll('.wn-sound-card').forEach(btn => {
+        if (btn.dataset.sound === soundType) {
+          btn.classList.add('sound-card-active');
+          btn.classList.remove('bg-cream-50/70', 'border-cream-200');
+        } else {
+          btn.classList.remove('sound-card-active');
+          btn.classList.add('bg-cream-50/70', 'border-cream-200');
+        }
+      });
+
+      if (wnIsPlaying) {
+        buildWhiteNoiseGraph(wnCurrentSound);
+        updateWhiteNoiseUI();
+      }
+    }
+
+    function updateWhiteNoiseVolume(val) {
+      wnVolume = Math.max(0.05, Math.min(1, Number(val) / 100));
+      document.getElementById('wnVolumeLabel').textContent = `${Math.round(wnVolume * 100)}%`;
+      if (wnIsPlaying && wnAudioCtx && wnMasterGain) {
+        const now = wnAudioCtx.currentTime;
+        wnMasterGain.gain.setTargetAtTime(wnVolume * 0.85, now, 0.08);
+      }
+    }
+
+    function setWhiteNoiseTimer(mins) {
+      wnTimerMinutes = mins;
+      document.querySelectorAll('.wn-timer-btn').forEach(btn => {
+        if (Number(btn.dataset.wntimer) === mins) {
+          btn.classList.add('timer-pill-active');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border-cream-200');
+        } else {
+          btn.classList.remove('timer-pill-active');
+          btn.classList.add('bg-white', 'text-slate-600', 'border-cream-200');
+        }
+      });
+
+      if (wnIsPlaying) {
+        wnEndTimeMs = mins > 0 ? Date.now() + mins * 60000 : null;
+        updateWhiteNoiseUI();
+      }
+    }
+
+    function tickWhiteNoiseTimer() {
+      if (!wnIsPlaying) return;
+      if (wnEndTimeMs !== null) {
+        const remainMs = wnEndTimeMs - Date.now();
+        if (remainMs <= 0) {
+          // Gentle 8-second fade-out so Luca won't wake up
+          stopWhiteNoise(8.0);
+          return;
+        }
+      }
+      updateWhiteNoiseUI();
+    }
+
+    function updateWhiteNoiseUI() {
+      const playBtn = document.getElementById('wnPlayBtn');
+      const statusPill = document.getElementById('wnStatusPill');
+      const statusText = document.getElementById('wnStatusText');
+      const waveInd = document.getElementById('wnWaveIndicator');
+
+      if (!playBtn || !statusText) return;
+
+      if (wnIsPlaying) {
+        playBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm shadow-md shadow-rose-600/20 transition cursor-pointer shrink-0';
+        playBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i><span>Dừng phát</span>`;
+        statusPill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 self-start sm:self-center shrink-0';
+        waveInd.classList.remove('hidden');
+        waveInd.classList.add('inline-flex');
+
+        if (wnEndTimeMs !== null) {
+          const totalSec = Math.max(0, Math.ceil((wnEndTimeMs - Date.now()) / 1000));
+          const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const ss = String(totalSec % 60).padStart(2, '0');
+          statusText.textContent = `${WN_SOUND_LABELS[wnCurrentSound]} • Còn ${mm}:${ss}`;
+        } else {
+          statusText.textContent = `Đang phát: ${WN_SOUND_LABELS[wnCurrentSound]}`;
+        }
+      } else {
+        playBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0';
+        playBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Bắt đầu phát</span>`;
+        statusPill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs font-bold text-slate-600 self-start sm:self-center shrink-0';
+        waveInd.classList.add('hidden');
+        waveInd.classList.remove('inline-flex');
+        statusText.textContent = 'Đang tắt';
+      }
+      lucide.createIcons();
     }
 
     // Initialize on load
