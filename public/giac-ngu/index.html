@@ -102,45 +102,85 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+    /* Ngăn iOS Safari tự động phóng to khi chạm vào ô nhập giờ hoặc chọn độ tuổi */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3">
+  <!-- Compact Single-Row Sticky Header (Mobile-First) -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <a
           href="../"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
           title="Quay về trang chủ Thư viện Bé Luca"
         >
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Thư viện Luca</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
         </a>
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
-          <i data-lucide="moon-star" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="moon-star" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
-            Lịch Sinh Hoạt &amp; Giấc Ngủ
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
-            Thời gian thức, nếp EASY &amp; nguyên tắc ngủ an toàn cho Luca
-          </p>
-        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Giấc Ngủ &amp; EASY
+        </h1>
       </div>
 
-      <!-- Quick Search Bar -->
-      <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Desktop Search -->
+        <div class="hidden sm:block relative w-60">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInputDesktop"
+            placeholder="Tìm: EASY, ngáp, SIDS..."
+            oninput="syncSearchInputs(this.value)"
+            class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            id="clearSearchBtnDesktop"
+            onclick="clearSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            title="Xóa tìm kiếm"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Search Toggle Button -->
+        <button
+          type="button"
+          onclick="toggleMobileSearch()"
+          class="sm:hidden p-2 rounded-xl bg-white hover:bg-cream-100 text-slate-600 border border-cream-200 transition"
+          aria-label="Tìm nhanh"
+          title="Tìm nhanh"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Search Drawer -->
+    <div id="mobileSearchDrawer" class="hidden sm:hidden px-3 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           type="text"
           id="searchInput"
           placeholder="Tìm nhanh: thời gian thức, EASY, ngáp, SIDS..."
-          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+          oninput="syncSearchInputs(this.value)"
+          class="w-full pl-9 pr-8 py-2 text-base bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
         />
         <button
+          type="button"
           id="clearSearchBtn"
           onclick="clearSearch()"
           class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
@@ -151,96 +191,96 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
-      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+    <!-- Compact Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Tabs">
         <button
           onclick="switchTab('all')"
           data-tab="all"
-          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+          class="tab-btn tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
         >
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           Tất cả
         </button>
         <button
           onclick="switchTab('whitenoise')"
           data-tab="whitenoise"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
           Tiếng ồn trắng
-        </button>
-        <button
-          onclick="switchTab('current')"
-          data-tab="current"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
-        >
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          Giai đoạn hiện tại &amp; EASY
         </button>
         <button
           onclick="switchTab('calculator')"
           data-tab="calculator"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="alarm-clock" class="w-4 h-4"></i>
-          Tính giờ đi ngủ tiếp theo
+          <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i>
+          Tính giờ ngủ
+        </button>
+        <button
+          onclick="switchTab('current')"
+          data-tab="current"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
+        >
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Nếp EASY
         </button>
         <button
           onclick="switchTab('cues')"
           data-tab="cues"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="eye" class="w-4 h-4"></i>
-          Tín hiệu buồn ngủ &amp; Ngày/Đêm
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          Buồn ngủ &amp; Ngày/Đêm
         </button>
         <button
           onclick="switchTab('safety')"
           data-tab="safety"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          An toàn giấc ngủ
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          Ngủ an toàn
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7">
 
-    <!-- DYNAMIC AGE-BASED HERO BANNER -->
-    <section class="searchable-card bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-800 text-white rounded-3xl p-5 sm:p-7 shadow-lg shadow-indigo-600/15" data-keywords="do tuoi hien tai so sinh 24/11/2026 thoi gian thuc">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-indigo-100">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <!-- DYNAMIC AGE-BASED HERO BANNER (COMPACT ON MOBILE) -->
+    <section class="searchable-card bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-800 text-white rounded-3xl p-4 sm:p-6 shadow-md shadow-indigo-600/15" data-keywords="do tuoi hien tai so sinh 24/11/2026 thoi gian thuc">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider text-indigo-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span id="heroAgeBadge">Bé Luca • Đang tính tuổi...</span>
           </div>
-          <h2 id="heroStageTitle" class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
-            Giai đoạn sơ sinh (0 – 4 tuần tuổi): Ưu tiên ăn đủ &amp; ngủ nhiều
+          <h2 id="heroStageTitle" class="font-display font-extrabold text-base sm:text-xl leading-snug">
+            Giai đoạn sơ sinh (0 – 4 tuần): Canh đúng cửa sổ thức
           </h2>
-          <p id="heroStageNote" class="text-sm text-indigo-100 leading-relaxed">
-            Ở giai đoạn này, Luca chưa có đồng hồ sinh học ngày – đêm rõ rệt và thức rất ngắn. Bố mẹ và ông bà chưa cần ép giờ giấc cứng nhắc, chỉ cần canh đúng <strong>thời gian thức tối đa</strong> để bé không bị quá mệt (overtired) dẫn đến quấy khóc khó vào giấc.
+          <p id="heroStageNote" class="text-xs sm:text-sm text-indigo-100/95 leading-relaxed">
+            Chưa cần ép giờ giấc cứng nhắc — chỉ cần đặt ngủ đúng <strong>thời gian thức tối đa</strong> để bé không quá mệt (overtired) gây quấy khóc.
           </p>
         </div>
 
         <!-- Key Metrics for Current Age -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
-            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Thức tối đa</div>
-            <div id="metricWakeWindow" class="font-display font-extrabold text-lg sm:text-xl text-amber-300 mt-1">35–45p</div>
-            <div class="text-[11px] text-indigo-200 mt-0.5">tính cả giờ bú</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-indigo-200 uppercase">Thức tối đa</div>
+            <div id="metricWakeWindow" class="font-display font-extrabold text-base sm:text-xl text-amber-300 mt-0.5">35–45p</div>
+            <div class="text-[10px] sm:text-[11px] text-indigo-200">gồm giờ bú</div>
           </div>
-          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
-            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Tổng ngủ/ngày</div>
-            <div id="metricTotalSleep" class="font-display font-extrabold text-lg sm:text-xl text-emerald-300 mt-1">15–17h</div>
-            <div class="text-[11px] text-indigo-200 mt-0.5">chia 5–7 giấc</div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-indigo-200 uppercase">Ngủ/ngày</div>
+            <div id="metricTotalSleep" class="font-display font-extrabold text-base sm:text-xl text-emerald-300 mt-0.5">15–17h</div>
+            <div class="text-[10px] sm:text-[11px] text-indigo-200">5–7 giấc</div>
           </div>
-          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
-            <div class="text-[11px] font-semibold text-indigo-200 uppercase">Chu kỳ cữ</div>
-            <div id="metricCycle" class="font-display font-extrabold text-lg sm:text-xl text-white mt-1">2.5–3h</div>
-            <div class="text-[11px] text-indigo-200 mt-0.5">nếp EASY 3</div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-indigo-200 uppercase">Chu kỳ cữ</div>
+            <div id="metricCycle" class="font-display font-extrabold text-base sm:text-xl text-white mt-0.5">2.5–3h</div>
+            <div class="text-[10px] sm:text-[11px] text-indigo-200">EASY 3</div>
           </div>
         </div>
       </div>
@@ -255,28 +295,28 @@
       <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa khác như "thời gian thức", "EASY", "vỗ ợ hơi", "quấn chũn" hoặc "ngủ đêm".</p>
       <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
         Xem lại toàn bộ hướng dẫn
-      </button>
-    </div>
-
-    <!-- SECTION 0: BUILT-IN WHITE NOISE PLAYER (WEB AUDIO API - OFFLINE, ZERO ADS) -->
+    <!-- SECTION 0: BUILT-IN WHITE NOISE PLAYER (NATIVE AUDIO BLOB + BACKGROUND & LOCK SCREEN SUPPORT) -->
     <section id="sec-whitenoise" class="content-section">
-      <div class="searchable-card bg-white rounded-3xl border-2 border-indigo-500/25 p-5 sm:p-6 shadow-sm space-y-5" data-keywords="tieng on trang white noise mua roi song bien quat may say tieng suyt ru ngu hen gio">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cream-200">
-          <div class="flex items-start sm:items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+      <!-- Trình phát audio gốc giúp chạy nền, khóa màn hình và điều khiển từ Lock Screen trên iOS/Android -->
+      <audio id="wnAudioPlayer" loop playsinline preload="auto" class="hidden"></audio>
+
+      <div class="searchable-card bg-white rounded-3xl border-2 border-indigo-500/25 p-4 sm:p-6 shadow-sm space-y-4" data-keywords="tieng on trang white noise mua roi song bien quat may say tieng suyt ru ngu hen gio chay nen khoa man hinh">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3.5 border-b border-cream-200">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
               <i data-lucide="audio-lines" class="w-5 h-5"></i>
             </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800">
-                  Máy Phát Tiếng Ồn Trắng Cho Luca
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
+                  Tiếng Ồn Trắng Ru Ngủ
                 </h2>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                  Không quảng cáo • Tắt dịu
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  Chạy nền &amp; Khóa màn hình
                 </span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Tạo âm thanh trực tiếp trên máy giúp bé giảm giật mình, dễ vào giấc và ngủ sâu hơn
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                Âm thanh lặp liền mạch, không cần mạng, không quảng cáo
               </p>
             </div>
           </div>
@@ -292,191 +332,195 @@
           </div>
         </div>
 
-        <!-- 4 Sound Preset Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3" id="wnSoundGrid">
+        <!-- 4 Sound Preset Cards (Compact 2x2 on Mobile) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3" id="wnSoundGrid">
           <button
             type="button"
             onclick="selectWhiteNoise('womb')"
             data-sound="womb"
-            class="wn-sound-card sound-card-active text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-1"
+            class="wn-sound-card sound-card-active text-left rounded-2xl border p-3 transition cursor-pointer space-y-1"
           >
-            <div class="flex items-center justify-between">
-              <span class="text-xl">🌀</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-100">Êm nhất</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-lg sm:text-xl leading-none">🌀</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-100">Êm nhất</span>
             </div>
-            <div class="font-display font-bold text-sm text-slate-800 pt-1">Quạt / Bụng mẹ</div>
-            <p class="text-[11px] text-slate-500 leading-snug">Âm trầm ấm (Brown noise) giúp sơ sinh an tâm</p>
+            <div class="font-display font-bold text-xs sm:text-sm text-slate-800 pt-0.5">Quạt / Bụng mẹ</div>
+            <p class="text-[11px] text-slate-500 leading-snug line-clamp-2">Âm trầm ấm giúp sơ sinh an tâm</p>
           </button>
 
           <button
             type="button"
             onclick="selectWhiteNoise('rain')"
             data-sound="rain"
-            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3 transition cursor-pointer space-y-1"
           >
-            <div class="text-xl">🌧️</div>
-            <div class="font-display font-bold text-sm text-slate-800 pt-1">Tiếng Mưa rơi</div>
-            <p class="text-[11px] text-slate-500 leading-snug">Hạt mưa đều dịu nhẹ che tiếng ồn xung quanh</p>
+            <div class="text-lg sm:text-xl leading-none">🌧️</div>
+            <div class="font-display font-bold text-xs sm:text-sm text-slate-800 pt-0.5">Tiếng Mưa rơi</div>
+            <p class="text-[11px] text-slate-500 leading-snug line-clamp-2">Mưa đều dịu nhẹ che tiếng ồn ngoài</p>
           </button>
 
           <button
             type="button"
             onclick="selectWhiteNoise('ocean')"
             data-sound="ocean"
-            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3 transition cursor-pointer space-y-1"
           >
-            <div class="text-xl">🌊</div>
-            <div class="font-display font-bold text-sm text-slate-800 pt-1">Sóng biển êm</div>
-            <p class="text-[11px] text-slate-500 leading-snug">Nhịp sóng dập dìu chậm rãi theo hơi thở</p>
+            <div class="text-lg sm:text-xl leading-none">🌊</div>
+            <div class="font-display font-bold text-xs sm:text-sm text-slate-800 pt-0.5">Sóng biển êm</div>
+            <p class="text-[11px] text-slate-500 leading-snug line-clamp-2">Nhịp sóng dập dìu chậm theo hơi thở</p>
           </button>
 
           <button
             type="button"
             onclick="selectWhiteNoise('shush')"
             data-sound="shush"
-            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3.5 transition cursor-pointer space-y-1"
+            class="wn-sound-card bg-cream-50/70 hover:bg-cream-100/70 text-left rounded-2xl border border-cream-200 p-3 transition cursor-pointer space-y-1"
           >
-            <div class="text-xl">🤫</div>
-            <div class="font-display font-bold text-sm text-slate-800 pt-1">Tiếng Suỵt đều</div>
-            <p class="text-[11px] text-slate-500 leading-snug">Nhịp "suỵt... suỵt..." trấn an bé đang cáu gắt</p>
+            <div class="text-lg sm:text-xl leading-none">🤫</div>
+            <div class="font-display font-bold text-xs sm:text-sm text-slate-800 pt-0.5">Tiếng Suỵt đều</div>
+            <p class="text-[11px] text-slate-500 leading-snug line-clamp-2">Nhịp "suỵt... suỵt..." trấn an bé</p>
           </button>
         </div>
 
-        <!-- Controls Row: Play/Stop + Volume + Sleep Timer -->
-        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Play / Pause & Volume -->
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 flex-1">
+        <!-- Controls Row: Full-Width Play/Stop on Mobile + Timer + Volume -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-3.5 sm:p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
             <button
               type="button"
               id="wnPlayBtn"
               onclick="toggleWhiteNoise()"
-              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0"
             >
               <i data-lucide="play" class="w-4 h-4"></i>
               <span id="wnPlayBtnLabel">Bắt đầu phát</span>
             </button>
 
-            <div class="flex-1 min-w-0 space-y-1">
+            <!-- Volume Slider (Android / Desktop) or iOS Hardware Volume Hint -->
+            <div id="wnVolumeWrap" class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
                 <span class="inline-flex items-center gap-1">
-                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i> Âm lượng
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i> Âm lượng phát
                 </span>
-                <span id="wnVolumeLabel" class="text-indigo-700 font-bold">55%</span>
+                <span id="wnVolumeLabel" class="text-indigo-700 font-bold">65%</span>
               </div>
               <input
                 type="range"
                 id="wnVolumeSlider"
-                min="5"
+                min="10"
                 max="100"
-                value="55"
+                value="65"
                 oninput="updateWhiteNoiseVolume(this.value)"
                 class="w-full accent-indigo-600 cursor-pointer"
               />
             </div>
+
+            <div id="wnIosVolumeHint" class="hidden flex-1 text-xs text-slate-600 bg-white border border-cream-200 rounded-xl px-3 py-2 leading-relaxed">
+              📱 <strong>Trên iPhone:</strong> Chỉnh to/nhỏ trực tiếp bằng <strong>phím âm lượng bên hông máy</strong> — âm thanh vẫn chạy tiếp khi tắt màn hình hoặc bật nút gạt im lặng.
+            </div>
           </div>
 
           <!-- Sleep Timer Pills -->
-          <div class="space-y-1.5 lg:border-l lg:border-cream-200 lg:pl-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hẹn giờ tự tắt dịu dần</div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" onclick="setWhiteNoiseTimer(15)" data-wntimer="15" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">15p</button>
-              <button type="button" onclick="setWhiteNoiseTimer(30)" data-wntimer="30" class="wn-timer-btn timer-pill-active px-2.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">30p</button>
-              <button type="button" onclick="setWhiteNoiseTimer(45)" data-wntimer="45" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">45p</button>
-              <button type="button" onclick="setWhiteNoiseTimer(60)" data-wntimer="60" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">60p</button>
-              <button type="button" onclick="setWhiteNoiseTimer(0)" data-wntimer="0" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer">Liên tục</button>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-cream-200/80">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hẹn giờ tự tắt</span>
+            <div class="grid grid-cols-5 sm:flex items-center gap-1.5">
+              <button type="button" onclick="setWhiteNoiseTimer(15)" data-wntimer="15" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 py-1.5 sm:px-3 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer text-center">15p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(30)" data-wntimer="30" class="wn-timer-btn timer-pill-active py-1.5 sm:px-3 rounded-xl text-xs font-bold border transition cursor-pointer text-center">30p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(45)" data-wntimer="45" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 py-1.5 sm:px-3 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer text-center">45p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(60)" data-wntimer="60" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 py-1.5 sm:px-3 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer text-center">60p</button>
+              <button type="button" onclick="setWhiteNoiseTimer(0)" data-wntimer="0" class="wn-timer-btn bg-white text-slate-600 hover:bg-cream-100 py-1.5 sm:px-3 rounded-xl text-xs font-bold border border-cream-200 transition cursor-pointer text-center">∞</button>
             </div>
           </div>
         </div>
 
         <!-- Baby Hearing Safety Reminder -->
-        <div class="flex items-start gap-2 text-xs text-slate-600 bg-sage-50/70 border border-sage-200/70 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+        <div class="flex items-start gap-2 text-[11px] sm:text-xs text-slate-600 bg-sage-50/70 border border-sage-200/70 rounded-2xl px-3 py-2.5 leading-relaxed">
           <i data-lucide="shield-check" class="w-4 h-4 text-sage-600 shrink-0 mt-0.5"></i>
           <span>
-            <strong>An toàn thính giác cho trẻ sơ sinh (AAP):</strong> Đặt điện thoại/loa cách đầu bé tối thiểu <strong>2 mét</strong> và mở âm lượng êm dịu ngang tiếng vòi hoa sen chảy nhẹ (dưới 50 dB). Khi hết giờ hẹn, âm thanh sẽ tự nhỏ dần trong 8 giây rồi tắt hẳn để không làm Luca giật mình.
+            <strong>An toàn thính giác (AAP):</strong> Đặt điện thoại cách đầu bé ít nhất <strong>2 mét</strong>, mở âm lượng êm nhẹ (dưới 50 dB). Có thể khóa màn hình hoặc điều khiển Tạm dừng ngay từ màn hình khóa.
           </span>
         </div>
       </div>
     </section>
 
     <!-- SECTION 1: CURRENT STAGE & EASY RHYTHM -->
-    <section id="sec-current" class="content-section space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <section id="sec-current" class="content-section space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-            <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Nhịp sinh hoạt gợi ý
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="repeat" class="w-3 h-3"></i> Nhịp sinh hoạt gợi ý
           </span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-            Nếp sinh hoạt E.A.S.Y theo từng mốc tháng tuổi
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            Nếp sinh hoạt E.A.S.Y theo tháng tuổi
           </h2>
         </div>
-        <p class="text-xs text-slate-500">Tự động chọn mốc tuổi hiện tại của Luca (có thể bấm xem trước các mốc sau)</p>
+        <p class="text-xs text-slate-500">Tự động chọn mốc tuổi hiện tại của Luca</p>
       </div>
 
       <!-- Stage Switcher Card -->
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm" data-keywords="easy 3 easy 3.5 easy 4 thoi gian thuc ngu ngay">
-        <div class="flex flex-wrap gap-2 pb-4 border-b border-cream-200" id="stageSelector">
-          <button type="button" onclick="selectStage('w0_4')" data-stage="w0_4" class="stage-pill stage-pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            0 – 4 tuần (Hiện tại)
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="easy 3 easy 3.5 easy 4 thoi gian thuc ngu ngay">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-3 border-b border-cream-200" id="stageSelector">
+          <button type="button" onclick="selectStage('w0_4')" data-stage="w0_4" class="stage-pill stage-pill-active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            0–4 tuần
           </button>
-          <button type="button" onclick="selectStage('w5_8')" data-stage="w5_8" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            5 – 8 tuần (1–2 tháng)
+          <button type="button" onclick="selectStage('w5_8')" data-stage="w5_8" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            5–8 tuần
           </button>
-          <button type="button" onclick="selectStage('m2_4')" data-stage="m2_4" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            2 – 4 tháng
+          <button type="button" onclick="selectStage('m2_4')" data-stage="m2_4" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            2–4 tháng
           </button>
-          <button type="button" onclick="selectStage('m4_6')" data-stage="m4_6" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            4 – 6 tháng
+          <button type="button" onclick="selectStage('m4_6')" data-stage="m4_6" class="stage-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            4–6 tháng
           </button>
         </div>
 
-        <div id="stageDetailBox" class="mt-5">
+        <div id="stageDetailBox" class="mt-4">
           <!-- Populated dynamically by JS -->
         </div>
       </div>
 
       <!-- 4 Steps of E.A.S.Y Explained Simply for Grandparents -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="eat an bu sua ngay sau khi thuc day">
-          <div class="flex items-center justify-between mb-3">
-            <span class="w-10 h-10 rounded-2xl bg-peach-50 text-peach-600 font-display font-extrabold text-xl flex items-center justify-center">E</span>
-            <span class="text-xs font-semibold text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">Eat • Ăn</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="eat an bu sua ngay sau khi thuc day">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 font-display font-extrabold text-lg flex items-center justify-center">E</span>
+            <span class="text-[11px] font-semibold text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">Eat • Ăn</span>
           </div>
-          <h3 class="font-display font-bold text-base text-slate-800">Cho bú ngay khi mới thức</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Khi Luca mở mắt tỉnh dậy, thay bỉm nhanh nếu ướt rồi cho bé bú ngay lúc bé tỉnh táo nhất để bé bú được no cữ, tránh vừa bú vừa ngủ gật.
+          <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Cho bú ngay khi mới thức</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            Thay bỉm nhanh nếu ướt rồi cho bé bú ngay lúc tỉnh táo nhất để bé bú no cữ, tránh vừa bú vừa ngủ gật.
           </p>
         </div>
 
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="activity hoat dong vo o hoi tummy time tro chuyen">
-          <div class="flex items-center justify-between mb-3">
-            <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 font-display font-extrabold text-xl flex items-center justify-center">A</span>
-            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Activity • Hoạt động</span>
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="activity hoat dong vo o hoi tummy time tro chuyen">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 font-display font-extrabold text-lg flex items-center justify-center">A</span>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Activity • Chơi</span>
           </div>
-          <h3 class="font-display font-bold text-base text-slate-800">Vỗ ợ hơi &amp; tương tác nhẹ</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Bế vác <strong>vỗ ợ hơi 10–15 phút</strong> sau bú. Thời gian còn lại cho bé nằm chơi, nhìn mặt bố mẹ, nghe hát hoặc tập nằm sấp (tummy time) 2–3 phút.
+          <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Vỗ ợ hơi &amp; tương tác nhẹ</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            Bế vác <strong>vỗ ợ hơi 10–15 phút</strong> sau bú. Thời gian còn lại cho bé nằm chơi, nhìn mặt bố mẹ hoặc tập nằm sấp 2–3 phút.
           </p>
         </div>
 
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="sleep ngu ngay nap ngu dem quan chun tieng on trang">
-          <div class="flex items-center justify-between mb-3">
-            <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 font-display font-extrabold text-xl flex items-center justify-center">S</span>
-            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Sleep • Ngủ</span>
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="sleep ngu ngay nap ngu dem quan chun tieng on trang">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-display font-extrabold text-lg flex items-center justify-center">S</span>
+            <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Sleep • Ngủ</span>
           </div>
-          <h3 class="font-display font-bold text-base text-slate-800">Đặt ngủ đúng cửa sổ thức</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Ngay khi thấy dấu hiệu buồn ngủ đầu tiên (hoặc gần chạm mốc <strong>35–45 phút</strong>), quấn chũn nhẹ, kéo rèm giảm sáng và đặt bé xuống nôi/cũi.
+          <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Đặt ngủ đúng cửa sổ thức</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            Thấy dấu hiệu buồn ngủ đầu tiên (hoặc gần chạm mốc <strong>35–45 phút</strong>), quấn chũn nhẹ, hạ sáng và đặt bé xuống nôi.
           </p>
         </div>
 
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200" data-keywords="your time thoi gian cua me nghi ngoi vat sua">
-          <div class="flex items-center justify-between mb-3">
-            <span class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-600 font-display font-extrabold text-xl flex items-center justify-center">Y</span>
-            <span class="text-xs font-semibold text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full">Your time • Nghỉ ngơi</span>
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="your time thoi gian cua me nghi ngoi vat sua">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-sage-50 text-sage-600 font-display font-extrabold text-lg flex items-center justify-center">Y</span>
+            <span class="text-[11px] font-semibold text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full">Your time • Nghỉ</span>
           </div>
-          <h3 class="font-display font-bold text-base text-slate-800">Thời gian mẹ chợp mắt</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Khi Luca ngủ yên, mẹ tranh thủ ngủ bù, ăn uống hoặc vắt sữa. Đừng cố dọn dẹp việc nhà trong giai đoạn ở cữ này nhé!
+          <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Thời gian mẹ chợp mắt</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            Khi Luca ngủ yên, mẹ tranh thủ ngủ bù, ăn uống hoặc hút sữa. Đừng cố dọn dẹp việc nhà trong giai đoạn này nhé!
           </p>
         </div>
       </div>
@@ -484,50 +528,48 @@
 
     <!-- SECTION 2: INTERACTIVE NEXT NAP CALCULATOR -->
     <section id="sec-calculator" class="content-section">
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh gio di ngu nap tiep theo thuc day luc may gio">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-cream-200">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-3 py-1 rounded-full">
-              <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i> Công cụ canh giấc cho cả nhà
-            </span>
-            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-              Tính khung giờ cho Luca đi ngủ tiếp theo
-            </h2>
-            <p class="text-sm text-slate-500 mt-1">
-              Nhập giờ bé vừa mở mắt thức dậy để biết thời điểm vàng bắt đầu dỗ ngủ (tránh để bé thức quá giấc).
-            </p>
-          </div>
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="tinh gio di ngu nap tiep theo thuc day luc may gio">
+        <div class="pb-4 border-b border-cream-200">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="alarm-clock" class="w-3 h-3"></i> Công cụ canh giấc
+          </span>
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            Tính giờ cho Luca đi ngủ tiếp theo
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Nhập giờ bé vừa mở mắt để biết khung giờ vàng bắt đầu dỗ ngủ.
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6 items-center">
-          <div class="md:col-span-7 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 mt-4 sm:mt-5 items-center">
+          <div class="md:col-span-7 space-y-3.5">
             <div>
-              <label for="wakeTimeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                1. Giờ Luca vừa thức dậy (kết thúc giấc trước)
+              <label for="wakeTimeInput" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                1. Giờ Luca vừa thức dậy
               </label>
-              <div class="flex flex-wrap sm:flex-nowrap gap-2">
+              <div class="flex gap-2">
                 <input
                   type="time"
                   id="wakeTimeInput"
-                  class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
                 />
                 <button
                   type="button"
                   onclick="setCurrentWakeTime()"
                   class="px-3.5 py-2.5 bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold rounded-xl transition shrink-0"
                 >
-                  Lấy giờ hiện tại
+                  Giờ hiện tại
                 </button>
               </div>
             </div>
 
             <div>
-              <label for="wakeWindowSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                2. Thời gian thức phù hợp độ tuổi của Luca
+              <label for="wakeWindowSelect" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                2. Thời gian thức theo độ tuổi
               </label>
               <select
                 id="wakeWindowSelect"
-                class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                class="w-full px-3.5 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
               >
                 <option value="35-45" selected>0 – 4 tuần tuổi (Hiện tại): 35 – 45 phút</option>
                 <option value="45-60">5 – 8 tuần tuổi: 45 – 60 phút</option>
@@ -538,18 +580,18 @@
           </div>
 
           <!-- Result Box -->
-          <div class="md:col-span-5 bg-indigo-50 rounded-2xl p-5 border border-indigo-100 flex flex-col justify-between">
+          <div class="md:col-span-5 bg-indigo-50 rounded-2xl p-4 sm:p-5 border border-indigo-100 flex flex-col justify-between">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Khung giờ vàng đặt bé ngủ</span>
-              <div id="napWindowDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mt-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Khung giờ vàng đặt bé ngủ</span>
+              <div id="napWindowDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mt-1.5">
                 --:-- – --:--
               </div>
-              <p id="windDownText" class="text-sm font-medium text-indigo-700 mt-1.5">
+              <p id="windDownText" class="text-xs sm:text-sm font-medium text-indigo-700 mt-1">
                 Đang tính toán...
               </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-indigo-200/70 text-xs text-slate-600 leading-relaxed">
-              💡 Thời gian thức này <strong>đã bao gồm cả lúc cho bú và vỗ ợ hơi</strong>. Hãy bế vào phòng tối trước mốc giờ trên khoảng 5–10 phút.
+            <div class="mt-3 pt-2.5 border-t border-indigo-200/70 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+              💡 Đã bao gồm cả thời gian bú &amp; vỗ ợ hơi. Nên bế vào phòng dịu sáng trước mốc trên 5–10 phút.
             </div>
           </div>
         </div>
@@ -557,75 +599,75 @@
     </section>
 
     <!-- SECTION 3: SLEEPY CUES & DAY/NIGHT DIFFERENTIATION -->
-    <section id="sec-cues" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="sec-cues" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Sleepy Cues -->
-      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-6 border border-cream-200 space-y-4" data-keywords="tin hieu buon ngu ngap duoi mat uon lung quay khoc">
+      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-4 sm:p-6 border border-cream-200 space-y-3.5" data-keywords="tin hieu buon ngu ngap duoi mat uon lung quay khoc">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <i data-lucide="eye" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Nhận biết tín hiệu buồn ngủ</h3>
-            <p class="text-xs text-slate-500">Đặt ngủ ở "Đèn xanh" sẽ dễ ngủ hơn rất nhiều so với "Đèn đỏ"</p>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Nhận biết tín hiệu buồn ngủ</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Đặt ngủ ở "Đèn xanh" sẽ dễ vào giấc nhất</p>
           </div>
         </div>
 
-        <div class="space-y-3">
-          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+        <div class="space-y-2.5">
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5">
             <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">🟢 Đèn xanh — Buồn ngủ sớm (Đặt ngủ ngay!)</div>
-            <p class="text-sm text-slate-700 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
               Ánh mắt lơ đãng nhìn xa xăm, giảm hứng thú chơi, chớp mắt chậm, <strong>lông mày hơi ửng đỏ</strong>, quay mặt đi chỗ khác.
             </p>
           </div>
 
-          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5">
             <div class="text-xs font-extrabold uppercase text-amber-700 mb-1">🟡 Đèn vàng — Đang buồn ngủ (Cần dỗ nhanh)</div>
-            <p class="text-sm text-slate-700 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
               <strong>Ngáp liên tục</strong>, dụi mắt, kéo tai, mút tay chùn chụt, rúc đầu vào ngực người bế.
             </p>
           </div>
 
-          <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
+          <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5">
             <div class="text-xs font-extrabold uppercase text-rose-700 mb-1">🔴 Đèn đỏ — Quá mệt / Quá giấc (Khó ngủ)</div>
-            <p class="text-sm text-slate-700 leading-relaxed">
-              Khóc thét, <strong>ưỡn cong lưng</strong>, vung tay chân loạn xạ, gồng cứng người. Lúc này cơ thể tiết hormone căng thẳng (cortisol) khiến bé càng mệt càng khó ngủ — cần bế vỗ trấn an bình tĩnh lại rồi mới đặt.
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Khóc thét, <strong>ưỡn cong lưng</strong>, vung tay chân loạn xạ, gồng cứng người. Cần bế vỗ trấn an + bật tiếng ồn trắng bình tĩnh lại rồi mới đặt.
             </p>
           </div>
         </div>
       </div>
 
       <!-- Day vs Night Rhythm for Newborns -->
-      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-6 border border-cream-200 space-y-4" data-keywords="phan biet ngay dem ngu dem thuc dem danh thuc bu">
+      <div class="lg:col-span-6 searchable-card bg-white rounded-3xl p-4 sm:p-6 border border-cream-200 space-y-3.5" data-keywords="phan biet ngay dem ngu dem thuc dem danh thuc bu">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
             <i data-lucide="sun-moon" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Giúp bé phân biệt Ngày &amp; Đêm</h3>
-            <p class="text-xs text-slate-500">Trẻ sơ sinh thường nhầm lẫn ngày – đêm trong 3–4 tuần đầu</p>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Giúp bé phân biệt Ngày &amp; Đêm</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Rất quan trọng trong tháng đầu tiên</p>
           </div>
         </div>
 
-        <div class="space-y-3">
-          <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
-            <h4 class="font-bold text-sm text-amber-700 flex items-center gap-1.5">
+        <div class="space-y-2.5">
+          <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3.5">
+            <h4 class="font-bold text-xs sm:text-sm text-amber-700 flex items-center gap-1.5">
               <i data-lucide="sun" class="w-4 h-4"></i> Ban ngày (06:30 – 19:00)
             </h4>
-            <ul class="text-sm text-slate-600 mt-1.5 space-y-1 leading-relaxed">
-              <li>• Mở rèm đón <strong>ánh sáng tự nhiên</strong> vào phòng ngay khi bé thức dậy buổi sáng.</li>
-              <li>• Trò chuyện, hát cho bé nghe và sinh hoạt bình thường (không cần giữ yên lặng tuyệt đối).</li>
-              <li>• Nếu giấc ngủ ngày kéo dài quá <strong>2.5 – 3 giờ</strong>, nhẹ nhàng đánh thức bé dậy bú để bé không dồn cữ ăn sang ban đêm.</li>
+            <ul class="text-xs sm:text-sm text-slate-600 mt-1.5 space-y-1 leading-relaxed">
+              <li>• Mở rèm đón <strong>ánh sáng tự nhiên</strong> vào phòng ngay khi bé thức sáng.</li>
+              <li>• Trò chuyện, hát cho bé nghe và sinh hoạt bình thường.</li>
+              <li>• Nếu giấc ngày quá <strong>2.5 – 3 giờ</strong>, nhẹ nhàng đánh thức dậy bú để tránh thức đêm.</li>
             </ul>
           </div>
 
-          <div class="bg-slate-900 text-slate-100 rounded-2xl p-4">
-            <h4 class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-3.5">
+            <h4 class="font-bold text-xs sm:text-sm text-indigo-300 flex items-center gap-1.5">
               <i data-lucide="moon" class="w-4 h-4"></i> Ban đêm (19:00 – 06:30 sáng hôm sau)
             </h4>
-            <ul class="text-sm text-slate-300 mt-1.5 space-y-1 leading-relaxed">
-              <li>• Giữ phòng <strong>tối và yên tĩnh</strong>; chỉ bật đèn ngủ ánh sáng vàng/đỏ rất mờ khi thay bỉm hoặc cho bú đêm.</li>
-              <li>• <strong>Không nói chuyện đùa giỡn</strong> hay nhìn thẳng mắt kích thích bé tỉnh táo vào cữ bú đêm.</li>
-              <li>• Thay bỉm trước khi cho bú (hoặc chỉ thay khi bé đi nặng) để bé bú xong là ngủ tiếp ngay.</li>
+            <ul class="text-xs sm:text-sm text-slate-300 mt-1.5 space-y-1 leading-relaxed">
+              <li>• Giữ phòng <strong>tối và yên tĩnh</strong>; chỉ bật đèn ngủ ánh sáng vàng/đỏ rất mờ.</li>
+              <li>• <strong>Không đùa giỡn</strong> hay nhìn thẳng mắt kích thích bé tỉnh táo lúc bú đêm.</li>
+              <li>• Thay bỉm trước khi cho bú để bé bú xong là ngủ tiếp ngay.</li>
             </ul>
           </div>
         </div>
@@ -634,58 +676,56 @@
 
     <!-- SECTION 4: SAFE SLEEP CHECKLIST (ABC OF SAFE SLEEP) -->
     <section id="sec-safety" class="content-section">
-      <div class="searchable-card bg-sage-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-sage-600/15" data-keywords="ngu an toan nam ngua phong chong dot tu sids nhiet do phong 26 do">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-white/15">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-200 bg-white/10 px-3 py-1 rounded-full">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Khuyến nghị của Viện Hàn lâm Nhi khoa (AAP)
-            </span>
-            <h2 class="font-display font-bold text-xl sm:text-2xl mt-2">
-              5 nguyên tắc vàng đảm bảo giấc ngủ an toàn cho Luca
-            </h2>
-          </div>
+      <div class="searchable-card bg-sage-600 text-white rounded-3xl p-4 sm:p-7 shadow-lg shadow-sage-600/15" data-keywords="ngu an toan nam ngua phong chong dot tu sids nhiet do phong 26 do">
+        <div class="pb-4 border-b border-white/15">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200 bg-white/10 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Khuyến nghị AAP
+          </span>
+          <h2 class="font-display font-bold text-lg sm:text-2xl mt-1.5">
+            5 nguyên tắc vàng cho giấc ngủ an toàn
+          </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
-          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-            <h3 class="font-display font-bold text-base text-emerald-300">1. Luôn đặt bé NẰM NGỬA</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              Đặt bé nằm ngửa hoàn toàn trên mặt nệm phẳng, chắc chắn cho cả giấc ngày và giấc đêm. Không đặt bé nằm sấp hoặc nằm nghiêng khi ngủ không có người quan sát trực tiếp.
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mt-4">
+          <div class="bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/15">
+            <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">1. Luôn đặt bé NẰM NGỬA</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              Đặt bé nằm ngửa hoàn toàn trên mặt nệm phẳng, chắc chắn cho cả giấc ngày và giấc đêm.
             </p>
           </div>
 
-          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-            <h3 class="font-display font-bold text-base text-emerald-300">2. Mặt cũi/nôi trống thoáng</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              <strong>Không để gối đầu, chăn bông dày, thú nhồi bông, khăn xô hay quây cũi</strong> quanh nơi bé ngủ để tránh nguy cơ che mũi miệng gây ngạt thở.
+          <div class="bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/15">
+            <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">2. Mặt cũi/nôi trống thoáng</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              <strong>Không để gối đầu, chăn bông dày, thú bông hay khăn xô</strong> quanh nơi bé ngủ để tránh che mũi miệng.
             </p>
           </div>
 
-          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-            <h3 class="font-display font-bold text-base text-emerald-300">3. Nhiệt độ phòng 25°C – 27°C</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              Trẻ sơ sinh dễ bị quá nóng nếu ủ quá kỹ. Kiểm tra bằng cách sờ <strong>sau gáy hoặc lưng bé</strong>: ấm khô là vừa đủ; nếu ẩm mồ hôi là bé đang nóng.
+          <div class="bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/15">
+            <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">3. Phòng mát 25°C – 27°C</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              Kiểm tra bằng cách sờ <strong>sau gáy hoặc lưng bé</strong>: ấm khô là vừa đủ; ẩm mồ hôi là bé đang nóng.
             </p>
           </div>
 
-          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-            <h3 class="font-display font-bold text-base text-emerald-300">4. Quấn chũn / Nhộng đúng cách</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              Quấn chũn giúp giảm giật mình phản xạ Moro ở trẻ sơ sinh, nhưng phần hông và chân phải đủ rộng để bé co duỗi tự nhiên (ngừng quấn khi bé có dấu hiệu tập lẫy).
+          <div class="bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/15">
+            <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">4. Quấn chũn / Nhộng đúng cách</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              Giảm giật mình phản xạ Moro nhưng phần hông chân phải đủ rộng (ngừng quấn khi bé bắt đầu tập lẫy).
             </p>
           </div>
 
-          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-            <h3 class="font-display font-bold text-base text-emerald-300">5. Ngủ chung phòng, riêng giường</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              Đặt cũi/nôi của Luca cạnh giường bố mẹ trong ít nhất 6 tháng đầu giúp tiện cho bú đêm và quan sát nhịp thở của con an toàn nhất.
+          <div class="bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/15">
+            <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">5. Chung phòng, riêng giường</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              Đặt cũi/nôi của Luca cạnh giường bố mẹ ít nhất 6 tháng đầu giúp tiện bú đêm và quan sát an toàn.
             </p>
           </div>
 
-          <div class="bg-amber-400/20 rounded-2xl p-4 border border-amber-300/30">
-            <h3 class="font-display font-bold text-base text-amber-200">⚠️ Lưu ý khi bé ngủ trên nôi rung / ghế</h3>
-            <p class="text-sm text-sage-50 mt-1.5 leading-relaxed">
-              Nếu bé ngủ thiếp đi trên ghế rung, xe đẩy hoặc địu, hãy bế chuyển bé đặt nằm ngửa lại trên mặt nệm phẳng càng sớm càng tốt để giữ thẳng đường thở.
+          <div class="bg-amber-400/20 rounded-2xl p-3.5 sm:p-4 border border-amber-300/30">
+            <h3 class="font-display font-bold text-sm sm:text-base text-amber-200">⚠️ Khi bé ngủ trên ghế rung / xe đẩy</h3>
+            <p class="text-xs sm:text-sm text-sage-50 mt-1 leading-relaxed">
+              Hãy bế chuyển bé nằm ngửa lại trên mặt nệm phẳng càng sớm càng tốt để giữ thẳng đường thở.
             </p>
           </div>
         </div>
@@ -883,6 +923,23 @@
     wakeWindowSelect.addEventListener('change', calculateNextNap);
 
     // --- 4. TAB SWITCHING & SEARCH ---
+    function toggleMobileSearch() {
+      const drawer = document.getElementById('mobileSearchDrawer');
+      const willOpen = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+      }
+    }
+
+    function syncSearchInputs(val) {
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if (mInput && mInput.value !== val) mInput.value = val;
+      if (dInput && dInput.value !== val) dInput.value = val;
+      applySleepSearch(val);
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
@@ -894,10 +951,13 @@
         }
       });
 
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput.value.trim() !== '') {
-        searchInput.value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden');
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if ((mInput && mInput.value.trim() !== '') || (dInput && dInput.value.trim() !== '')) {
+        if (mInput) mInput.value = '';
+        if (dInput) dInput.value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+        document.getElementById('clearSearchBtnDesktop')?.classList.add('hidden');
         document.getElementById('emptySearchState').classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
       }
@@ -928,19 +988,21 @@
         .toLowerCase();
     }
 
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
     const emptySearchState = document.getElementById('emptySearchState');
 
-    searchInput.addEventListener('input', function () {
-      const rawQuery = this.value.trim();
+    function applySleepSearch(rawValue) {
+      const rawQuery = String(rawValue || '').trim();
       const query = removeVietnameseTones(rawQuery);
+      const clearM = document.getElementById('clearSearchBtn');
+      const clearD = document.getElementById('clearSearchBtnDesktop');
 
       if (rawQuery.length > 0) {
-        clearSearchBtn.classList.remove('hidden');
+        clearM?.classList.remove('hidden');
+        clearD?.classList.remove('hidden');
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
       } else {
-        clearSearchBtn.classList.add('hidden');
+        clearM?.classList.add('hidden');
+        clearD?.classList.add('hidden');
         emptySearchState.classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
@@ -965,25 +1027,30 @@
       });
 
       emptySearchState.classList.toggle('hidden', visibleCount > 0);
-    });
+    }
 
     function clearSearch() {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input'));
+      syncSearchInputs('');
       switchTab('all');
     }
 
-    // --- 5. BUILT-IN WHITE NOISE SYNTHESIZER (WEB AUDIO API) ---
-    let wnAudioCtx = null;
-    let wnMasterGain = null;
-    let wnActiveNodes = [];
+    // --- 5. BACKGROUND-CAPABLE WHITE NOISE PLAYER (SEAMLESS WAV BLOB + NATIVE <AUDIO> + MEDIA SESSION) ---
+    // Sử dụng thẻ <audio> phát tệp WAV tổng hợp liền mạch trong bộ nhớ giúp iOS & Android
+    // tiếp tục phát khi khóa màn hình, thoát ra ngoài hoặc bật nút gạt im lặng.
+    const wnAudioEl = document.getElementById('wnAudioPlayer');
+    const wnBlobUrlCache = {};
     let wnIsPlaying = false;
     let wnCurrentSound = 'womb';
-    let wnVolume = 0.55;
+    let wnVolume = 0.65;
     let wnTimerMinutes = 30;
     let wnEndTimeMs = null;
     let wnCountdownInterval = null;
+    let wnFadeTimer = null;
     let wnWakeLock = null;
+
+    const isIOSDevice =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     const WN_SOUND_LABELS = {
       womb: 'Quạt / Bụng mẹ',
@@ -992,24 +1059,23 @@
       shush: 'Tiếng Suỵt đều',
     };
 
-    function createNoiseBuffer(ctx, type = 'pink', durationSec = 4) {
-      const sampleRate = ctx.sampleRate;
-      const length = sampleRate * durationSec;
-      const buffer = ctx.createBuffer(1, length, sampleRate);
-      const output = buffer.getChannelData(0);
+    // Tạo bộ đệm nhiễu lặp liền mạch (equal-power crossfade ở điểm nối để không có tiếng tách)
+    function generateSeamlessNoiseSamples(type, sampleRate, durationSec) {
+      const N = Math.floor(sampleRate * durationSec);
+      const fadeLen = Math.floor(sampleRate * 1.5);
+      const raw = new Float32Array(N + fadeLen);
 
       if (type === 'brown') {
-        let lastOut = 0.0;
-        for (let i = 0; i < length; i++) {
+        let lastOut = 0;
+        for (let i = 0; i < raw.length; i++) {
           const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = output[i];
-          output[i] *= 3.2;
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          raw[i] = lastOut * 3.0;
         }
       } else {
-        // Soft Pink Noise (Paul Kellet's filter)
+        // Pink noise (Paul Kellet filter)
         let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < length; i++) {
+        for (let i = 0; i < raw.length; i++) {
           const white = Math.random() * 2 - 1;
           b0 = 0.99886 * b0 + white * 0.0555179;
           b1 = 0.99332 * b1 + white * 0.0750759;
@@ -1017,145 +1083,158 @@
           b3 = 0.86650 * b3 + white * 0.3104856;
           b4 = 0.55000 * b4 + white * 0.5329522;
           b5 = -0.7616 * b5 - white * 0.0168980;
-          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
           b6 = white * 0.115926;
         }
       }
-      return buffer;
+
+      // Bộ lọc làm ấm/mềm theo từng loại âm thanh (chạy liên tục trước khi crossfade)
+      const dt = 1 / sampleRate;
+      const applyLP = (arr, cutoffHz) => {
+        const rc = 1 / (2 * Math.PI * cutoffHz);
+        const alpha = dt / (rc + dt);
+        let y = arr[0];
+        for (let i = 1; i < arr.length; i++) {
+          y += alpha * (arr[i] - y);
+          arr[i] = y;
+        }
+      };
+      const applyHP = (arr, cutoffHz) => {
+        const rc = 1 / (2 * Math.PI * cutoffHz);
+        const a = rc / (rc + dt);
+        let y = 0, prevX = arr[0];
+        for (let i = 0; i < arr.length; i++) {
+          const x = arr[i];
+          y = a * (y + x - prevX);
+          prevX = x;
+          arr[i] = y;
+        }
+      };
+
+      if (type === 'womb') {
+        applyLP(raw, 360);
+        applyLP(raw, 360);
+        applyHP(raw, 35);
+      } else if (type === 'rain') {
+        applyHP(raw, 220);
+        applyLP(raw, 1650);
+        applyLP(raw, 2200);
+      } else if (type === 'ocean') {
+        applyLP(raw, 650);
+        applyHP(raw, 40);
+      } else if (type === 'shush') {
+        applyHP(raw, 550);
+        applyLP(raw, 1950);
+      }
+
+      // Nối vòng equal-power crossfade để lặp vô tận mượt mà
+      const looped = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        looped[i] = raw[i];
+      }
+      for (let i = 0; i < fadeLen; i++) {
+        const t = i / fadeLen;
+        const gainIn = Math.sin(t * Math.PI * 0.5);
+        const gainOut = Math.cos(t * Math.PI * 0.5);
+        looped[i] = raw[i] * gainIn + raw[N + i] * gainOut;
+      }
+
+      // Áp dụng nhịp sóng biển hoặc nhịp suỵt (số chu kỳ nguyên trong 12 giây nên điểm nối khớp tuyệt đối)
+      if (type === 'ocean') {
+        const cycles = 2; // 2 nhịp sóng chậm êm ái mỗi 12 giây
+        for (let i = 0; i < N; i++) {
+          const phase = (2 * Math.PI * cycles * i) / N;
+          const env = 0.55 + 0.45 * Math.sin(phase - Math.PI / 2);
+          looped[i] *= env;
+        }
+      } else if (type === 'shush') {
+        const cycles = 8; // 8 nhịp "suỵt... suỵt..." dịu nhẹ mỗi 12 giây (1.5s/nhịp)
+        for (let i = 0; i < N; i++) {
+          const phase = (2 * Math.PI * cycles * i) / N;
+          const env = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(phase - Math.PI / 2), 1.6);
+          looped[i] *= env;
+        }
+      }
+
+      // Chuẩn hóa biên độ êm dịu cho tai trẻ sơ sinh (peak ~0.62, không bị rè)
+      let maxAbs = 0.0001;
+      for (let i = 0; i < N; i++) {
+        const v = Math.abs(looped[i]);
+        if (v > maxAbs) maxAbs = v;
+      }
+      const norm = 0.62 / maxAbs;
+      for (let i = 0; i < N; i++) {
+        looped[i] = Math.tanh(looped[i] * norm);
+      }
+      return looped;
     }
 
-    function stopAudioNodesImmediate() {
-      wnActiveNodes.forEach(node => {
-        try {
-          if (typeof node.stop === 'function') node.stop();
-          node.disconnect();
-        } catch (e) {}
-      });
-      wnActiveNodes = [];
+    function encodeWavBlobUrl(samples, sampleRate) {
+      const numSamples = samples.length;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // PCM format
+      view.setUint16(22, 1, true);  // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
     }
 
-    function buildWhiteNoiseGraph(soundType) {
-      if (!wnAudioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        wnAudioCtx = new AudioCtx();
-      }
-      if (wnAudioCtx.state === 'suspended') {
-        wnAudioCtx.resume();
-      }
+    function getOrCreateNoiseWavUrl(soundType) {
+      if (wnBlobUrlCache[soundType]) return wnBlobUrlCache[soundType];
+      const sampleRate = 22050;
+      const durationSec = 12;
+      const baseType = soundType === 'womb' ? 'brown' : soundType;
+      const samples = generateSeamlessNoiseSamples(
+        soundType === 'womb' ? 'womb' : baseType,
+        sampleRate,
+        durationSec
+      );
+      const url = encodeWavBlobUrl(samples, sampleRate);
+      wnBlobUrlCache[soundType] = url;
+      return url;
+    }
 
-      stopAudioNodesImmediate();
-
-      const ctx = wnAudioCtx;
-      const now = ctx.currentTime;
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, now);
-      masterGain.gain.linearRampToValueAtTime(wnVolume * 0.85, now + 1.2);
-      masterGain.connect(ctx.destination);
-      wnMasterGain = masterGain;
-      wnActiveNodes.push(masterGain);
-
-      if (soundType === 'womb') {
-        // Warm low-passed brown noise (resembles fan / womb sound)
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'brown', 5);
-        src.loop = true;
-
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(320, now);
-        lp.Q.setValueAtTime(0.7, now);
-
-        src.connect(lp);
-        lp.connect(masterGain);
-        src.start(now);
-        wnActiveNodes.push(src, lp);
-      } else if (soundType === 'rain') {
-        // Warm rain: filtered pink noise + soft low bed
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'pink', 5);
-        src.loop = true;
-
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(180, now);
-
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(1400, now);
-
-        src.connect(hp);
-        hp.connect(lp);
-        lp.connect(masterGain);
-        src.start(now);
-        wnActiveNodes.push(src, hp, lp);
-      } else if (soundType === 'ocean') {
-        // Ocean waves: pink/brown noise modulated by slow 0.11 Hz LFO (~9s wave cycle)
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'brown', 6);
-        src.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(480, now);
-
-        const waveGain = ctx.createGain();
-        waveGain.gain.setValueAtTime(0.65, now);
-
-        const lfo = ctx.createOscillator();
-        lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(0.11, now);
-
-        const lfoFilterDepth = ctx.createGain();
-        lfoFilterDepth.gain.setValueAtTime(260, now);
-
-        const lfoAmpDepth = ctx.createGain();
-        lfoAmpDepth.gain.setValueAtTime(0.32, now);
-
-        lfo.connect(lfoFilterDepth);
-        lfoFilterDepth.connect(filter.frequency);
-        lfo.connect(lfoAmpDepth);
-        lfoAmpDepth.connect(waveGain.gain);
-
-        src.connect(filter);
-        filter.connect(waveGain);
-        waveGain.connect(masterGain);
-
-        src.start(now);
-        lfo.start(now);
-        wnActiveNodes.push(src, filter, waveGain, lfo, lfoFilterDepth, lfoAmpDepth);
-      } else if (soundType === 'shush') {
-        // Gentle rhythmic shushing ("shhh... shhh...") at ~0.65 Hz
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'pink', 4);
-        src.loop = true;
-
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(1150, now);
-        bp.Q.setValueAtTime(1.1, now);
-
-        const shushGain = ctx.createGain();
-        shushGain.gain.setValueAtTime(0.55, now);
-
-        const lfo = ctx.createOscillator();
-        lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(0.65, now);
-
-        const lfoDepth = ctx.createGain();
-        lfoDepth.gain.setValueAtTime(0.42, now);
-
-        lfo.connect(lfoDepth);
-        lfoDepth.connect(shushGain.gain);
-
-        src.connect(bp);
-        bp.connect(shushGain);
-        shushGain.connect(masterGain);
-
-        src.start(now);
-        lfo.start(now);
-        wnActiveNodes.push(src, bp, shushGain, lfo, lfoDepth);
-      }
+    function updateMediaSessionMetadata(soundType) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Tiếng ồn trắng: ${WN_SOUND_LABELS[soundType]}`,
+          artist: 'Thư Viện Bé Luca',
+          album: 'Giấc Ngủ An Toàn',
+          artwork: [
+            { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+            { src: '/apple-touch-icon.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+        navigator.mediaSession.playbackState = wnIsPlaying ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => startWhiteNoise());
+        navigator.mediaSession.setActionHandler('pause', () => stopWhiteNoise(0.4));
+        navigator.mediaSession.setActionHandler('stop', () => stopWhiteNoise(0.4));
+      } catch (e) {}
     }
 
     async function requestScreenWakeLock() {
@@ -1176,10 +1255,27 @@
       } catch (e) {}
     }
 
+    function clearFadeTimer() {
+      if (wnFadeTimer) {
+        clearInterval(wnFadeTimer);
+        wnFadeTimer = null;
+      }
+    }
+
     function startWhiteNoise() {
+      clearFadeTimer();
       try {
-        buildWhiteNoiseGraph(wnCurrentSound);
+        const blobUrl = getOrCreateNoiseWavUrl(wnCurrentSound);
+        if (wnAudioEl.src !== blobUrl) {
+          wnAudioEl.src = blobUrl;
+        }
+        wnAudioEl.loop = true;
+        wnAudioEl.volume = wnVolume;
+
+        // Gọi play() đồng bộ ngay trong sự kiện chạm của người dùng để iOS Safari cấp quyền phát nền
+        const playPromise = wnAudioEl.play();
         wnIsPlaying = true;
+        updateMediaSessionMetadata(wnCurrentSound);
         requestScreenWakeLock();
 
         if (wnTimerMinutes > 0) {
@@ -1191,13 +1287,21 @@
         if (wnCountdownInterval) clearInterval(wnCountdownInterval);
         wnCountdownInterval = setInterval(tickWhiteNoiseTimer, 1000);
         updateWhiteNoiseUI();
+
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            wnIsPlaying = false;
+            updateWhiteNoiseUI();
+          });
+        }
       } catch (e) {
         wnIsPlaying = false;
         updateWhiteNoiseUI();
       }
     }
 
-    function stopWhiteNoise(fadeSeconds = 1.2) {
+    function stopWhiteNoise(fadeSeconds = 0.8) {
+      clearFadeTimer();
       wnIsPlaying = false;
       wnEndTimeMs = null;
       if (wnCountdownInterval) {
@@ -1206,25 +1310,38 @@
       }
       releaseScreenWakeLock();
 
-      if (wnAudioCtx && wnMasterGain) {
-        const now = wnAudioCtx.currentTime;
-        try {
-          wnMasterGain.gain.cancelScheduledValues(now);
-          wnMasterGain.gain.setValueAtTime(Math.max(wnMasterGain.gain.value, 0.001), now);
-          wnMasterGain.gain.linearRampToValueAtTime(0.0001, now + fadeSeconds);
-        } catch (e) {}
-        setTimeout(() => {
-          if (!wnIsPlaying) stopAudioNodesImmediate();
-        }, Math.round(fadeSeconds * 1000) + 120);
-      } else {
-        stopAudioNodesImmediate();
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+      }
+
+      if (wnAudioEl && !wnAudioEl.paused) {
+        if (fadeSeconds > 0.5 && !isIOSDevice) {
+          const steps = 16;
+          const stepMs = Math.round((fadeSeconds * 1000) / steps);
+          const startVol = wnAudioEl.volume;
+          let curStep = 0;
+          wnFadeTimer = setInterval(() => {
+            curStep++;
+            const nextVol = Math.max(0, startVol * (1 - curStep / steps));
+            wnAudioEl.volume = nextVol;
+            if (curStep >= steps) {
+              clearFadeTimer();
+              if (!wnIsPlaying) {
+                wnAudioEl.pause();
+                wnAudioEl.volume = wnVolume;
+              }
+            }
+          }, stepMs);
+        } else {
+          wnAudioEl.pause();
+        }
       }
       updateWhiteNoiseUI();
     }
 
     function toggleWhiteNoise() {
       if (wnIsPlaying) {
-        stopWhiteNoise(1.0);
+        stopWhiteNoise(0.6);
       } else {
         startWhiteNoise();
       }
@@ -1243,17 +1360,21 @@
       });
 
       if (wnIsPlaying) {
-        buildWhiteNoiseGraph(wnCurrentSound);
+        const blobUrl = getOrCreateNoiseWavUrl(wnCurrentSound);
+        wnAudioEl.src = blobUrl;
+        wnAudioEl.loop = true;
+        wnAudioEl.volume = wnVolume;
+        wnAudioEl.play().catch(() => {});
+        updateMediaSessionMetadata(wnCurrentSound);
         updateWhiteNoiseUI();
       }
     }
 
     function updateWhiteNoiseVolume(val) {
-      wnVolume = Math.max(0.05, Math.min(1, Number(val) / 100));
+      wnVolume = Math.max(0.1, Math.min(1, Number(val) / 100));
       document.getElementById('wnVolumeLabel').textContent = `${Math.round(wnVolume * 100)}%`;
-      if (wnIsPlaying && wnAudioCtx && wnMasterGain) {
-        const now = wnAudioCtx.currentTime;
-        wnMasterGain.gain.setTargetAtTime(wnVolume * 0.85, now, 0.08);
+      if (wnAudioEl) {
+        wnAudioEl.volume = wnVolume;
       }
     }
 
@@ -1280,13 +1401,44 @@
       if (wnEndTimeMs !== null) {
         const remainMs = wnEndTimeMs - Date.now();
         if (remainMs <= 0) {
-          // Gentle 8-second fade-out so Luca won't wake up
-          stopWhiteNoise(8.0);
+          stopWhiteNoise(6.0);
           return;
         }
       }
       updateWhiteNoiseUI();
     }
+
+    // Đồng bộ lại giao diện khi người dùng bấm Tạm dừng / Phát tiếp từ màn hình khóa điện thoại
+    wnAudioEl.addEventListener('pause', () => {
+      if (wnIsPlaying && !wnFadeTimer) {
+        wnIsPlaying = false;
+        if (wnCountdownInterval) {
+          clearInterval(wnCountdownInterval);
+          wnCountdownInterval = null;
+        }
+        updateWhiteNoiseUI();
+      }
+    });
+
+    wnAudioEl.addEventListener('play', () => {
+      if (!wnIsPlaying) {
+        wnIsPlaying = true;
+        if (wnTimerMinutes > 0 && !wnEndTimeMs) {
+          wnEndTimeMs = Date.now() + wnTimerMinutes * 60000;
+        }
+        if (wnCountdownInterval) clearInterval(wnCountdownInterval);
+        wnCountdownInterval = setInterval(tickWhiteNoiseTimer, 1000);
+        updateMediaSessionMetadata(wnCurrentSound);
+        updateWhiteNoiseUI();
+      }
+    });
+
+    // Kiểm tra lại hẹn giờ ngay khi mở khóa màn hình quay lại ứng dụng
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wnIsPlaying) {
+        tickWhiteNoiseTimer();
+      }
+    });
 
     function updateWhiteNoiseUI() {
       const playBtn = document.getElementById('wnPlayBtn');
@@ -1297,7 +1449,7 @@
       if (!playBtn || !statusText) return;
 
       if (wnIsPlaying) {
-        playBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm shadow-md shadow-rose-600/20 transition cursor-pointer shrink-0';
+        playBtn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm shadow-md shadow-rose-600/20 transition cursor-pointer shrink-0';
         playBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i><span>Dừng phát</span>`;
         statusPill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 self-start sm:self-center shrink-0';
         waveInd.classList.remove('hidden');
@@ -1312,7 +1464,7 @@
           statusText.textContent = `Đang phát: ${WN_SOUND_LABELS[wnCurrentSound]}`;
         }
       } else {
-        playBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0';
+        playBtn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0';
         playBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Bắt đầu phát</span>`;
         statusPill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs font-bold text-slate-600 self-start sm:self-center shrink-0';
         waveInd.classList.add('hidden');
@@ -1326,6 +1478,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       initLucaSleepAge();
       setCurrentWakeTime();
+      if (isIOSDevice) {
+        document.getElementById('wnVolumeWrap')?.classList.add('hidden');
+        document.getElementById('wnIosVolumeHint')?.classList.remove('hidden');
+      }
     });
   </script>
 </body>
