@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Wonder Weeks &amp; Phát Triển — Thư Viện Bé Luca</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: { 50: '#FDFBF7', 100: '#F8F4EC', 200: '#EFE6D5' },
+            sage: { 50: '#F2F7F4', 100: '#E0ECE5', 500: '#4E8068', 600: '#3D6653', 700: '#2E4E40' },
+            peach: { 50: '#FFF6F2', 100: '#FFE8DE', 500: '#E87A5D', 600: '#D16245' },
+            skysoft: { 50: '#F0F7FF', 100: '#E0EFFE', 600: '#2563EB' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill-active {
+      background-color: #3D6653;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(61, 102, 83, 0.22);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F4EC; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @media (max-width: 640px) {
+      input, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Compact Single-Row Sticky Header -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="../"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
+          title="Quay về trang chủ Thư viện Luca"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
+        </a>
+
+        <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Wonder Weeks của Luca
+        </h1>
+      </div>
+
+      <button
+        type="button"
+        onclick="toggleDueDateEditor()"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0 cursor-pointer"
+        title="Chỉnh ngày dự sinh để tính lịch Wonder Weeks chuẩn nhất"
+      >
+        <i data-lucide="calendar-cog" class="w-3.5 h-3.5 text-amber-600"></i>
+        <span id="dueDateBtnLabel">Mốc tính: 24/11</span>
+      </button>
+    </div>
+
+    <!-- Collapsible Due Date Config Drawer -->
+    <div id="dueDateDrawer" class="hidden border-t border-cream-200 bg-white">
+      <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div class="text-slate-600 leading-relaxed">
+          <strong class="text-slate-800">Lưu ý Wonder Weeks:</strong> Lịch phát triển não bộ tính chuẩn nhất theo <strong>Ngày dự sinh (Due Date)</strong> nếu bé sinh sớm hoặc muộn hơn dự kiến. Mặc định đang dùng ngày sinh <strong>24/11/2026</strong>.
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <input
+            type="date"
+            id="dueDateInput"
+            class="px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+          />
+          <button
+            type="button"
+            onclick="saveCustomDueDate()"
+            class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-semibold transition cursor-pointer"
+          >
+            Áp dụng
+          </button>
+          <button
+            type="button"
+            onclick="resetDueDate()"
+            class="px-2.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600 font-semibold transition cursor-pointer"
+          >
+            Mặc định
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium max-w-[92vw]"
+  >
+    <span>✅</span>
+    <span id="toastMessage">Đã cập nhật mốc tính Wonder Weeks!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+
+    <!-- 1. TODAY STATUS HERO CARD (SUNNY VS STORMY LEAP) -->
+    <section id="todayStatusCard" class="rounded-3xl p-5 sm:p-6 text-white shadow-lg transition-all space-y-4 bg-gradient-to-br from-sage-600 via-sage-700 to-emerald-800">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+            <span id="statusWeatherIcon">☀️</span>
+            <span id="statusWeekBadge">Tuần thứ -- của Luca</span>
+          </div>
+          <h2 id="statusHeadline" class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
+            Đang tính giai đoạn phát triển của bé Luca...
+          </h2>
+          <p id="statusDesc" class="text-xs sm:text-sm text-white/90 leading-relaxed max-w-2xl">
+            Tự động đối chiếu ngày hôm nay với 10 bước nhảy vọt tinh thần trong 18 tháng đầu đời.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 shrink-0">
+          <div class="bg-white/12 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-center min-w-[110px]">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-white/80">Tuổi tuần</div>
+            <div id="metricWeekNow" class="font-display font-extrabold text-lg sm:text-xl text-amber-200 mt-0.5">--</div>
+            <div id="metricDaysNow" class="text-[11px] text-white/80">-- ngày</div>
+          </div>
+          <div class="bg-white/12 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-center min-w-[110px]">
+            <div id="metricCountdownLabel" class="text-[10px] font-bold uppercase tracking-wider text-white/80">Leap kế tiếp</div>
+            <div id="metricCountdownVal" class="font-display font-extrabold text-lg sm:text-xl text-white mt-0.5">--</div>
+            <div id="metricCountdownDate" class="text-[11px] text-white/80">--/--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C Quick Reminder Strip -->
+      <div class="pt-3.5 border-t border-white/15 grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs">
+        <div class="bg-white/10 rounded-xl px-2 py-2">
+          <div class="font-bold">😭 Quấy khóc</div>
+          <div class="text-white/75 text-[10px] sm:text-[11px]">Crying</div>
+        </div>
+        <div class="bg-white/10 rounded-xl px-2 py-2">
+          <div class="font-bold">🤱 Bám mẹ hơn</div>
+          <div class="text-white/75 text-[10px] sm:text-[11px]">Clinginess</div>
+        </div>
+        <div class="bg-white/10 rounded-xl px-2 py-2">
+          <div class="font-bold">😣 Khó chịu/ngủ ngắn</div>
+          <div class="text-white/75 text-[10px] sm:text-[11px]">Crankiness</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PLAY & INTERACTION SUGGESTIONS FOR LUCA THIS WEEK -->
+    <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 id="playSectionTitle" class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
+              Gợi ý chơi cùng Luca tuần này
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Các hoạt động nhẹ nhàng giúp kích thích giác quan đúng độ tuổi
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="weeklyPlayGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+    </section>
+
+    <!-- 3. VISUAL WEATHER CALENDAR BAR (FIRST 26 WEEKS AT A GLANCE) -->
+    <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-slate-800">
+            Bản đồ Thời Tiết 6 Tháng Đầu (Tuần 1 – 26)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Chạm vào các ô tuần có biểu tượng ⚡ để xem nhanh chi tiết bước nhảy vọt tương ứng
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <span class="inline-flex items-center gap-1">☀️ Nắng đẹp</span>
+          <span class="inline-flex items-center gap-1 text-amber-700">⛈️ Mây đen (Leap)</span>
+          <span class="inline-flex items-center gap-1 text-sage-700">📍 Tuần hiện tại</span>
+        </div>
+      </div>
+
+      <div id="weatherWeekGrid" class="grid grid-cols-7 sm:grid-cols-13 gap-1.5"></div>
+    </section>
+
+    <!-- 4. DETAILED 10 LEAPS TIMELINE -->
+    <section class="space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-0.5">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-xl text-slate-800 flex items-center gap-2">
+            <i data-lucide="milestone" class="w-5 h-5 text-amber-500"></i>
+            <span>Lịch 10 Bước Nhảy Vọt (0 – 18 Tháng)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Chạm vào từng Leap để mở rộng dấu hiệu, kỹ năng mới và cách dỗ bé
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button
+            type="button"
+            onclick="setLeapFilter('all')"
+            data-lfilter="all"
+            class="lfilter-btn pill-active px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 cursor-pointer"
+          >
+            Tất cả (10)
+          </button>
+          <button
+            type="button"
+            onclick="setLeapFilter('early')"
+            data-lfilter="early"
+            class="lfilter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            0–6 tháng (Leap 1–5)
+          </button>
+          <button
+            type="button"
+            onclick="setLeapFilter('late')"
+            data-lfilter="late"
+            class="lfilter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-200 transition shrink-0 cursor-pointer"
+          >
+            6–18 tháng (Leap 6–10)
+          </button>
+        </div>
+      </div>
+
+      <div id="leapsListContainer" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Tham khảo phương pháp theo dõi phát triển tinh thần trẻ nhỏ <strong>The Wonder Weeks</strong>.</p>
+      <a href="../" class="text-sage-700 font-semibold hover:underline">← Về Trang Chủ Thư Viện Luca</a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const DEFAULT_DUE_DATE_STR = '2026-11-24';
+    const DUE_DATE_STORAGE_KEY = 'luca_wonder_weeks_due_date_v1';
+
+    // Complete 10 Mental Development Leaps (0 - 18 months)
+    const WONDER_LEAPS = [
+      {
+        num: 1,
+        group: 'early',
+        startWeek: 4.5,
+        peakWeek: 5,
+        endWeek: 5.5,
+        title: 'Thế giới của các giác quan',
+        subtitle: 'Tuần 5 • Thị giác, thính giác & nội tạng trưởng thành rõ rệt',
+        signs: 'Bé khóc nhiều hơn vào chiều tối, đòi bế sát ngực liên tục, bú lắt nhắt và ngủ ngày ngắn hơn bình thường.',
+        skills: [
+          'Bắt đầu nhìn tập trung hơn vào khuôn mặt bố mẹ ở khoảng cách 20–30 cm',
+          'Có thể nở nụ cười xã hội đầu tiên',
+          'Phản ứng rõ hơn với giọng nói quen thuộc, giảm giật mình đột ngột'
+        ],
+        tips: 'Ôm da kề da, quấn chũn nhẹ, bật tiếng ồn trắng và giữ không gian dịu ánh sáng khi bé cáu gắt.',
+        play: [
+          { icon: '⬛', name: 'Thẻ đen trắng', desc: 'Đưa thẻ tương phản cao cách mắt 25cm di chuyển chậm sang 2 bên.' },
+          { icon: '🗣️', name: 'Hóng chuyện gần mặt', desc: 'Cười, mở rộng khẩu hình và nói chuyện chậm rãi khi bé tỉnh.' },
+          { icon: '🤱', name: 'Tummy Time ngắn', desc: 'Đặt bé nằm sấp trên ngực bố mẹ 2–3 phút sau khi ngủ dậy.' }
+        ]
+      },
+      {
+        num: 2,
+        group: 'early',
+        startWeek: 7.5,
+        peakWeek: 8,
+        endWeek: 9.5,
+        title: 'Thế giới của các khuôn mẫu',
+        subtitle: 'Tuần 8 • Nhận biết hình khối, ánh sáng đổ bóng & tay chân mình',
+        signs: 'Bé hay gắt ngủ, bám mẹ, thích mút tay liên tục để tự trấn an và có thể giảm lượng sữa nhẹ 1–2 ngày.',
+        skills: [
+          'Giữ đầu vững hơn khi được bế vác hoặc nằm sấp',
+          'Nhìn chăm chú vào tay mình, thích nhìn quạt trần, ánh nắng qua rèm',
+          'Phát ra những âm thanh ê a ngắn đầu tiên'
+        ],
+        tips: 'Đừng ép bé bú hết bình nếu bé tỏ ý khó chịu; chia nhỏ cữ hơn chút và vỗ ợ hơi kỹ.',
+        play: [
+          { icon: '🔔', name: 'Xúc xắc nhẹ', desc: 'Lắc nhẹ đồ chơi phát tiếng êm ở 2 bên tai để bé quay đầu tìm.' },
+          { icon: '🚲', name: 'Đạp xe nhẹ nhàng', desc: 'Cầm cổ chân bé đạp xe chậm giúp bé cảm nhận cơ thể và giảm đầy hơi.' },
+          { icon: '🎵', name: 'Hát ru có nhịp điệu', desc: 'Hát các bài đồng dao ngắn lặp đi lặp lại giúp bé nhận biết khuôn âm.' }
+        ]
+      },
+      {
+        num: 3,
+        group: 'early',
+        startWeek: 11.5,
+        peakWeek: 12,
+        endWeek: 12.5,
+        title: 'Những chuyển đổi mượt mà',
+        subtitle: 'Tuần 12 • Cử động tay chân uyển chuyển, giọng nói đa âm sắc',
+        signs: 'Ngủ đêm dễ tỉnh giấc hơn, hay mút tay hoặc đòi ti mẹ chỉ để được vỗ về, dễ giật mình khi người lạ bế.',
+        skills: [
+          'Cử động tay chân bớt giật cục, biết đưa tay chạm vào đồ chơi treo nôi',
+          'Cười thành tiếng khanh khách, biết hóng chuyện đáp lại rất hào hứng',
+          'Theo dõi vật chuyển động tròn 180 độ bằng cả mắt và đầu'
+        ],
+        tips: 'Duy trì trình tự đi ngủ buổi tối cố định (tắm ấm → massage → bú → ngủ) để bé thấy an tâm.',
+        play: [
+          { icon: '🪞', name: 'Soi gương an toàn', desc: 'Cho bé nhìn mình trong gương nhựa mềm khi tập nằm sấp.' },
+          { icon: '🧸', name: 'Kệ chữ A / Treo nôi', desc: 'Treo đồ chơi màu sắc vừa tầm tay để bé tập vung tay chạm vào.' },
+          { icon: '🫧', name: 'Thổi bong bóng xà phòng', desc: 'Để bé dõi mắt theo các quả bóng bay chậm qua không gian.' }
+        ]
+      },
+      {
+        num: 4,
+        group: 'early',
+        startWeek: 14.5,
+        peakWeek: 19,
+        endWeek: 19.5,
+        title: 'Thế giới của các sự kiện',
+        subtitle: 'Tuần 15 – 19 • Bước nhảy vọt dài nhất giai đoạn đầu & Thoái trào giấc ngủ 4 tháng',
+        signs: 'Thường kéo dài 3–5 tuần; trùng thời điểm khủng hoảng giấc ngủ 4 tháng (dễ tỉnh sau mỗi chu kỳ 30–45p), ham hóng chuyện nên dễ xao nhãng khi bú.',
+        skills: [
+          'Bắt đầu tập lẫy/lật người, cầm nắm chắc đồ chơi bằng hai tay và đưa vào miệng khám phá',
+          'Hiểu chuỗi hành động ngắn (VD: thấy bình sữa là biết sắp được ăn)',
+          'Biết quay đầu tìm khi nghe gọi tên "Luca"'
+        ],
+        tips: 'Cho bé bú trong phòng yên tĩnh ít ánh sáng để không mải nhìn xung quanh; kiên nhẫn hỗ trợ bé nối giấc ngủ.',
+        play: [
+          { icon: '🔄', name: 'Hỗ trợ tập lẫy', desc: 'Đặt đồ chơi lệch sang một bên khi bé nằm ngửa để khuyến khích bé nghiêng người lật.' },
+          { icon: '📖', name: 'Sách vải sột soạt', desc: 'Cho bé cầm nắm, vò sách vải nhiều chất liệu để kích thích xúc giác.' },
+          { icon: '🙈', name: 'Ú òa nhẹ nhàng', desc: 'Dùng khăn xô che mặt rồi mở ra kèm nụ cười lớn.' }
+        ]
+      },
+      {
+        num: 5,
+        group: 'early',
+        startWeek: 22.5,
+        peakWeek: 26,
+        endWeek: 26.5,
+        title: 'Thế giới của các mối quan hệ',
+        subtitle: 'Tuần 23 – 26 • Nhận thức khoảng cách & Bắt đầu lo âu xa cách mẹ',
+        signs: 'Bé khóc ngay khi mẹ đi khuất tầm mắt, thức đêm nhiều hơn và có thể biếng ăn tạm thời.',
+        skills: [
+          'Hiểu mối quan hệ không gian (xa – gần, trong – ngoài, trên – dưới)',
+          'Tập ngồi có hỗ trợ, trườn hoặc chuẩn bị bò, thích ném đồ chơi xuống đất xem rơi',
+          'Bắt đầu làm quen với ăn dặm (khi tròn 6 tháng)'
+        ],
+        tips: 'Khi rời phòng, luôn nói "Mẹ đi lấy nước rồi quay lại ngay" thay vì lén bỏ đi để bé xây dựng niềm tin.',
+        play: [
+          { icon: '🫣', name: 'Trò chơi Ú òa nâng cao', desc: 'Giấu đồ chơi dưới khăn cho bé tự lật khăn tìm lại.' },
+          { icon: '🥤', name: 'Xếp cốc / thả khối', desc: 'Cho bé bỏ bóng mềm vào rổ rồi đổ ra lại.' },
+          { icon: '👏', name: 'Vỗ tay theo nhạc', desc: 'Cầm tay bé vỗ nhịp theo các bài hát vui nhộn.' }
+        ]
+      },
+      {
+        num: 6,
+        group: 'late',
+        startWeek: 33.5,
+        peakWeek: 37,
+        endWeek: 37.5,
+        title: 'Thế giới của sự phân loại',
+        subtitle: 'Tuần 34 – 37 (~8.5 tháng) • Phân biệt nhóm đồ vật, con vật & cảm xúc',
+        signs: 'Dễ tủi thân, ngại người lạ rõ rệt, hay đòi bế bám chặt cổ bố mẹ và khó hợp tác khi thay bỉm.',
+        skills: [
+          'Nhận ra chó thật và chó trong tranh cùng thuộc một nhóm',
+          'Bò thành thạo, vịn đứng dậy, biết dùng ngón cái và ngón trỏ bốc đồ ăn (kỹ năng nhón)',
+          'Biết bắt chước biểu cảm mặt và vẫy tay tạm biệt'
+        ],
+        tips: 'Cho bé thời gian quan sát khi gặp người lạ, đừng ép bé để người khác bế ngay lập tức.',
+        play: [
+          { icon: '🐾', name: 'Thẻ tranh con vật', desc: 'Chỉ hình và giả tiếng kêu chó, mèo, vịt cho bé phân biệt.' },
+          { icon: '🍓', name: 'Tập bốc thức ăn mềm', desc: 'Cho bé tự khám phá miếng trái cây/rau củ hấp mềm.' },
+          { icon: '📦', name: 'Hộp khám phá chất liệu', desc: 'Phân loại đồ mềm (bông) vs đồ cứng (thìa gỗ, khối nhựa).' }
+        ]
+      },
+      {
+        num: 7,
+        group: 'late',
+        startWeek: 41.5,
+        peakWeek: 46,
+        endWeek: 46.5,
+        title: 'Thế giới của các trình tự',
+        subtitle: 'Tuần 42 – 46 (~10.5 tháng) • Hiểu muốn làm việc gì phải làm từng bước',
+        signs: 'Bé hay cáu khi làm không được việc mình muốn, bám dính và có thể phản kháng giờ ngủ trưa.',
+        skills: [
+          'Biết xếp chồng 2 khối gỗ, dùng thìa xúc thử, biết chỉ ngón tay vào thứ mình muốn',
+          'Hiểu các yêu cầu đơn giản gồm 2 bước (VD: "Lấy bóng đưa cho ba")',
+          'Bập bẹ các từ đơn đầu tiên như "ba ba", "ma ma"'
+        ],
+        tips: 'Khen ngợi sự cố gắng của bé và cho bé tự thử những việc nhỏ an toàn thay vì làm hộ hoàn toàn.',
+        play: [
+          { icon: '🧱', name: 'Xếp tháp gỗ / vòng tròn', desc: 'Cùng bé xỏ vòng vào trụ hoặc xếp chồng cốc nhựa.' },
+          { icon: '📚', name: 'Lật sách bìa cứng', desc: 'Để bé tự lật từng trang và gọi tên đồ vật quen thuộc.' },
+          { icon: '⚽', name: 'Lăn bóng qua lại', desc: 'Ngồi đối diện lăn bóng và khuyến khích bé đẩy trả lại.' }
+        ]
+      },
+      {
+        num: 8,
+        group: 'late',
+        startWeek: 50.5,
+        peakWeek: 55,
+        endWeek: 55.5,
+        title: 'Thế giới của các chương trình',
+        subtitle: 'Tuần 51 – 55 (~12.5 tháng) • Biết tự chọn cách làm linh hoạt để đạt mục tiêu',
+        signs: 'Bắt đầu bộc lộ ý muốn riêng mạnh mẽ, dễ giận dỗi khi không vừa ý, kén ăn nhẹ hoặc chênh lệch giấc ngủ (chuyển từ 2 nap sang 1 nap).',
+        skills: [
+          'Tập đi những bước đầu tiên hoặc đi vững',
+          'Thích bắt chước việc nhà của bố mẹ (quét nhà, nghe điện thoại, đút gấu bông ăn)',
+          'Biết lắc đầu nói "không" và gật đầu đồng ý'
+        ],
+        tips: 'Cho bé quyền lựa chọn đơn giản giữa 2 phương án an toàn (VD: "Luca mặc áo xanh hay áo trắng?").',
+        play: [
+          { icon: '🧸', name: 'Chơi giả vờ chăm gấu', desc: 'Cho gấu bông uống sữa, đắp chăn đi ngủ.' },
+          { icon: '🖍️', name: 'Vẽ nguệch ngoạc', desc: 'Dùng bút sáp ong to bản an toàn cho bé tập di nét trên giấy.' },
+          { icon: '🚶', name: 'Đẩy xe tập đi', desc: 'Khuyến khích bé vận động thô và giữ thăng bằng.' }
+        ]
+      },
+      {
+        num: 9,
+        group: 'late',
+        startWeek: 59.5,
+        peakWeek: 64,
+        endWeek: 64.5,
+        title: 'Thế giới của các nguyên tắc',
+        subtitle: 'Tuần 60 – 64 (~15 tháng) • Thử nghiệm giới hạn, biết "của con" & bắt đầu thương lượng',
+        signs: 'Thay đổi tâm trạng rất nhanh (đang cười chuyển sang khóc), hay thử xem bố mẹ phản ứng thế nào khi bé làm trái ý.',
+        skills: [
+          'Hiểu các quy tắc cơ bản trong nhà, biết cách "mặc cả" bằng hành động/ánh mắt',
+          'Vốn từ vựng tăng nhanh, bắt đầu ghép các hành động phức tạp hơn',
+          'Biết thể hiện sự quan tâm (ôm ấp, chia sẻ đồ ăn cho bố mẹ)'
+        ],
+        tips: 'Giữ giới hạn an toàn nhất quán nhưng thật dịu dàng; gọi tên cảm xúc giúp bé ("Con đang giận vì chưa được chơi tiếp phải không?").',
+        play: [
+          { icon: '🧩', name: 'Ghép hình 2–3 mảnh to', desc: 'Phát triển tư duy logic và phối hợp tay mắt.' },
+          { icon: '🧹', name: 'Phụ giúp việc nhỏ', desc: 'Nhờ bé bỏ bỉm vào thùng rác hoặc cất đồ chơi vào giỏ.' },
+          { icon: '🌳', name: 'Khám phá ngoài trời', desc: 'Chỉ cây cối, xe cộ và đếm số lượng cùng bé.' }
+        ]
+      },
+      {
+        num: 10,
+        group: 'late',
+        startWeek: 70.5,
+        peakWeek: 75,
+        endWeek: 75.5,
+        title: 'Thế giới của các hệ thống',
+        subtitle: 'Tuần 71 – 75 (~17.5 tháng) • Hình thành ý thức bản thân & sự đồng cảm',
+        signs: 'Hay đòi tự làm mọi thứ ("để con!"), thỉnh thoảng bám mẹ như hồi nhỏ trước khi chuyển sang giai đoạn tự lập rõ rệt.',
+        skills: [
+          'Nhận thức rõ bản thân là một cá thể độc lập với bố mẹ, hiểu sơ khái niệm "đúng – sai"',
+          'Nói được cụm 2–3 từ, chạy nhảy leo trèo linh hoạt',
+          'Thích nghe kể chuyện dài hơn và nhớ các chi tiết quen thuộc'
+        ],
+        tips: 'Tôn trọng mong muốn tự lập của con (tự xúc ăn, tự đi dép) và dành thời gian chất lượng chơi trọn vẹn cùng bé mỗi tối.',
+        play: [
+          { icon: '🎨', name: 'Nặn đất sét an toàn', desc: 'Phát triển vận động tinh và trí tưởng tượng.' },
+          { icon: '📖', name: 'Đọc truyện tương tác', desc: 'Hỏi bé "Bạn thỏ đâu rồi?", "Bạn gấu đang làm gì?" khi đọc.' },
+          { icon: '🎶', name: 'Nhảy vận động theo nhạc', desc: 'Giải tỏa năng lượng và tăng gắn kết gia đình.' }
+        ]
+      }
+    ];
+
+    let currentLeapFilter = 'all';
+    let expandedLeapNum = null;
+    let toastTimer = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function formatDateShort(dateObj) {
+      return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}`;
+    }
+
+    function formatDateFull(dateObj) {
+      return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
+    }
+
+    function getDueDateStr() {
+      return localStorage.getItem(DUE_DATE_STORAGE_KEY) || DEFAULT_DUE_DATE_STR;
+    }
+
+    function getDueDateObj() {
+      const [y, m, d] = getDueDateStr().split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(baseDate, days) {
+      const d = new Date(baseDate.getTime());
+      d.setDate(d.getDate() + Math.round(days));
+      return d;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function toggleDueDateEditor() {
+      const drawer = document.getElementById('dueDateDrawer');
+      drawer.classList.toggle('hidden');
+      document.getElementById('dueDateInput').value = getDueDateStr();
+    }
+
+    function saveCustomDueDate() {
+      const val = document.getElementById('dueDateInput').value;
+      if (!val) return;
+      localStorage.setItem(DUE_DATE_STORAGE_KEY, val);
+      document.getElementById('dueDateDrawer').classList.add('hidden');
+      renderPage();
+      showToast('Đã cập nhật mốc ngày dự sinh cho lịch Wonder Weeks!');
+    }
+
+    function resetDueDate() {
+      localStorage.removeItem(DUE_DATE_STORAGE_KEY);
+      document.getElementById('dueDateInput').value = DEFAULT_DUE_DATE_STR;
+      document.getElementById('dueDateDrawer').classList.add('hidden');
+      renderPage();
+      showToast('Đã khôi phục mốc mặc định 24/11/2026.');
+    }
+
+    function setLeapFilter(filter) {
+      currentLeapFilter = filter;
+      document.querySelectorAll('.lfilter-btn').forEach(btn => {
+        if (btn.dataset.lfilter === filter) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-cream-200');
+        }
+      });
+      renderLeapsList();
+    }
+
+    function toggleLeapCard(num) {
+      expandedLeapNum = expandedLeapNum === num ? null : num;
+      renderLeapsList();
+    }
+
+    function jumpToLeap(num) {
+      if (num <= 5 && currentLeapFilter === 'late') setLeapFilter('all');
+      if (num > 5 && currentLeapFilter === 'early') setLeapFilter('all');
+      expandedLeapNum = num;
+      renderLeapsList();
+      const card = document.getElementById(`leap-card-${num}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderPage() {
+      const dueDate = getDueDateObj();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      document.getElementById('dueDateBtnLabel').textContent = `Mốc: ${formatDateShort(dueDate)}`;
+
+      const diffDays = Math.max(0, Math.floor((today - dueDate) / 86400000));
+      const ageWeeksExact = diffDays / 7;
+      const fullWeeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+      const currentDisplayWeek = fullWeeks + 1; // Tuần thứ 1 = ngày 0..6
+
+      document.getElementById('metricWeekNow').textContent = `${fullWeeks}T ${remDays}N`;
+      document.getElementById('metricDaysNow').textContent = `${diffDays} ngày tuổi`;
+      document.getElementById('statusWeekBadge').textContent = `Tuần thứ ${currentDisplayWeek} • Mốc ${formatDateFull(dueDate)}`;
+
+      // Determine if today falls inside any Leap
+      const activeLeap = WONDER_LEAPS.find(l => ageWeeksExact >= l.startWeek && ageWeeksExact <= l.endWeek);
+      const nextLeap = WONDER_LEAPS.find(l => l.startWeek > ageWeeksExact);
+      const heroCard = document.getElementById('todayStatusCard');
+
+      if (activeLeap) {
+        const endDate = addDays(dueDate, activeLeap.endWeek * 7);
+        const daysLeft = Math.max(1, Math.ceil((endDate - today) / 86400000));
+        heroCard.className = 'rounded-3xl p-5 sm:p-6 text-white shadow-lg transition-all space-y-4 bg-gradient-to-br from-amber-600 via-orange-600 to-rose-700';
+        document.getElementById('statusWeatherIcon').textContent = '⛈️';
+        document.getElementById('statusHeadline').textContent = `Đang trong Leap ${activeLeap.num}: ${activeLeap.title}`;
+        document.getElementById('statusDesc').textContent =
+          `Luca đang bước vào tuần mây đen (${activeLeap.subtitle}). Bé có thể bám mẹ, khóc nhiều hoặc ngủ ngắn hơn — đây là dấu hiệu não bộ con đang phát triển vượt bậc!`;
+        document.getElementById('metricCountdownLabel').textContent = 'Còn lại';
+        document.getElementById('metricCountdownVal').textContent = `~${daysLeft} ngày`;
+        document.getElementById('metricCountdownDate').textContent = `hết khoảng ${formatDateShort(endDate)}`;
+
+        if (expandedLeapNum === null) expandedLeapNum = activeLeap.num;
+        renderWeeklyPlay(activeLeap, `Gợi ý chơi cùng Luca trong Leap ${activeLeap.num}`);
+      } else if (nextLeap) {
+        const startDate = addDays(dueDate, nextLeap.startWeek * 7);
+        const daysUntil = Math.max(1, Math.ceil((startDate - today) / 86400000));
+        heroCard.className = 'rounded-3xl p-5 sm:p-6 text-white shadow-lg transition-all space-y-4 bg-gradient-to-br from-sage-600 via-sage-700 to-emerald-800';
+        document.getElementById('statusWeatherIcon').textContent = '☀️';
+        document.getElementById('statusHeadline').textContent = `Giai đoạn Nắng Đẹp — Chuẩn bị đón Leap ${nextLeap.num}`;
+        document.getElementById('statusDesc').textContent =
+          `Hiện tại Luca đang trong những ngày êm đềm, dễ chịu. Khoảng ${daysUntil} ngày nữa (${formatDateFull(startDate)}), bé sẽ bắt đầu Leap ${nextLeap.num} (${nextLeap.title}).`;
+        document.getElementById('metricCountdownLabel').textContent = `Tới Leap ${nextLeap.num}`;
+        document.getElementById('metricCountdownVal').textContent = `Còn ${daysUntil}N`;
+        document.getElementById('metricCountdownDate').textContent = `từ ${formatDateShort(startDate)}`;
+
+        if (expandedLeapNum === null) expandedLeapNum = nextLeap.num;
+        renderWeeklyPlay(nextLeap, `Gợi ý tương tác chuẩn bị cho Leap ${nextLeap.num} (Tuần ${currentDisplayWeek})`);
+      } else {
+        heroCard.className = 'rounded-3xl p-5 sm:p-6 text-white shadow-lg transition-all space-y-4 bg-gradient-to-br from-sage-600 via-teal-700 to-emerald-800';
+        document.getElementById('statusWeatherIcon').textContent = '🌟';
+        document.getElementById('statusHeadline').textContent = 'Luca đã hoàn thành trọn vẹn cả 10 Leap đầu đời!';
+        document.getElementById('statusDesc').textContent =
+          'Bé đã vượt qua toàn bộ 10 tuần khủng hoảng trong 18 tháng đầu đời và đang bước sang giai đoạn tự lập đầy thú vị.';
+        document.getElementById('metricCountdownLabel').textContent = 'Hoàn thành';
+        document.getElementById('metricCountdownVal').textContent = '10 / 10';
+        document.getElementById('metricCountdownDate').textContent = 'Leap';
+        renderWeeklyPlay(WONDER_LEAPS[9], 'Gợi ý trò chơi cho bé trên 18 tháng');
+      }
+
+      renderWeatherGrid(currentDisplayWeek);
+      renderLeapsList();
+    }
+
+    function renderWeeklyPlay(targetLeap, heading) {
+      document.getElementById('playSectionTitle').textContent = heading;
+      const grid = document.getElementById('weeklyPlayGrid');
+      grid.innerHTML = targetLeap.play.map(item => `
+        <div class="bg-cream-50/90 border border-cream-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white border border-cream-200 flex items-center justify-center text-lg shrink-0">
+            ${item.icon}
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm text-slate-800">${item.name}</div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderWeatherGrid(currentDisplayWeek) {
+      const grid = document.getElementById('weatherWeekGrid');
+      let html = '';
+      for (let w = 1; w <= 26; w++) {
+        // Check if week w overlaps with any Leap
+        const leapMatch = WONDER_LEAPS.find(l => w >= Math.floor(l.startWeek) + 0.5 && w <= Math.ceil(l.endWeek));
+        const isCurrent = w === currentDisplayWeek;
+        const isPeak = leapMatch && w === leapMatch.peakWeek;
+
+        let boxClass = 'bg-cream-50 border-cream-200 text-slate-600';
+        let icon = '☀️';
+        if (leapMatch) {
+          boxClass = isPeak
+            ? 'bg-amber-100 border-amber-400 text-amber-900'
+            : 'bg-amber-50/80 border-amber-200 text-amber-800';
+          icon = isPeak ? '⚡' : '⛈️';
+        }
+        if (isCurrent) {
+          boxClass += ' ring-2 ring-sage-600 ring-offset-1';
+        }
+
+        html += `
+          <button
+            type="button"
+            onclick="${leapMatch ? `jumpToLeap(${leapMatch.num})` : ''}"
+            class="rounded-xl border p-1.5 flex flex-col items-center justify-center gap-0.5 transition ${boxClass} ${leapMatch ? 'cursor-pointer hover:scale-105' : 'cursor-default'}"
+            title="Tuần ${w}${leapMatch ? ` — Leap ${leapMatch.num}: ${leapMatch.title}` : ' — Tuần nắng đẹp'}"
+          >
+            <span class="text-[10px] font-bold leading-none">T${w}</span>
+            <span class="text-xs leading-none">${isCurrent ? '📍' : icon}</span>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderLeapsList() {
+      const dueDate = getDueDateObj();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const ageWeeksExact = Math.max(0, (today - dueDate) / 86400000) / 7;
+
+      const filtered = WONDER_LEAPS.filter(l =>
+        currentLeapFilter === 'all' || l.group === currentLeapFilter
+      );
+
+      const container = document.getElementById('leapsListContainer');
+      container.innerHTML = filtered.map(l => {
+        const startDate = addDays(dueDate, l.startWeek * 7);
+        const endDate = addDays(dueDate, l.endWeek * 7);
+        const isPassed = ageWeeksExact > l.endWeek;
+        const isActive = ageWeeksExact >= l.startWeek && ageWeeksExact <= l.endWeek;
+        const isExpanded = expandedLeapNum === l.num;
+
+        let statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-100 text-slate-600">${formatDateShort(startDate)} – ${formatDateShort(endDate)}/${endDate.getFullYear().toString().slice(-2)}</span>`;
+        let borderClass = 'border-cream-200';
+
+        if (isActive) {
+          statusBadge = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⛈️ Đang diễn ra</span>`;
+          borderClass = 'border-2 border-amber-400';
+        } else if (isPassed) {
+          statusBadge = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Đã vượt qua</span>`;
+          borderClass = 'border-emerald-200/80';
+        }
+
+        return `
+          <div id="leap-card-${l.num}" class="bg-white rounded-2xl sm:rounded-3xl border ${borderClass} overflow-hidden transition">
+            <button
+              type="button"
+              onclick="toggleLeapCard(${l.num})"
+              class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-cream-50/50 transition"
+            >
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${isActive ? 'bg-amber-500 text-white' : (isPassed ? 'bg-emerald-50 text-emerald-600' : 'bg-sage-50 text-sage-700')} font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                  L${l.num}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 leading-snug">
+                      Leap ${l.num}: ${l.title}
+                    </h3>
+                    ${statusBadge}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${l.subtitle} • Dự kiến: <strong>${formatDateFull(startDate)} – ${formatDateFull(endDate)}</strong>
+                  </p>
+                </div>
+              </div>
+
+              <span class="w-8 h-8 rounded-full bg-cream-50 text-slate-500 flex items-center justify-center shrink-0 transition-transform ${isExpanded ? 'rotate-180 bg-sage-50 text-sage-700' : ''}">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </span>
+            </button>
+
+            ${isExpanded ? `
+              <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 border-t border-cream-100 space-y-3.5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                  <div class="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-3.5 space-y-1">
+                    <div class="text-xs font-bold text-amber-800">⛈️ Dấu hiệu tuần khủng hoảng</div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${l.signs}</p>
+                  </div>
+                  <div class="bg-sage-50/70 border border-sage-200/70 rounded-2xl p-3.5 space-y-1.5">
+                    <div class="text-xs font-bold text-sage-700">🌟 Kỹ năng mới Luca sắp đạt được</div>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+                      ${l.skills.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="bg-skysoft-50/70 border border-skysoft-100 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong class="text-skysoft-600">💡 Mẹo vượt Leap nhẹ nhàng:</strong> ${l.tips}
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trò chơi phù hợp giai đoạn này</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${l.play.map(p => `
+                      <div class="bg-cream-50 border border-cream-200/80 rounded-xl p-2.5 text-xs">
+                        <div class="font-bold text-slate-800">${p.icon} ${p.name}</div>
+                        <p class="text-slate-600 mt-0.5 leading-snug">${p.desc}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
