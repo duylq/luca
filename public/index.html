@@ -98,73 +98,23 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Top Header / Hero Banner -->
-  <header class="bg-gradient-to-b from-sage-50/90 via-cream-50 to-cream-50 border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <!-- Brand & Intro -->
-        <div class="flex items-start sm:items-center gap-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-3xl bg-sage-600 text-white flex items-center justify-center shadow-lg shadow-sage-600/20 shrink-0">
-            <i data-lucide="sparkles" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+  <!-- Top Header / Mobile-First Compact Banner -->
+  <header class="bg-gradient-to-b from-sage-50/95 via-cream-50 to-cream-50 border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-3.5 sm:pt-7 sm:pb-5 space-y-3 sm:space-y-4">
+      <!-- Brand & Compact Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl sm:rounded-3xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 sm:w-7 sm:h-7"></i>
           </div>
-          <div>
-            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-700 bg-sage-100/80 px-2.5 py-0.5 rounded-full mb-1.5">
-              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Cẩm Nang Gia Đình
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sage-700 bg-sage-100/80 px-2 py-0.5 rounded-full mb-0.5 sm:mb-1">
+              <i data-lucide="book-open" class="w-3 h-3"></i> Cẩm Nang Gia Đình
             </div>
-            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 tracking-tight">
+            <h1 class="font-display font-extrabold text-xl sm:text-3xl text-slate-800 tracking-tight leading-tight truncate">
               Thư Viện Của Bé Luca
             </h1>
           </div>
-        </div>
-      </div>
-
-      <!-- Search & Category Filter Bar -->
-      <div class="mt-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <!-- Category Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-          <button
-            onclick="filterCategory('all')"
-            data-cat="all"
-            class="filter-btn filter-active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0"
-          >
-            Tất cả chủ đề
-          </button>
-          <button
-            onclick="filterCategory('ready')"
-            data-cat="ready"
-            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0 flex items-center gap-1.5"
-          >
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Đã có bài
-          </button>
-          <button
-            onclick="filterCategory('nutrition')"
-            data-cat="nutrition"
-            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
-          >
-            Dinh dưỡng &amp; Sữa
-          </button>
-          <button
-            onclick="filterCategory('care')"
-            data-cat="care"
-            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
-          >
-            Chăm sóc &amp; Giấc ngủ
-          </button>
-          <button
-            onclick="filterCategory('health')"
-            data-cat="health"
-            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
-          >
-            Sức khỏe &amp; Y tế
-          </button>
-          <button
-            onclick="filterCategory('hdsd')"
-            data-cat="hdsd"
-            class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
-          >
-            HDSD Thiết bị
-          </button>
         </div>
 
         <!-- Search Box -->
@@ -173,8 +123,8 @@
           <input
             type="text"
             id="topicSearchInput"
-            placeholder="Tìm chủ đề..."
-            class="w-full pl-10 pr-8 py-2 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+            placeholder="Tìm nhanh cẩm nang, thiết bị..."
+            class="w-full pl-10 pr-8 py-2 text-base sm:text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
           />
           <button
             id="clearTopicSearchBtn"
@@ -185,6 +135,53 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
+      </div>
+
+      <!-- Category Filter Pills (Smooth Horizontal Scroll on Mobile) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
+        <button
+          onclick="filterCategory('all')"
+          data-cat="all"
+          class="filter-btn filter-active px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0"
+        >
+          Tất cả
+        </button>
+        <button
+          onclick="filterCategory('ready')"
+          data-cat="ready"
+          class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0 flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Đã có bài
+        </button>
+        <button
+          onclick="filterCategory('nutrition')"
+          data-cat="nutrition"
+          class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+        >
+          Dinh dưỡng
+        </button>
+        <button
+          onclick="filterCategory('care')"
+          data-cat="care"
+          class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+        >
+          Chăm sóc &amp; Ngủ
+        </button>
+        <button
+          onclick="filterCategory('health')"
+          data-cat="health"
+          class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+        >
+          Sức khỏe
+        </button>
+        <button
+          onclick="filterCategory('hdsd')"
+          data-cat="hdsd"
+          class="filter-btn bg-white text-slate-600 hover:bg-cream-100 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-200 transition shrink-0"
+        >
+          Thiết bị
+        </button>
       </div>
     </div>
   </header>
@@ -199,84 +196,81 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-5 sm:space-y-7">
 
-    <!-- Luca Growth Journey & Live Tracker Summary Card (Clickable -> ./nhat-ky/) -->
+    <!-- Luca Growth Journey & Live Tracker Summary Card (Compact Redesign -> ./nhat-ky/) -->
     <a
       href="./nhat-ky/"
       aria-label="Hành trình khôn lớn và nhật ký theo dõi của bé Luca"
-      class="card-hover group block bg-white border-2 border-sage-500/25 hover:border-sage-600 rounded-3xl p-5 sm:p-6 shadow-sm relative overflow-hidden"
+      class="card-hover group block bg-white border-2 border-sage-500/25 hover:border-sage-600 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden"
     >
-      <!-- Top Row: Birthdate & Age Counter -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="flex items-start sm:items-center gap-4">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <i data-lucide="baby" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+      <!-- Top Row: Compact Profile, Age & Action Arrow -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-peach-50 text-peach-600 border border-peach-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <i data-lucide="baby" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </div>
-          <div>
-            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 mb-1">
-              <i data-lucide="cake" class="w-3.5 h-3.5"></i> Hành trình khôn lớn của Luca
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-display font-extrabold text-base sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors leading-tight">
+                Bé Luca • <span id="lucaAgeSummary" class="text-sage-700">-- ngày tuổi</span>
+              </h2>
             </div>
-            <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Bé Luca hôm nay được <span id="lucaAgeSummary" class="text-sage-700">-- ngày tuổi</span>
-            </h2>
-            <p id="lucaAgeSubtext" class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Đang tính toán mốc thời gian...
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span id="lucaAgeSubtext" class="font-semibold text-slate-600">Đang tính mốc...</span>
+              <span class="text-slate-300">•</span>
+              <span id="lucaBirthMeta">24/11/2026 (ÂL 16/10 Bính Ngọ)</span>
             </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <!-- Solar Birthdate -->
-          <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-center">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Dương lịch</div>
-            <div class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">24/11/2026</div>
-          </div>
-
-          <!-- Lunar Birthdate -->
-          <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-center">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Âm lịch</div>
-            <div id="lucaLunarBirth" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">16/10/2026</div>
-          </div>
-
-          <!-- Day Counter -->
-          <div class="bg-sage-50 border border-sage-200/80 rounded-2xl px-3.5 py-2.5 text-center">
-            <div class="text-[11px] font-bold text-sage-700 uppercase tracking-wide">Số ngày tuổi</div>
-            <div id="lucaDaysBadge" class="font-display font-extrabold text-base sm:text-lg text-sage-700 mt-0.5">--</div>
-          </div>
-        </div>
+        <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 sm:pl-3 sm:pr-1.5 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white text-xs font-bold transition-colors shrink-0">
+          <span class="hidden sm:inline">Nhật ký</span>
+          <span class="w-6 h-6 rounded-full bg-white/80 group-hover:bg-white/20 flex items-center justify-center">
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </span>
       </div>
 
-      <!-- Bottom Row: Live Snapshot from embé Master Data -->
-      <div class="mt-5 pt-4 border-t border-cream-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
-          <span id="liveLogDateBadge" class="inline-flex items-center gap-1.5 font-bold px-2.5 py-1 rounded-xl bg-sage-50 text-sage-700 border border-sage-200/70">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <!-- Bottom Row: Structured 3-Column Live Snapshot from embé -->
+      <div class="mt-4 pt-3.5 border-t border-cream-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="liveLogDateBadge" class="inline-flex items-center gap-1.5 font-bold text-sage-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             Nhật ký mới nhất
           </span>
-
-          <span id="liveMilkChip" class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-xl bg-cream-50 text-slate-700 border border-cream-200">
-            🍼 <span id="liveMilkVal">-- ml</span>
-          </span>
-
-          <span id="liveSleepChip" class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-xl bg-cream-50 text-slate-700 border border-cream-200">
-            😴 <span id="liveSleepVal">--</span>
-          </span>
-
-          <span id="liveVitalsChip" class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-xl bg-cream-50 text-slate-700 border border-cream-200">
-            📏 <span id="liveVitalsVal">2.66 kg • 46 cm</span>
-          </span>
-
-          <span id="liveMilestoneChip" class="hidden sm:inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-xl bg-peach-50 text-peach-600 border border-peach-100">
+          <span id="liveMilestoneChip" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-peach-50 text-peach-600 border border-peach-100">
             🌟 <span id="liveMilestoneVal">Rụng rốn</span>
           </span>
         </div>
 
-        <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-sage-700 group-hover:text-sage-600 shrink-0 self-end md:self-auto">
-          <span>Xem chi tiết nhật ký &amp; biểu đồ</span>
-          <span class="w-7 h-7 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </span>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <!-- Milk Stat -->
+          <div class="bg-cream-50/90 border border-cream-200/80 rounded-2xl px-2.5 py-2.5 sm:px-3.5 sm:py-3">
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+              <span>🍼</span><span>Sữa bú</span>
+            </div>
+            <div id="liveMilkVal" class="font-display font-extrabold text-sm sm:text-base text-slate-800 mt-0.5 truncate">-- ml</div>
+            <div id="liveMilkSub" class="text-[11px] text-slate-400 truncate">-- cữ</div>
+          </div>
+
+          <!-- Sleep Stat -->
+          <div class="bg-cream-50/90 border border-cream-200/80 rounded-2xl px-2.5 py-2.5 sm:px-3.5 sm:py-3">
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+              <span>😴</span><span>Giấc ngủ</span>
+            </div>
+            <div id="liveSleepVal" class="font-display font-extrabold text-sm sm:text-base text-slate-800 mt-0.5 truncate">--</div>
+            <div id="liveSleepSub" class="text-[11px] text-slate-400 truncate">-- giấc</div>
+          </div>
+
+          <!-- Vitals Stat -->
+          <div class="bg-sage-50/70 border border-sage-200/70 rounded-2xl px-2.5 py-2.5 sm:px-3.5 sm:py-3">
+            <div class="text-[11px] font-semibold text-sage-700 flex items-center gap-1">
+              <span>📏</span><span>Chỉ số</span>
+            </div>
+            <div id="liveVitalsVal" class="font-display font-extrabold text-sm sm:text-base text-sage-700 mt-0.5 truncate">2.66 kg</div>
+            <div id="liveVitalsSub" class="text-[11px] text-sage-600/80 truncate">46.0 cm</div>
+          </div>
         </div>
       </div>
     </a>
@@ -285,33 +279,33 @@
     <section
       id="handoverSection"
       aria-label="Bảng ghi chú bàn giao ca"
-      class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm space-y-4"
+      class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm space-y-3.5 sm:space-y-4"
     >
       <!-- Header Row -->
-      <div class="flex items-center justify-between gap-2.5 flex-wrap">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0">
-            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-list" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
-                Ghi Chú Bàn Giao Ca
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-tight truncate">
+                Bàn Giao Ca
               </h2>
               <span
                 id="handoverActiveCount"
-                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70 shrink-0"
               >
                 0 việc
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Dặn dò nhanh giữa Ba, Mẹ &amp; Ông Bà — tự đồng bộ cho cả nhà
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+              Dặn dò nhanh cho Ba, Mẹ &amp; Ông Bà
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             id="refreshNotesBtn"
@@ -325,10 +319,10 @@
             type="button"
             id="toggleComposerBtn"
             onclick="toggleHandoverComposer()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
           >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span id="toggleComposerLabel">Viết ghi chú</span>
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span id="toggleComposerLabel">Ghi chú</span>
           </button>
         </div>
       </div>
@@ -462,356 +456,318 @@
       </button>
     </div>
 
-    <!-- Topics Grid: Baby Care Guides -->
-    <section aria-label="Danh sách chuyên mục chăm sóc bé" id="topicsSection" class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+    <!-- Topics Grid: Baby Care Guides (Mobile-First Compact Cards) -->
+    <section aria-label="Danh sách chuyên mục chăm sóc bé" id="topicsSection" class="space-y-3 sm:space-y-4">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="font-display font-bold text-base sm:text-xl text-slate-800 flex items-center gap-2">
           <i data-lucide="book-heart" class="w-5 h-5 text-sage-600"></i>
           <span>Cẩm nang chăm sóc bé</span>
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="topicsGrid">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" id="topicsGrid">
 
         <!-- TOPIC 1: GIẤC NGỦ & EASY (ACTIVE / LIVE) -->
         <a
           href="./giac-ngu/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="care"
           data-status="ready"
           data-keywords="giac ngu lich sinh hoat easy ngu ngay dem ru ngu thoi gian thuc"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="moon-star" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">
-              Chăm sóc &amp; Giấc ngủ
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Lịch Sinh Hoạt &amp; Giấc Ngủ
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Thời gian thức tối đa theo độ tuổi của Luca, nếp sinh hoạt EASY, công cụ tính giờ đi ngủ tiếp theo và nguyên tắc ngủ an toàn.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="moon-star" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-indigo-600 uppercase tracking-wider">
+                  Chăm sóc &amp; Giấc ngủ
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Lịch Sinh Hoạt &amp; Giấc Ngủ
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Thời gian thức tối đa theo tuổi của Luca, nếp EASY, tính giờ đi ngủ tiếp theo và ngủ an toàn.
+            </p>
           </div>
         </a>
 
         <!-- TOPIC 2: TẮM BÉ, VỆ SINH MŨI HỌNG & DA (ACTIVE / LIVE) -->
         <a
           href="./ve-sinh/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="care"
           data-status="ready"
           data-keywords="tam be ve sinh mui hong ron ham ta nhiet do nuoc cham sua ro luoi"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="droplets" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-teal-600 uppercase tracking-wider mb-1">
-              Chăm sóc &amp; Giấc ngủ
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Tắm Bé, Vệ Sinh Mũi Họng &amp; Da
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Nhiệt độ nước tắm chuẩn (37–38°C), cách nhỏ nước muối sinh lý, vệ sinh rơ lưỡi và phòng ngừa hăm tã, chàm sữa cho Luca.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="droplets" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-teal-600 uppercase tracking-wider">
+                  Chăm sóc &amp; Giấc ngủ
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Tắm Bé, Vệ Sinh Mũi Họng &amp; Da
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Nhiệt độ nước tắm chuẩn (37–38°C), nhỏ nước muối sinh lý, rơ lưỡi và ngừa hăm tã, chàm sữa.
+            </p>
           </div>
         </a>
 
         <!-- TOPIC 3: TỦ THUỐC & SƠ CỨU KHẨN CẤP (ACTIVE / LIVE) -->
         <a
           href="./tu-thuoc/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="health"
           data-status="ready"
           data-keywords="tu thuoc ha sot paracetamol hoc di vat sac sua so cuu cap cuu benh vien nhi"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="heart-pulse" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-rose-600 uppercase tracking-wider mb-1">
-              Sức khỏe &amp; Y tế
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Tủ Thuốc &amp; Sơ Cứu Khẩn Cấp
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Bảng tính liều hạ sốt theo cân nặng của Luca, thao tác sơ cứu hóc dị vật (vỗ lưng – ấn ngực), sặc sữa và danh bạ Bệnh viện Nhi TP.HCM.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="heart-pulse" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-rose-600 uppercase tracking-wider">
+                  Sức khỏe &amp; Y tế
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Tủ Thuốc &amp; Sơ Cứu Khẩn Cấp
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Tính liều hạ sốt theo cân nặng Luca, sơ cứu hóc dị vật, sặc sữa và danh bạ Bệnh viện Nhi TP.HCM.
+            </p>
           </div>
         </a>
 
         <!-- TOPIC 4: BẢO QUẢN & HÂM SỮA MẸ (ACTIVE / LIVE) -->
         <a
           href="./sua-me/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="nutrition"
           data-status="ready"
           data-keywords="sua me bao quan ham sua ra dong ngan mat ngan da"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="milk" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-sage-600 uppercase tracking-wider mb-1">
-              Dinh dưỡng &amp; Sữa
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Bảo Quản &amp; Hâm Sữa Mẹ
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Quy tắc thời gian trữ sữa (phòng, ngăn mát, ngăn đá), công cụ tính hạn dùng tự động và 5 bước rã đông, hâm sữa chuẩn.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="milk" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-sage-600 uppercase tracking-wider">
+                  Dinh dưỡng &amp; Sữa
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Bảo Quản &amp; Hâm Sữa Mẹ
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Quy tắc trữ sữa (phòng, ngăn mát, ngăn đá), tính hạn dùng tự động và 5 bước rã đông, hâm sữa chuẩn.
+            </p>
           </div>
         </a>
 
         <!-- TOPIC 5: LỊCH TIÊM CHỦNG & CHĂM SAU TIÊM (ACTIVE / LIVE) -->
         <a
           href="./tiem-chung/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="health"
           data-status="ready"
           data-keywords="tiem chung vac xin sot sau tiem bcg viem gan b 6 trong 1 rota phe cau"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="syringe" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-skysoft-600 uppercase tracking-wider mb-1">
-              Sức khỏe &amp; Y tế
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Lịch Tiêm Chủng &amp; Chăm Sau Tiêm
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Các mũi vắc-xin theo ngày sinh của Luca (tự đồng bộ sổ embé), cách theo dõi thân nhiệt, chăm sau tiêm 48h và dấu hiệu đi khám ngay.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="syringe" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-skysoft-600 uppercase tracking-wider">
+                  Sức khỏe &amp; Y tế
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Lịch Tiêm Chủng &amp; Chăm Sau Tiêm
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Lịch vắc-xin theo ngày sinh Luca (đồng bộ sổ embé), theo dõi thân nhiệt và chăm sau tiêm 48h.
+            </p>
           </div>
         </a>
 
         <!-- TOPIC 6: THỰC ĐƠN & NGUYÊN TẮC ĂN DẶM (PLANNED) -->
         <div
           onclick="showComingSoon('Hành Trình Ăn Dặm Của Luca', 'an-dam')"
-          class="topic-card card-hover cursor-pointer bg-white rounded-3xl p-6 border border-cream-200 hover:border-peach-500/40 flex flex-col justify-between"
+          class="topic-card card-hover cursor-pointer bg-white/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 hover:border-peach-500/40 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative"
           data-category="nutrition"
           data-status="upcoming"
           data-keywords="an dam thuc don di ung thuc pham do tho"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center">
-                <i data-lucide="utensils" class="w-6 h-6"></i>
-              </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
-                Sắp cập nhật
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-peach-600 uppercase tracking-wider mb-1">
-              Dinh dưỡng &amp; Sữa
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800">
-              Thực Đơn &amp; Nguyên Tắc Ăn Dặm
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Lịch thử thực phẩm mới (quy tắc 3 ngày), độ thô theo từng giai đoạn, danh sách món bé thích và các thực phẩm cần tránh dưới 1 tuổi.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center shrink-0 sm:mb-3">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>Thư mục dự kiến: <code class="text-slate-500">/an-dam/</code></span>
-            <i data-lucide="clock" class="w-4 h-4"></i>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-peach-600 uppercase tracking-wider">
+                  Dinh dưỡng &amp; Sữa
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 leading-snug mt-0.5">
+                  Thực Đơn &amp; Nguyên Tắc Ăn Dặm
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-100 text-slate-500 shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="clock" class="w-3 h-3"></i>
+                <span>Sắp có</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Lịch thử thực phẩm quy tắc 3 ngày, độ thô theo giai đoạn và thực phẩm cần tránh dưới 1 tuổi.
+            </p>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- Device User Manuals Section (HDSD Thiết Bị) -->
-    <section aria-label="Hướng dẫn sử dụng thiết bị" id="hdsdSection" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
-            <i data-lucide="cpu" class="w-5 h-5 text-peach-600"></i>
-            <span>Hướng Dẫn Sử Dụng Thiết Bị</span>
-          </h2>
-        </div>
+    <!-- Device User Manuals Section (HDSD Thiết Bị — Mobile-First Compact Cards) -->
+    <section aria-label="Hướng dẫn sử dụng thiết bị" id="hdsdSection" class="space-y-3 sm:space-y-4">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="font-display font-bold text-base sm:text-xl text-slate-800 flex items-center gap-2">
+          <i data-lucide="cpu" class="w-5 h-5 text-peach-600"></i>
+          <span>Hướng Dẫn Sử Dụng Thiết Bị</span>
+        </h2>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="hdsdGrid">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" id="hdsdGrid">
         <!-- DEVICE 1: MÁY TIỆT TRÙNG FATZBABY TIDY 3 (ACTIVE) -->
         <a
           href="./hdsd/may-tiet-trung/"
-          class="topic-card card-hover group bg-white rounded-3xl p-6 border-2 border-sage-500/30 hover:border-sage-600 flex flex-col justify-between relative overflow-hidden"
+          class="topic-card card-hover group bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-sage-500/25 hover:border-sage-600 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative overflow-hidden"
           data-category="hdsd"
           data-status="ready"
           data-keywords="hdsd may tiet trung fatz fatzbaby tidy 3 fb4601hb uvc say kho"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <i data-lucide="sparkles" class="w-6 h-6"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Sẵn sàng tra cứu
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-peach-600 uppercase tracking-wider mb-1">
-              Model FB4601HB
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800 group-hover:text-sage-700 transition-colors">
-              Máy Tiệt Trùng Fatzbaby Tidy 3
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              5 chế độ bấm nút (AUTO, UVC, DRY, STORAGE, YOGURT), 5 quy tắc xếp bình, vệ sinh khoang thép và xử lý lỗi E0.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 sm:mb-3">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end text-sage-700">
-            <span class="w-8 h-8 rounded-full bg-sage-50 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </span>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-peach-600 uppercase tracking-wider">
+                  Model FB4601HB
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 group-hover:text-sage-700 transition-colors leading-snug mt-0.5">
+                  Máy Tiệt Trùng Fatzbaby Tidy 3
+                </h3>
+              </div>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sage-50 text-sage-700 group-hover:bg-sage-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 sm:text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              5 chế độ bấm nút (AUTO, UVC, DRY, STORAGE, YOGURT), quy tắc xếp bình và xử lý lỗi E0.
+            </p>
           </div>
         </a>
 
         <!-- DEVICE 2: MÁY HÂM SỮA (PLANNED) -->
         <div
           onclick="showComingSoon('Máy Hâm Sữa & Đun Nước', 'hdsd/may-ham-sua')"
-          class="topic-card card-hover cursor-pointer bg-white rounded-3xl p-6 border border-cream-200 hover:border-amber-300 flex flex-col justify-between"
+          class="topic-card card-hover cursor-pointer bg-white/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 hover:border-amber-300 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative"
           data-category="hdsd"
           data-status="upcoming"
           data-keywords="hdsd may ham sua dun nuoc pha sua giu nhiet"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="thermometer" class="w-6 h-6"></i>
-              </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
-                Sắp cập nhật
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-1">
-              HDSD Thiết bị
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800">
-              Máy Hâm Sữa &amp; Đun Nước
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Mức nhiệt độ chuẩn khi hâm sữa mẹ, rã đông nhanh, đun nước khử clo và cách tẩy cặn canxi định kỳ.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 sm:mb-3">
+            <i data-lucide="thermometer" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>Thư mục dự kiến: <code class="text-slate-500">/hdsd/may-ham-sua/</code></span>
-            <i data-lucide="clock" class="w-4 h-4"></i>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-amber-600 uppercase tracking-wider">
+                  HDSD Thiết bị
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 leading-snug mt-0.5">
+                  Máy Hâm Sữa &amp; Đun Nước
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-100 text-slate-500 shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="clock" class="w-3 h-3"></i>
+                <span>Sắp có</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Nhiệt độ chuẩn hâm sữa mẹ, rã đông nhanh, đun nước khử clo và cách tẩy cặn canxi định kỳ.
+            </p>
           </div>
         </div>
 
         <!-- DEVICE 3: MÁY HÚT SỮA (PLANNED) -->
         <div
           onclick="showComingSoon('Máy Hút Sữa & Vệ Sinh Phụ Kiện', 'hdsd/may-hut-sua')"
-          class="topic-card card-hover cursor-pointer bg-white rounded-3xl p-6 border border-cream-200 hover:border-skysoft-600/40 flex flex-col justify-between"
+          class="topic-card card-hover cursor-pointer bg-white/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 hover:border-skysoft-600/40 flex flex-row sm:flex-col items-start gap-3 sm:gap-0 relative"
           data-category="hdsd"
           data-status="upcoming"
           data-keywords="hdsd may hut sua massage kich sua van chan khong"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center">
-                <i data-lucide="gauge" class="w-6 h-6"></i>
-              </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
-                Sắp cập nhật
-              </span>
-            </div>
-
-            <div class="text-xs font-semibold text-skysoft-600 uppercase tracking-wider mb-1">
-              HDSD Thiết bị
-            </div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-800">
-              Máy Hút Sữa &amp; Phụ Kiện
-            </h3>
-            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-              Cách lắp phễu &amp; van chân không đúng khớp, chọn chế độ massage/hút sâu và lưu ý không tiệt trùng nhiệt dây dẫn khí.
-            </p>
+          <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center shrink-0 sm:mb-3">
+            <i data-lucide="gauge" class="w-5 h-5"></i>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>Thư mục dự kiến: <code class="text-slate-500">/hdsd/may-hut-sua/</code></span>
-            <i data-lucide="clock" class="w-4 h-4"></i>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold text-skysoft-600 uppercase tracking-wider">
+                  HDSD Thiết bị
+                </div>
+                <h3 class="font-display font-bold text-[15px] sm:text-lg text-slate-800 leading-snug mt-0.5">
+                  Máy Hút Sữa &amp; Phụ Kiện
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-100 text-slate-500 shrink-0 sm:absolute sm:top-5 sm:right-5">
+                <i data-lucide="clock" class="w-3 h-3"></i>
+                <span>Sắp có</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              Lắp phễu &amp; van chân không đúng khớp, chọn chế độ massage/hút sâu và lưu ý vệ sinh dây dẫn khí.
+            </p>
           </div>
         </div>
       </div>
@@ -932,19 +888,11 @@
 
       const ageSummaryEl = document.getElementById('lucaAgeSummary');
       const ageSubtextEl = document.getElementById('lucaAgeSubtext');
-      const daysBadgeEl = document.getElementById('lucaDaysBadge');
-      const lunarBirthEl = document.getElementById('lucaLunarBirth');
-
-      // 24/11/2026 dương lịch tương ứng ngày 16/10/2026 âm lịch (năm Bính Ngọ)
-      if (lunarBirthEl) {
-        lunarBirthEl.textContent = '16/10/2026';
-      }
 
       if (diffDays < 0) {
         const daysLeft = Math.abs(diffDays);
-        ageSummaryEl.textContent = `còn ${daysLeft} ngày nữa chào đời`;
-        ageSubtextEl.textContent = 'Dự sinh ngày 24/11/2026 (tức 16/10 năm Bính Ngọ)';
-        daysBadgeEl.textContent = `-${daysLeft} ngày`;
+        if (ageSummaryEl) ageSummaryEl.textContent = `còn ${daysLeft} ngày chào đời`;
+        if (ageSubtextEl) ageSubtextEl.textContent = 'Dự sinh 24/11/2026';
         return;
       }
 
@@ -960,15 +908,16 @@
       }
       const extraDaysAfterMonth = Math.floor((today.getTime() - monthAnchor.getTime()) / (1000 * 60 * 60 * 24));
 
-      ageSummaryEl.textContent = `${diffDays} ngày tuổi`;
-      daysBadgeEl.textContent = `${diffDays} ngày`;
+      if (ageSummaryEl) ageSummaryEl.textContent = `${diffDays} ngày tuổi`;
 
-      if (months >= 1) {
-        ageSubtextEl.textContent = `Tương đương ${months} tháng ${extraDaysAfterMonth} ngày (${weeks} tuần ${remDays} ngày) • Năm Bính Ngọ`;
-      } else if (weeks >= 1) {
-        ageSubtextEl.textContent = `Tương đương ${weeks} tuần ${remDays} ngày • Sinh ngày 16/10 năm Bính Ngọ`;
-      } else {
-        ageSubtextEl.textContent = `Chào đời ngày 24/11/2026 (16/10 năm Bính Ngọ)`;
+      if (ageSubtextEl) {
+        if (months >= 1) {
+          ageSubtextEl.textContent = `${months} tháng ${extraDaysAfterMonth} ngày (${weeks} tuần ${remDays} ngày)`;
+        } else if (weeks >= 1) {
+          ageSubtextEl.textContent = `${weeks} tuần ${remDays} ngày`;
+        } else {
+          ageSubtextEl.textContent = 'Giai đoạn sơ sinh';
+        }
       }
     }
 
@@ -1011,40 +960,57 @@
       let totalMl = 0;
       let bottleCount = 0;
       let sleepMs = 0;
+      let sleepCount = 0;
       dayItems.forEach(a => {
         if (a.type === 'bottle') {
           totalMl += Number(a.payload?.amountMl || 0);
           bottleCount++;
-        } else if (a.type === 'sleep' && a.endAt) {
-          sleepMs += Math.max(0, a.endAt - a.startAt);
+        } else if (a.type === 'sleep') {
+          sleepCount++;
+          if (a.endAt) sleepMs += Math.max(0, a.endAt - a.startAt);
         }
       });
 
       const [yy, mm, dd] = latestKey.split('-');
-      document.getElementById('liveLogDateBadge').innerHTML =
-        `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Nhật ký ${dd}/${mm}`;
-      document.getElementById('liveMilkVal').textContent = `${totalMl} ml (${bottleCount} cữ)`;
+      const dateBadge = document.getElementById('liveLogDateBadge');
+      if (dateBadge) {
+        dateBadge.innerHTML =
+          `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Nhật ký ${dd}/${mm}`;
+      }
+
+      const milkValEl = document.getElementById('liveMilkVal');
+      const milkSubEl = document.getElementById('liveMilkSub');
+      if (milkValEl) milkValEl.textContent = `${totalMl} ml`;
+      if (milkSubEl) milkSubEl.textContent = `${bottleCount} cữ bình`;
 
       const sleepMins = Math.round(sleepMs / 60000);
       const sH = Math.floor(sleepMins / 60);
       const sM = sleepMins % 60;
-      document.getElementById('liveSleepVal').textContent = `${sH}g ${pad(sM)}p ngủ`;
+      const sleepValEl = document.getElementById('liveSleepVal');
+      const sleepSubEl = document.getElementById('liveSleepSub');
+      if (sleepValEl) sleepValEl.textContent = `${sH}g ${pad(sM)}p`;
+      if (sleepSubEl) sleepSubEl.textContent = `${sleepCount} giấc ngủ`;
 
       // Latest weight & height
       const weightRec = active.find(a => a.type === 'weight' && a.payload?.valueGrams);
       const heightRec = active.find(a => a.type === 'height' && a.payload?.valueMm);
-      const vitalsParts = [];
-      if (weightRec) vitalsParts.push(`${(weightRec.payload.valueGrams / 1000).toFixed(2)} kg`);
-      if (heightRec) vitalsParts.push(`${(heightRec.payload.valueMm / 10).toFixed(1)} cm`);
-      if (vitalsParts.length > 0) {
-        document.getElementById('liveVitalsVal').textContent = vitalsParts.join(' • ');
+      const vitalsValEl = document.getElementById('liveVitalsVal');
+      const vitalsSubEl = document.getElementById('liveVitalsSub');
+      if (weightRec && vitalsValEl) {
+        vitalsValEl.textContent = `${(weightRec.payload.valueGrams / 1000).toFixed(2)} kg`;
+      }
+      if (heightRec && vitalsSubEl) {
+        vitalsSubEl.textContent = `${(heightRec.payload.valueMm / 10).toFixed(1)} cm`;
       }
 
       // Latest milestone
       const milestoneRec = active.find(a => a.type === 'milestone' && a.payload?.title);
-      if (milestoneRec) {
+      const milestoneChip = document.getElementById('liveMilestoneChip');
+      const milestoneVal = document.getElementById('liveMilestoneVal');
+      if (milestoneRec && milestoneChip && milestoneVal) {
         const mDate = toKey(milestoneRec.startAt).split('-').slice(1).reverse().join('/');
-        document.getElementById('liveMilestoneVal').textContent = `${milestoneRec.payload.title} (${mDate})`;
+        milestoneVal.textContent = `${milestoneRec.payload.title} (${mDate})`;
+        milestoneChip.classList.remove('hidden');
       }
     }
 
@@ -1134,7 +1100,7 @@
       const label = document.getElementById('toggleComposerLabel');
       const willOpen = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
       form.classList.toggle('hidden', !willOpen);
-      label.textContent = willOpen ? 'Thu gọn' : 'Viết ghi chú';
+      label.textContent = willOpen ? 'Thu gọn' : 'Ghi chú';
       if (willOpen) {
         selectNoteAuthor(selectedNoteAuthor);
         selectNoteTag(selectedNoteTag);
@@ -1171,7 +1137,7 @@
         listEl.innerHTML = `
           <div class="rounded-2xl bg-cream-50/80 border border-dashed border-cream-200 px-4 py-5 text-center space-y-1.5">
             <p class="text-sm font-semibold text-slate-600">Chưa có ghi chú bàn giao ca nào</p>
-            <p class="text-xs text-slate-400">Bấm <strong>Viết ghi chú</strong> ở góc trên để dặn dò nhanh về sữa trong tủ, giấc ngủ hay cữ thuốc của Luca.</p>
+            <p class="text-xs text-slate-400">Bấm nút <strong>+ Ghi chú</strong> ở góc trên để dặn dò nhanh về sữa trong tủ, giấc ngủ hay cữ thuốc của Luca.</p>
           </div>
         `;
         doneFooter.classList.add('hidden');
