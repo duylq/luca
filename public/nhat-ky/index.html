@@ -13,21 +13,23 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            cream: { 50: '#FDFBF7', 100: '#F8F4EC', 200: '#EFE6D5' },
-            sage: { 50: '#F2F7F4', 100: '#E0ECE5', 500: '#4E8068', 600: '#3D6653', 700: '#2E4E40' },
-            peach: { 50: '#FFF6F2', 100: '#FFE8DE', 500: '#E87A5D', 600: '#D16245' },
-            skysoft: { 50: '#F0F7FF', 100: '#E0EFFE', 600: '#2563EB' }
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'sans-serif'],
+            },
+            colors: {
+              cream: { 50: '#FDFBF7', 100: '#F8F4EC', 200: '#EFE6D5' },
+              sage: { 50: '#F2F7F4', 100: '#E0ECE5', 500: '#4E8068', 600: '#3D6653', 700: '#2E4E40' },
+              peach: { 50: '#FFF6F2', 100: '#FFE8DE', 500: '#E87A5D', 600: '#D16245' },
+              skysoft: { 50: '#F0F7FF', 100: '#E0EFFE', 600: '#2563EB' }
+            }
           }
         }
-      }
+      };
     }
   </script>
   <style>
@@ -269,7 +271,7 @@
                   type="button"
                   onclick="setChartMode('daily')"
                   data-cmode="daily"
-                  class="cmode-btn bg-white text-sage-700 shadow-xs px-2.5 py-1 rounded-lg transition"
+                  class="cmode-btn bg-white text-sage-700 shadow-sm px-2.5 py-1 rounded-lg transition"
                 >
                   Theo ngày
                 </button>
@@ -553,7 +555,45 @@
   </footer>
 
   <script>
-    lucide.createIcons();
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    async function parseJsonResponse(res) {
+      const text = await res.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error(`Phản hồi không hợp lệ từ máy chủ (HTTP ${res.status}).`);
+      }
+    }
+
+    safeCreateIcons();
 
     const STORAGE_KEY = 'luca_embe_master_json_v1';
     const LUCA_DOB_MS = new Date(2026, 10, 24).getTime(); // 24/11/2026
@@ -711,11 +751,15 @@
           .map(dk => `<option value="${dk}">${formatDisplayDate(dk)}</option>`)
           .join('');
 
-        renderWeeklyChart();
-        renderSelectedDate();
+        if (availableDates.length > 0) {
+          renderSelectedDate();
+        } else {
+          renderWeeklyChart();
+          renderMedsAndMilestones(null);
+        }
         loadCachedAiAnalysis();
         loadTelegramReminderStatus();
-        lucide.createIcons();
+        safeCreateIcons();
       } catch (err) {
         showToast('Không thể đọc dữ liệu JSON: ' + err.message, true);
       }
@@ -739,10 +783,10 @@
       currentChartMode = mode;
       document.querySelectorAll('.cmode-btn').forEach(btn => {
         if (btn.dataset.cmode === mode) {
-          btn.classList.add('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.add('bg-white', 'text-sage-700', 'shadow-sm');
           btn.classList.remove('text-slate-500');
         } else {
-          btn.classList.remove('bg-white', 'text-sage-700', 'shadow-xs');
+          btn.classList.remove('bg-white', 'text-sage-700', 'shadow-sm');
           btn.classList.add('text-slate-500');
         }
       });
@@ -923,6 +967,7 @@
     }
 
     function renderWeeklyChart() {
+      if (!parsedState) return;
       const chartEl = document.getElementById('weeklyChart');
       const scrollWrapper = document.getElementById('chartScrollWrapper');
       const selectedDate = document.getElementById('dateSelect').value;
@@ -1083,6 +1128,7 @@
     }
 
     function renderSelectedDate() {
+      if (!parsedState) return;
       const dk = document.getElementById('dateSelect').value;
       if (!dk || !parsedState.byDate[dk]) return;
 
@@ -1368,7 +1414,7 @@
       try {
         const res = await fetch('../api/analyze-luca', { cache: 'no-store' });
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (data?.ok && data.cached && data.analysis) {
           renderAiOutput({
             analysis: data.analysis,
@@ -1399,7 +1445,7 @@
           }),
         });
 
-        const result = await res.json();
+        const result = await parseJsonResponse(res);
         if (!res.ok || !result.ok) {
           throw new Error(result.error || `HTTP ${res.status}`);
         }
@@ -1446,7 +1492,7 @@
       try {
         const res = await fetch('../api/telegram-reminder', { cache: 'no-store' });
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!data?.ok) return;
 
         if (data.configured) {
@@ -1486,7 +1532,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
         showToast('Đã lưu cài đặt nhắc lịch Telegram!');
       } catch (err) {
@@ -1506,7 +1552,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action }),
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
         showToast(data.message || 'Đã gửi thông báo qua Telegram!');
         loadTelegramReminderStatus();
@@ -1534,7 +1580,7 @@
           const json = JSON.parse(evt.target.result);
           loadDataIntoUI(json, json.exportedAt || Date.now());
           setLastUpdatedDisplay('⏳ Đang đồng bộ lên đám mây...');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json, uploadedAt: new Date().toISOString() }));
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ fileName: file.name, data: json, uploadedAt: new Date().toISOString() }));
 
           const res = await fetch('../api/embe-data', {
             method: 'POST',
@@ -1542,7 +1588,7 @@
             body: JSON.stringify({ fileName: file.name, data: json })
           });
 
-          const result = await res.json();
+          const result = await parseJsonResponse(res);
           if (!res.ok) {
             throw new Error(result.error || `HTTP ${res.status}`);
           }
@@ -1568,10 +1614,10 @@
       try {
         const res = await fetch('../api/embe-data', { cache: 'no-store' });
         if (res.ok) {
-          const payload = await res.json();
+          const payload = await parseJsonResponse(res);
           if (payload && payload.data) {
             const stamp = payload.uploadedAt || payload.data.exportedAt || null;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName: payload.fileName, uploadedAt: stamp, data: payload.data }));
+            safeStorageSet(STORAGE_KEY, JSON.stringify({ fileName: payload.fileName, uploadedAt: stamp, data: payload.data }));
             loadDataIntoUI(payload.data, stamp);
             return;
           }
@@ -1580,14 +1626,14 @@
         // Fallback to localStorage below
       }
 
-      const cached = localStorage.getItem(STORAGE_KEY);
+      const cached = safeStorageGet(STORAGE_KEY);
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
           loadDataIntoUI(parsed.data, parsed.uploadedAt || parsed.data?.exportedAt || null);
           return;
         } catch (e) {
-          localStorage.removeItem(STORAGE_KEY);
+          safeStorageRemove(STORAGE_KEY);
         }
       }
 
