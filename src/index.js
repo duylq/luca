@@ -781,10 +781,412 @@ export default {
       }
     }
 
+    // =========================================================================
+    // 9.5. API CẤU HÌNH & GỬI THỬ NHẮC LỊCH TELEGRAM (/api/telegram-reminder)
+    // =========================================================================
+    if (url.pathname === "/api/telegram-reminder") {
+      const jsonHeaders = {
+        "Content-Type": "application/json; charset=UTF-8",
+        "Cache-Control": "no-store",
+      };
+
+      const hasTelegramSecrets = Boolean(
+        String(env.TELEGRAM_BOT_TOKEN || "").trim() &&
+          String(env.TELEGRAM_CHAT_ID || "").trim()
+      );
+
+      if (request.method === "GET") {
+        const settings = await readTelegramSettings(env);
+        let lastLog = null;
+        if (env.LUCA_KV) {
+          try {
+            lastLog = await env.LUCA_KV.get("luca_telegram_last_log_v1", "json");
+          } catch (e) {}
+        }
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            configured: hasTelegramSecrets,
+            settings,
+            lastLog,
+          }),
+          { status: 200, headers: jsonHeaders }
+        );
+      }
+
+      if (request.method === "POST") {
+        try {
+          const body = await request.json();
+          const action = String(body?.action || "test");
+
+          if (action === "save_settings") {
+            if (!env.LUCA_KV) {
+              return new Response(
+                JSON.stringify({ ok: false, error: "Chưa gắn KV Namespace LUCA_KV." }),
+                { status: 500, headers: jsonHeaders }
+              );
+            }
+            const nextSettings = {
+              enabled: body.enabled !== false,
+              remindVitamins: body.remindVitamins !== false,
+              remindMilestones: body.remindMilestones !== false,
+              eveningSummary: body.eveningSummary !== false,
+            };
+            await env.LUCA_KV.put("luca_telegram_settings_v1", JSON.stringify(nextSettings));
+            return new Response(JSON.stringify({ ok: true, settings: nextSettings }), {
+              status: 200,
+              headers: jsonHeaders,
+            });
+          }
+
+          if (!hasTelegramSecrets) {
+            return new Response(
+              JSON.stringify({
+                ok: false,
+                error:
+                  "Chưa cấu hình TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trong Runtime Secrets của Cloudflare.",
+              }),
+              { status: 500, headers: jsonHeaders }
+            );
+          }
+
+          if (action === "test") {
+            const msg =
+              `🍼 <b>Kết nối Thư Viện Bé Luca thành công!</b>\n\n` +
+              `Hệ thống sẽ tự động nhắc lịch vào các khung giờ:\n` +
+              `• <b>09:00 sáng:</b> Kiểm tra Vitamin sáng, lịch tiêm &amp; Wonder Weeks\n` +
+              `• <b>15:00 chiều:</b> Nhắc Vitamin chiều nếu chưa ghi nhận\n` +
+              `• <b>21:00 tối:</b> Bản tin tổng kết ngày &amp; Ghi chú bàn giao ca`;
+            await sendTelegramMessage(env, msg);
+            return new Response(
+              JSON.stringify({ ok: true, message: "Đã gửi tin nhắn thử tới Telegram!" }),
+              { status: 200, headers: jsonHeaders }
+            );
+          }
+
+          if (action === "send_daily_now") {
+            const result = await runScheduledTelegramCheck(env, "0 14 * * *", true);
+            return new Response(
+              JSON.stringify({
+                ok: true,
+                sent: result.sent,
+                message: result.sent
+                  ? "Đã gửi bản tin tổng kết hôm nay qua Telegram!"
+                  : result.reason || "Không có nội dung cần gửi lúc này.",
+              }),
+              { status: 200, headers: jsonHeaders }
+            );
+          }
+
+          return new Response(
+            JSON.stringify({ ok: false, error: "Hành động không hợp lệ." }),
+            { status: 400, headers: jsonHeaders }
+          );
+        } catch (err) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Lỗi Telegram: " + (err?.message || "Unknown"),
+            }),
+            { status: 500, headers: jsonHeaders }
+          );
+        }
+      }
+    }
+
     // 10. Trả về các file tĩnh bình thường trong public/
     return env.ASSETS.fetch(request);
   },
+
+  // ===========================================================================
+  // CLOUDFLARE CRON TRIGGER: TỰ ĐỘNG QUÉT KV & NHẮC LỊCH QUA TELEGRAM
+  // ===========================================================================
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduledTelegramCheck(env, event.cron, false));
+  },
 };
+
+// =============================================================================
+// TELEGRAM BOT & AUTOMATED REMINDER ENGINE (GMT+7 VIETNAM TIME)
+// =============================================================================
+async function readTelegramSettings(env) {
+  const defaults = {
+    enabled: true,
+    remindVitamins: true,
+    remindMilestones: true,
+    eveningSummary: true,
+  };
+  if (!env.LUCA_KV) return defaults;
+  try {
+    const saved = await env.LUCA_KV.get("luca_telegram_settings_v1", "json");
+    if (saved && typeof saved === "object") {
+      return { ...defaults, ...saved };
+    }
+  } catch (e) {}
+  return defaults;
+}
+
+async function sendTelegramMessage(env, htmlText) {
+  const token = String(env.TELEGRAM_BOT_TOKEN || "").trim();
+  const chatId = String(env.TELEGRAM_CHAT_ID || "").trim();
+  if (!token || !chatId) {
+    throw new Error("Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID.");
+  }
+
+  const tgUrl = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+  const res = await fetch(tgUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: htmlText,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    }),
+  });
+
+  const data = await res.json();
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.description || `Telegram HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function escapeTgHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+async function runScheduledTelegramCheck(env, cronExpr, isManual = false) {
+  const token = String(env.TELEGRAM_BOT_TOKEN || "").trim();
+  const chatId = String(env.TELEGRAM_CHAT_ID || "").trim();
+  if (!token || !chatId) {
+    return { sent: false, reason: "Chưa cấu hình Telegram secrets." };
+  }
+
+  const settings = await readTelegramSettings(env);
+  if (!settings.enabled && !isManual) {
+    return { sent: false, reason: "Nhắc lịch tự động đang tắt." };
+  }
+
+  const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const pad = (n) => String(n).padStart(2, "0");
+  const nowMs = Date.now();
+  const nowVn = new Date(nowMs + VN_OFFSET_MS);
+  const todayKey = `${nowVn.getUTCFullYear()}-${pad(nowVn.getUTCMonth() + 1)}-${pad(nowVn.getUTCDate())}`;
+  const todayVNLabel = `${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;
+  const nowVnHour = nowVn.getUTCHours();
+
+  const toVnDateKey = (ms) => {
+    const d = new Date(ms + VN_OFFSET_MS);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  };
+  const toVnTime = (ms) => {
+    const d = new Date(ms + VN_OFFSET_MS);
+    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  };
+  const minsToHHMM = (mins) => `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
+
+  // Đọc dữ liệu embé mới nhất & ghi chú bàn giao ca từ Cloudflare KV
+  let kvRecord = null;
+  let handoverNotes = [];
+  if (env.LUCA_KV) {
+    try {
+      kvRecord = await env.LUCA_KV.get("embe_master_json", "json");
+    } catch (e) {}
+    try {
+      const notesRaw = await env.LUCA_KV.get("luca_handover_notes_v1", "json");
+      if (Array.isArray(notesRaw)) handoverNotes = notesRaw;
+    } catch (e) {}
+  }
+
+  const rawData = kvRecord?.data || null;
+  const activeActivities = Array.isArray(rawData?.activities)
+    ? rawData.activities
+        .filter((i) => i && i.data && !i.data.deletedAt && i.data.startAt)
+        .map((i) => ({ id: i.id, ...i.data }))
+    : [];
+
+  const todayItems = activeActivities.filter((a) => toVnDateKey(a.startAt) === todayKey);
+  const todayMeds = todayItems.filter((a) => a.type === "medication");
+  const medSchedules = Array.isArray(rawData?.medicationSchedules)
+    ? rawData.medicationSchedules
+        .filter((m) => m.data && !m.data.deletedAt && m.data.enabled)
+        .map((m) => ({ id: m.id, ...m.data }))
+    : [];
+
+  const isMedTakenToday = (sched) => {
+    const sName = String(sched.name || "").trim().toLowerCase();
+    return todayMeds.some((dm) => {
+      if (sched.id && dm.payload?.scheduleId === sched.id) return true;
+      const logName = String(dm.payload?.name || "").trim().toLowerCase();
+      return logName && sName && (logName.includes(sName) || sName.includes(logName));
+    });
+  };
+
+  // Xác định khung giờ chạy (09:00 sáng, 15:00 chiều, 21:00 tối)
+  const isMorningSlot = cronExpr === "0 2 * * *" || (!cronExpr && nowVnHour < 12);
+  const isAfternoonSlot = cronExpr === "0 8 * * *" || (!cronExpr && nowVnHour >= 12 && nowVnHour < 18);
+  const isEveningSlot = cronExpr === "0 14 * * *" || isManual || (!cronExpr && nowVnHour >= 18);
+
+  const lines = [];
+
+  // 1) KHUNG GIỜ SÁNG (09:00 VN): Nhắc Vitamin sáng + Lịch tiêm + Wonder Weeks
+  if (isMorningSlot) {
+    if (settings.remindVitamins && medSchedules.length > 0) {
+      const missedMorning = medSchedules.filter((m) => {
+        const firstMin = m.timesMinutes?.[0] ?? 480;
+        return firstMin < 720 && !isMedTakenToday(m);
+      });
+      if (missedMorning.length > 0) {
+        const listStr = missedMorning
+          .map((m) => `• <b>${escapeTgHtml(m.name)}</b> (lịch ${minsToHHMM(m.timesMinutes?.[0] ?? 480)})`)
+          .join("\n");
+        lines.push(`💊 <b>Nhắc Vitamin buổi sáng cho Luca:</b>\n${listStr}`);
+      }
+    }
+
+    if (settings.remindMilestones) {
+      const dobUtcMs = Date.UTC(2026, 10, 24);
+      const todayUtcMidnight = Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate());
+      const ageDays = Math.max(0, Math.floor((todayUtcMidnight - dobUtcMs) / 86400000));
+
+      // Kiểm tra các mốc tiêm chủng quan trọng (báo trước 3 ngày, 1 ngày hoặc đúng ngày)
+      const vaxMilestones = [
+        { days: 42, label: "Đủ 6 tuần tuổi — Uống Rotavirus liều 1" },
+        { days: 61, label: "Tròn 2 tháng tuổi — 6 trong 1 + Phế cầu + Não mô cầu B" },
+        { days: 92, label: "Tròn 3 tháng tuổi — 6 trong 1 (mũi 2) + Phế cầu + Rota" },
+        { days: 122, label: "Tròn 4 tháng tuổi — 6 trong 1 (mũi 3) + Phế cầu" },
+        { days: 183, label: "Tròn 6 tháng tuổi — Cúm mùa mũi 1" },
+        { days: 274, label: "Tròn 9 tháng tuổi — Sởi đơn + Viêm não Nhật Bản" },
+        { days: 365, label: "Tròn 12 tháng tuổi — MMR + Thủy đậu + Phế cầu nhắc" },
+      ];
+      for (const vm of vaxMilestones) {
+        const diff = vm.days - ageDays;
+        if (diff === 3 || diff === 1 || diff === 0) {
+          const whenText = diff === 0 ? "Hôm nay" : `Còn ${diff} ngày nữa`;
+          lines.push(`💉 <b>Nhắc lịch tiêm chủng (${whenText}):</b>\n• ${vm.label}`);
+        }
+      }
+
+      // Kiểm tra mốc Wonder Weeks sắp bắt đầu (báo trước 2 ngày hoặc ngày đầu)
+      const leapStarts = [
+        { num: 1, day: Math.round(4.5 * 7), name: "Thế giới của các giác quan" },
+        { num: 2, day: Math.round(7.5 * 7), name: "Thế giới của các khuôn mẫu" },
+        { num: 3, day: Math.round(11.5 * 7), name: "Những chuyển đổi mượt mà" },
+        { num: 4, day: Math.round(14.5 * 7), name: "Thế giới của các sự kiện" },
+        { num: 5, day: Math.round(22.5 * 7), name: "Thế giới của các mối quan hệ" },
+      ];
+      for (const lp of leapStarts) {
+        const diff = lp.day - ageDays;
+        if (diff === 2 || diff === 0) {
+          const whenText = diff === 0 ? "Bắt đầu hôm nay" : "Bắt đầu sau 2 ngày nữa";
+          lines.push(`⛈️ <b>Wonder Weeks — Leap ${lp.num} (${whenText}):</b>\n• ${lp.name}. Cả nhà chuẩn bị tinh thần dỗ bé bám mẹ hơn nhé!`);
+        }
+      }
+    }
+  }
+
+  // 2) KHUNG GIỜ CHIỀU (15:00 VN): Nhắc Vitamin chiều hoặc các cữ chưa uống trong ngày
+  if (isAfternoonSlot && settings.remindVitamins && medSchedules.length > 0) {
+    const missedToday = medSchedules.filter((m) => {
+      const firstMin = m.timesMinutes?.[0] ?? 840;
+      return firstMin <= 930 && !isMedTakenToday(m);
+    });
+    if (missedToday.length > 0) {
+      const listStr = missedToday
+        .map((m) => `• <b>${escapeTgHtml(m.name)}</b> (lịch ${minsToHHMM(m.timesMinutes?.[0] ?? 840)})`)
+        .join("\n");
+      lines.push(`🔔 <b>Nhắc bổ sung Vitamin chiều (${todayVNLabel}):</b>\n${listStr}`);
+    }
+  }
+
+  // 3) KHUNG GIỜ TỐI (21:00 VN) HOẶC GỬI THỦ CÔNG: Tổng kết ngày & Bàn giao ca
+  if (isEveningSlot && (settings.eveningSummary || isManual)) {
+    let totalMl = 0, bottleCount = 0, nursingMins = 0, sleepMins = 0, sleepCount = 0;
+    let wetCount = 0, dirtyCount = 0;
+
+    for (const a of todayItems) {
+      if (a.type === "bottle") {
+        totalMl += Number(a.payload?.amountMl || 0);
+        bottleCount++;
+      } else if (a.type === "nursing") {
+        nursingMins += Math.round(
+          (Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0)) / 60
+        );
+      } else if (a.type === "sleep") {
+        sleepCount++;
+        if (a.endAt && a.endAt > a.startAt) {
+          sleepMins += Math.round((a.endAt - a.startAt) / 60000);
+        }
+      } else if (a.type === "diaper") {
+        if (a.payload?.wet) wetCount++;
+        if (a.payload?.dirty) dirtyCount++;
+      }
+    }
+
+    const sH = Math.floor(sleepMins / 60);
+    const sM = sleepMins % 60;
+    const medStatusLines = medSchedules.map((m) => {
+      const ok = isMedTakenToday(m);
+      return `${ok ? "✅" : "⚠️"} ${escapeTgHtml(m.name)}`;
+    });
+
+    const syncNote = kvRecord?.uploadedAt
+      ? `<i>(Đồng bộ embé lúc ${toVnTime(new Date(kvRecord.uploadedAt).getTime())})</i>`
+      : `<i>(Chưa có đồng bộ mới hôm nay)</i>`;
+
+    let summaryBlock =
+      `🌙 <b>Tổng kết nhật ký bé Luca — ${todayVNLabel}</b>\n${syncNote}\n\n` +
+      `🍼 <b>Sữa bú:</b> ${totalMl} ml (${bottleCount} cữ bình${nursingMins > 0 ? `, ${nursingMins}p ti mẹ` : ""})\n` +
+      `😴 <b>Giấc ngủ:</b> ${sH}g ${pad(sM)}p (${sleepCount} giấc)\n` +
+      `🧷 <b>Thay tã:</b> ${wetCount} tã ướt • ${dirtyCount} tã bẩn`;
+
+    if (medStatusLines.length > 0) {
+      summaryBlock += `\n💊 <b>Vitamin:</b> ${medStatusLines.join(" | ")}`;
+    }
+
+    const activeNotes = handoverNotes.filter((n) => !n.done).slice(0, 4);
+    if (activeNotes.length > 0) {
+      const notesText = activeNotes
+        .map((n) => `• ${n.pinned ? "📌 " : ""}${escapeTgHtml(n.author)}: ${escapeTgHtml(n.content)}`)
+        .join("\n");
+      summaryBlock += `\n\n📋 <b>Ghi chú bàn giao ca đang mở:</b>\n${notesText}`;
+    }
+
+    lines.push(summaryBlock);
+  }
+
+  if (lines.length === 0) {
+    return { sent: false, reason: "Bé đã hoàn thành đủ lịch, không có nhắc nhở cần gửi." };
+  }
+
+  const finalMessage =
+    isEveningSlot && (settings.eveningSummary || isManual)
+      ? lines.join("\n\n")
+      : `👶 <b>Nhắc lịch chăm sóc bé Luca (${todayVNLabel})</b>\n\n` +
+        lines.join("\n\n") +
+        `\n\n<i>💡 Mở Thư viện Luca để xem chi tiết hoặc đồng bộ embé mới nhất.</i>`;
+
+  await sendTelegramMessage(env, finalMessage);
+
+  if (env.LUCA_KV) {
+    try {
+      await env.LUCA_KV.put(
+        "luca_telegram_last_log_v1",
+        JSON.stringify({
+          sentAt: new Date().toISOString(),
+          slot: isEveningSlot ? "evening" : isAfternoonSlot ? "afternoon" : "morning",
+          manual: isManual,
+        })
+      );
+    } catch (e) {}
+  }
+
+  return { sent: true };
+}
 
 // Hàm tổng hợp dữ liệu embé theo múi giờ Việt Nam (GMT+7) để gửi Gemini phân tích chuẩn xác
 function buildLucaSummaryForAI(raw) {
