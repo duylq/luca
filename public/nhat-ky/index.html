@@ -443,59 +443,8 @@
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Hỏi AI</span>
           </button>
-        </form>
-
-        <!-- AI Loading Skeleton -->
-        <div id="aiLoadingBox" class="hidden bg-white rounded-2xl border border-cream-200 p-5 space-y-3">
-          <div class="flex items-center gap-2.5 text-sm font-semibold text-sage-700">
-            <span class="w-4 h-4 border-2 border-sage-600 border-t-transparent rounded-full animate-spin"></span>
-            <span>Gemini đang đọc 14 ngày nhật ký của bé Luca...</span>
-          </div>
-          <div class="space-y-2 animate-pulse">
-            <div class="h-3 bg-cream-100 rounded-full w-3/4"></div>
-            <div class="h-3 bg-cream-100 rounded-full w-full"></div>
-            <div class="h-3 bg-cream-100 rounded-full w-5/6"></div>
-          </div>
-        </div>
-
-        <!-- AI Result Output -->
-        <div id="aiResultBox" class="hidden bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 space-y-2.5">
-          <div id="aiQuestionBadge" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100"></div>
-          <div id="aiResultContent" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- 6. Baby Milestones & Vaccinations -->
-      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i>
-              Cột mốc &amp; Tiêm chủng
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Ghi nhận phát triển và các mũi tiêm đã hoàn thành</p>
-          </div>
-          <a
-            href="../tiem-chung/"
-            class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200/70 transition shrink-0"
-          >
-            <span>Lịch tiêm</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </a>
-        </div>
-
-        <div id="milestoneList" class="space-y-2"></div>
-
-        <div class="pt-3 border-t border-dashed border-cream-200 space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Mũi tiêm đã ghi nhận
-          </div>
-          <div id="vaccineChipList" class="flex flex-wrap gap-2"></div>
-        </div>
-      </section>
-
-      <!-- 7. Telegram Automated Reminder & 2-Way Q&A Control Panel -->
-      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-4" aria-label="Nhắc lịch tự động và hỏi đáp 2 chiều qua Telegram">
+      <!-- 7. Telegram Automated Reminder & 2-Way Q&A Control Panel (Hidden by default — Admin only) -->
+      <section id="tgAdminSection" class="hidden bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-4" aria-label="Nhắc lịch tự động và hỏi đáp 2 chiều qua Telegram">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-skysoft-50 text-skysoft-600 border border-skysoft-100 flex items-center justify-center shrink-0">
@@ -506,6 +455,9 @@
                 <h3 class="font-display font-bold text-base text-slate-800 leading-tight">
                   Trợ Lý Telegram 2 Chiều &amp; Nhắc Lịch
                 </h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  🔒 Quản trị
+                </span>
                 <span id="tgStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream-100 text-slate-500">
                   Đang kiểm tra...
                 </span>
@@ -519,7 +471,44 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-wrap self-start sm:self-center">
+          <button
+            type="button"
+            id="tgHideBtn"
+            onclick="hideTelegramAdminPanel(true)"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-slate-600 text-xs font-semibold border border-cream-200 transition cursor-pointer self-start sm:self-center shrink-0"
+          >
+            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+            <span id="tgHideBtnLabel">Ẩn bảng</span>
+          </button>
+        </div>
+
+        <!-- Optional Admin Password Unlock Box (only shown when ADMIN_PASS is configured) -->
+        <form id="tgAdminLockBox" onsubmit="submitTelegramAdminUnlock(event)" class="hidden rounded-2xl bg-cream-50 border border-cream-200 p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="text-xs text-slate-600 sm:flex-1">
+            Nhập mật khẩu quản trị (<code class="bg-white px-1 py-0.5 rounded border border-cream-200">ADMIN_PASS</code>) để mở cấu hình Telegram trên thiết bị này.
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="password"
+              id="tgAdminPassInput"
+              placeholder="Mật khẩu quản trị..."
+              autocomplete="current-password"
+              required
+              class="flex-1 sm:w-44 min-w-0 px-3 py-2 rounded-xl bg-white border border-cream-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40"
+            />
+            <button
+              type="submit"
+              id="tgAdminUnlockBtn"
+              class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              Mở khóa
+            </button>
+          </div>
+        </form>
+
+        <!-- Admin Controls Body -->
+        <div id="tgAdminBody" class="space-y-4">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
               id="tgWebhookBtn"
@@ -553,46 +542,46 @@
               Tổng kết ngay
             </button>
           </div>
-        </div>
 
-        <div id="tgDiagBox" class="hidden rounded-2xl bg-amber-50/70 border border-amber-200 p-3 text-[11px] sm:text-xs text-slate-700 space-y-1"></div>
+          <div id="tgDiagBox" class="hidden rounded-2xl bg-amber-50/70 border border-amber-200 p-3 text-[11px] sm:text-xs text-slate-700 space-y-1"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
-            <input type="checkbox" id="tgOptVitamins" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">💊 Nhắc Vitamin quá giờ</div>
-              <p class="text-[11px] text-slate-500 mt-0.5">Báo lúc 09:00 &amp; 15:00 nếu chưa ghi uống</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+              <input type="checkbox" id="tgOptVitamins" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-800">💊 Nhắc Vitamin quá giờ</div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Báo lúc 09:00 &amp; 15:00 nếu chưa ghi uống</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+              <input type="checkbox" id="tgOptMilestones" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-800">💉 Tiêm chủng &amp; Leap</div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Nhắc trước 1–3 ngày lịch tiêm &amp; Wonder Weeks</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+              <input type="checkbox" id="tgOptEvening" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-800">🌙 Tổng kết 21:00 tối</div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Tóm tắt sữa, ngủ, tã &amp; ghi chú bàn giao ca</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- 2-Way Telegram Commands Quick Cheat Sheet -->
+          <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3 text-[11px] sm:text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-indigo-800">💬 Menu nút bấm &amp; lệnh nhanh trong nhóm Telegram (hãy ghim tin nhắn /menu lên đầu nhóm):</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700"><code>/menu</code> Mở bảng nút bấm</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/homnay</code> Tổng kết</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/dubao</code> Dự đoán cữ tới</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/vitamin</code> Check Vitamin</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/ghichu ...</code> Bàn giao ca</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/hoi ...</code> Hỏi Gemini AI</span>
             </div>
-          </label>
-
-          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
-            <input type="checkbox" id="tgOptMilestones" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">💉 Tiêm chủng &amp; Leap</div>
-              <p class="text-[11px] text-slate-500 mt-0.5">Nhắc trước 1–3 ngày lịch tiêm &amp; Wonder Weeks</p>
-            </div>
-          </label>
-
-          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
-            <input type="checkbox" id="tgOptEvening" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">🌙 Tổng kết 21:00 tối</div>
-              <p class="text-[11px] text-slate-500 mt-0.5">Tóm tắt sữa, ngủ, tã &amp; ghi chú bàn giao ca</p>
-            </div>
-          </label>
-        </div>
-
-        <!-- 2-Way Telegram Commands Quick Cheat Sheet -->
-        <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3 text-[11px] sm:text-xs text-slate-700 space-y-1.5">
-          <div class="font-bold text-indigo-800">💬 Menu nút bấm &amp; lệnh nhanh trong nhóm Telegram (hãy ghim tin nhắn /menu lên đầu nhóm):</div>
-          <div class="flex flex-wrap gap-1.5">
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700"><code>/menu</code> Mở bảng nút bấm</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/homnay</code> Tổng kết</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/dubao</code> Dự đoán cữ tới</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/vitamin</code> Check Vitamin</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/ghichu ...</code> Bàn giao ca</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-100 font-semibold"><code>/hoi ...</code> Hỏi Gemini AI</span>
           </div>
         </div>
       </section>
@@ -603,7 +592,18 @@
   <footer class="border-t border-cream-200 bg-white mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p>Dữ liệu đồng bộ qua Cloudflare KV cho gia đình bé <strong>Luca</strong>.</p>
-      <a href="../" class="text-sage-700 font-semibold hover:underline">← Quay về Trang Chủ Thư Viện Luca</a>
+      <div class="flex items-center gap-3">
+        <a href="../" class="text-sage-700 font-semibold hover:underline">← Quay về Trang Chủ Thư Viện Luca</a>
+        <button
+          type="button"
+          onclick="openTelegramAdminPanel()"
+          class="p-1.5 rounded-lg text-slate-300 hover:text-slate-600 hover:bg-cream-100 transition cursor-pointer"
+          aria-label="Mở cấu hình quản trị"
+          title="Cấu hình Telegram (Quản trị)"
+        >
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -649,9 +649,9 @@
     safeCreateIcons();
 
     const STORAGE_KEY = 'luca_embe_master_json_v1';
+    const TG_ADMIN_KEY = 'luca_tg_admin_visible_v1';
     const LUCA_DOB_MS = new Date(2026, 10, 24).getTime(); // 24/11/2026
-    let parsedState = null;
-    let availableDates = [];
+    let tgAdminRequiresPass = false;
     let currentTypeFilter = 'all';
     let currentChartRange = 7; // 7, 14, 30, 0 (All)
     let currentChartMode = 'daily'; // 'daily' | 'weekly'
@@ -814,7 +814,7 @@
         if (nkPredTimer) clearInterval(nkPredTimer);
         nkPredTimer = setInterval(renderNkLivePrediction, 60000);
         loadCachedAiAnalysis();
-        loadTelegramReminderStatus();
+        syncTelegramAdminVisibility();
         safeCreateIcons();
       } catch (err) {
         showToast('Không thể đọc dữ liệu JSON: ' + err.message, true);
@@ -1516,168 +1516,104 @@
     }
 
     // =========================================================================
-    // GEMINI AI ANALYSIS & CUSTOM Q&A HANDLERS
+    // TELEGRAM AUTOMATED REMINDER CONTROLS (ADMIN ONLY — HIDDEN BY DEFAULT)
     // =========================================================================
-    function formatAiMarkdownToHtml(mdText) {
-      const escaped = String(mdText || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      const lines = escaped.split('\n');
-      let html = '';
-      let inList = false;
-
-      const applyInline = (str) =>
-        str
-          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-          .replace(/\*(.+?)\*/g, '<em>$1</em>');
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) {
-          if (inList) {
-            html += '</ul>';
-            inList = false;
-          }
-          continue;
-        }
-
-        if (line.startsWith('### ') || line.startsWith('## ')) {
-          if (inList) {
-            html += '</ul>';
-            inList = false;
-          }
-          const title = line.replace(/^#{2,3}\s+/, '');
-          html += `<h4 class="font-display font-bold text-sm sm:text-base text-sage-700 pt-2 first:pt-0">${applyInline(title)}</h4>`;
-        } else if (/^[-*•]\s+/.test(line)) {
-          if (!inList) {
-            html += '<ul class="list-disc pl-5 space-y-1.5 text-slate-700">';
-            inList = true;
-          }
-          html += `<li>${applyInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
-        } else if (/^\d+\.\s+/.test(line)) {
-          if (inList) {
-            html += '</ul>';
-            inList = false;
-          }
-          html += `<p class="font-semibold text-slate-800 pt-1.5">${applyInline(line)}</p>`;
-        } else {
-          if (inList) {
-            html += '</ul>';
-            inList = false;
-          }
-          html += `<p class="text-slate-700">${applyInline(line)}</p>`;
-        }
-      }
-
-      if (inList) html += '</ul>';
-      return html;
-    }
-
-    function renderAiOutput({ analysis, generatedAt, cached, question }) {
-      const resultBox = document.getElementById('aiResultBox');
-      const resultContent = document.getElementById('aiResultContent');
-      const questionBadge = document.getElementById('aiQuestionBadge');
-      const metaSubtitle = document.getElementById('aiMetaSubtitle');
-      const runBtnLabel = document.getElementById('runAiBtnLabel');
-
-      resultBox.classList.remove('hidden');
-      resultContent.innerHTML = formatAiMarkdownToHtml(analysis);
-
-      if (question) {
-        questionBadge.classList.remove('hidden');
-        questionBadge.textContent = `❓ Câu hỏi: ${question}`;
-      } else {
-        questionBadge.classList.add('hidden');
-        runBtnLabel.textContent = 'Phân tích lại';
-      }
-
-      if (generatedAt) {
-        const ms = new Date(generatedAt).getTime();
-        metaSubtitle.textContent = `Phân tích lúc ${formatTime(ms)} ngày ${toLocalDateKey(ms).split('-').reverse().join('/')}${cached ? ' (đã lưu sẵn)' : ''}`;
-      }
-    }
-
-    async function loadCachedAiAnalysis() {
+    function isTelegramAdminMode() {
       try {
-        const res = await fetch('../api/analyze-luca', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await parseJsonResponse(res);
-        if (data?.ok && data.cached && data.analysis) {
-          renderAiOutput({
-            analysis: data.analysis,
-            generatedAt: data.generatedAt,
-            cached: true,
-            question: null,
-          });
+        const params = new URLSearchParams(window.location.search);
+        const flag = params.get('admin');
+        if (flag === '1' || flag === 'true') {
+          safeStorageSet(TG_ADMIN_KEY, '1');
+          return true;
+        }
+        if (flag === '0' || flag === 'false') {
+          safeStorageRemove(TG_ADMIN_KEY);
+          return false;
         }
       } catch (e) {}
+      return safeStorageGet(TG_ADMIN_KEY) === '1';
     }
 
-    async function runGeminiAnalysis(forceRefresh = false, customQuestion = '') {
-      const runBtn = document.getElementById('runAiBtn');
-      const askBtn = document.getElementById('askAiBtn');
-      const loadingBox = document.getElementById('aiLoadingBox');
+    function syncTelegramAdminVisibility() {
+      const sec = document.getElementById('tgAdminSection');
+      if (!sec) return;
+      const show = isTelegramAdminMode();
+      sec.classList.toggle('hidden', !show);
+      if (show) {
+        loadTelegramReminderStatus();
+      }
+    }
 
-      runBtn.disabled = true;
-      askBtn.disabled = true;
-      loadingBox.classList.remove('hidden');
+    function openTelegramAdminPanel() {
+      const sec = document.getElementById('tgAdminSection');
+      if (!sec) {
+        showToast('Hãy nạp hoặc chờ dữ liệu nhật ký tải xong rồi mở lại.', true);
+        return;
+      }
+      safeStorageSet(TG_ADMIN_KEY, '1');
+      sec.classList.remove('hidden');
+      loadTelegramReminderStatus();
+      sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
+    async function hideTelegramAdminPanel(shouldLock = false) {
+      safeStorageRemove(TG_ADMIN_KEY);
+      const sec = document.getElementById('tgAdminSection');
+      if (sec) sec.classList.add('hidden');
       try {
-        const res = await fetch('../api/analyze-luca', {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('admin')) {
+          url.searchParams.delete('admin');
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch (e) {}
+
+      if (shouldLock && tgAdminRequiresPass) {
+        try {
+          await fetch('../api/telegram-reminder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'lock_admin' }),
+          });
+        } catch (e) {}
+      }
+      showToast('Đã ẩn bảng cấu hình Telegram trên thiết bị này.');
+    }
+
+    async function submitTelegramAdminUnlock(e) {
+      e.preventDefault();
+      const input = document.getElementById('tgAdminPassInput');
+      const btn = document.getElementById('tgAdminUnlockBtn');
+      const password = (input?.value || '').trim();
+      if (!password) return;
+
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('../api/telegram-reminder', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            forceRefresh,
-            question: customQuestion || undefined,
-          }),
+          body: JSON.stringify({ action: 'unlock_admin', password }),
         });
-
-        const result = await parseJsonResponse(res);
-        if (!res.ok || !result.ok) {
-          throw new Error(result.error || `HTTP ${res.status}`);
-        }
-
-        renderAiOutput({
-          analysis: result.analysis,
-          generatedAt: result.generatedAt,
-          cached: result.cached,
-          question: customQuestion || null,
-        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        if (input) input.value = '';
+        showToast('Đã mở khóa cấu hình Telegram!');
+        loadTelegramReminderStatus();
       } catch (err) {
         showToast(err.message, true);
       } finally {
-        loadingBox.classList.add('hidden');
-        runBtn.disabled = false;
-        askBtn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
-    function askQuickAi(promptText) {
-      document.getElementById('aiQuestionInput').value = promptText;
-      runGeminiAnalysis(false, promptText);
-    }
-
-    function handleCustomAiSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('aiQuestionInput');
-      const q = input.value.trim();
-      if (!q) {
-        runGeminiAnalysis(true, '');
-        return;
-      }
-      runGeminiAnalysis(false, q);
-    }
-
-    // =========================================================================
-    // TELEGRAM AUTOMATED REMINDER CONTROLS
-    // =========================================================================
     async function loadTelegramReminderStatus() {
       const badge = document.getElementById('tgStatusBadge');
       const whBadge = document.getElementById('tgWebhookBadge');
       const whBtn = document.getElementById('tgWebhookBtn');
       const lastText = document.getElementById('tgLastSentText');
+      const lockBox = document.getElementById('tgAdminLockBox');
+      const bodyBox = document.getElementById('tgAdminBody');
+      const hideLabel = document.getElementById('tgHideBtnLabel');
       if (!badge) return;
 
       try {
@@ -1685,6 +1621,21 @@
         if (!res.ok) return;
         const data = await parseJsonResponse(res);
         if (!data?.ok) return;
+
+        tgAdminRequiresPass = Boolean(data.adminRequired);
+        if (hideLabel) hideLabel.textContent = tgAdminRequiresPass ? 'Khóa & Ẩn' : 'Ẩn bảng';
+
+        if (data.adminRequired && !data.unlocked) {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+          badge.textContent = '🔒 Đang khóa';
+          if (whBadge) whBadge.classList.add('hidden');
+          if (lockBox) lockBox.classList.remove('hidden');
+          if (bodyBox) bodyBox.classList.add('hidden');
+          return;
+        }
+
+        if (lockBox) lockBox.classList.add('hidden');
+        if (bodyBox) bodyBox.classList.remove('hidden');
 
         if (data.configured) {
           badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
