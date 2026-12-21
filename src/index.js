@@ -900,6 +900,24 @@ export default {
               status: 200,
               headers: jsonHeaders,
             });
+          }
+
+          if (action === "test") {
+            const nowVn = new Date(Date.now() + 7 * 60 * 60 * 1000);
+            const pad = (n) => String(n).padStart(2, "0");
+            const stamp = `${pad(nowVn.getUTCHours())}:${pad(nowVn.getUTCMinutes())} ngày ${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;
+            await sendTelegramMessage(
+              env,
+              `✅ <b>Kết nối Telegram Bot thành công!</b>\n\n` +
+                `Trợ lý Bé Luca đã sẵn sàng nhắc lịch tự động lúc <b>09:00 • 15:00 • 21:00</b> hằng ngày.\n` +
+                `<i>Thời gian gửi thử: ${stamp}</i>`
+            );
+            return new Response(
+              JSON.stringify({ ok: true, message: "Đã gửi tin nhắn thử nghiệm tới Telegram!" }),
+              { status: 200, headers: jsonHeaders }
+            );
+          }
+
           if (action === "check_webhook") {
             const token = String(env.TELEGRAM_BOT_TOKEN || "").trim();
             const infoRes = await fetch(
