@@ -84,45 +84,85 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+    /* Ngăn iOS Safari tự động phóng to khi chạm vào ô nhập cân nặng, số bác sĩ hoặc tìm kiếm */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3">
+  <!-- Compact Single-Row Sticky Header (Mobile-First) -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <a
           href="../"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
           title="Quay về trang chủ Thư viện Bé Luca"
         >
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Thư viện Luca</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
         </a>
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-600/20 shrink-0">
-          <i data-lucide="heart-pulse" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+
+        <div class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="heart-pulse" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
-            Tủ Thuốc &amp; Sơ Cứu Khẩn Cấp
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
-            Tính liều hạ sốt, sơ cứu hóc dị vật &amp; danh bạ Bệnh viện Nhi TP.HCM
-          </p>
-        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Tủ Thuốc &amp; Sơ Cứu
+        </h1>
       </div>
 
-      <!-- Quick Search Bar -->
-      <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Desktop Search -->
+        <div class="hidden sm:block relative w-60">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInputDesktop"
+            placeholder="Tìm: hạ sốt, hóc, Nhi Đồng..."
+            oninput="syncSearchInputs(this.value)"
+            class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            id="clearSearchBtnDesktop"
+            onclick="clearSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            title="Xóa tìm kiếm"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Search Toggle Button -->
+        <button
+          type="button"
+          onclick="toggleMobileSearch()"
+          class="sm:hidden p-2 rounded-xl bg-white hover:bg-cream-100 text-slate-600 border border-cream-200 transition"
+          aria-label="Tìm nhanh"
+          title="Tìm nhanh"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Search Drawer -->
+    <div id="mobileSearchDrawer" class="hidden sm:hidden px-3 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           type="text"
           id="searchInput"
           placeholder="Tìm nhanh: hạ sốt, hóc, sặc sữa, Nhi Đồng..."
-          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+          oninput="syncSearchInputs(this.value)"
+          class="w-full pl-9 pr-8 py-2 text-base bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
         />
         <button
+          type="button"
           id="clearSearchBtn"
           onclick="clearSearch()"
           class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
@@ -133,48 +173,48 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
-      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+    <!-- Compact Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Tabs">
         <button
           onclick="switchTab('all')"
           data-tab="all"
-          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+          class="tab-btn tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
         >
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           Tất cả
         </button>
         <button
           onclick="switchTab('dosage')"
           data-tab="dosage"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="calculator" class="w-4 h-4"></i>
-          Tính liều hạ sốt
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          Tính liều sốt
         </button>
         <button
           onclick="switchTab('firstaid')"
           data-tab="firstaid"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          Sơ cứu khẩn cấp
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+          Sơ cứu
         </button>
         <button
           onclick="switchTab('kit')"
           data-tab="kit"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="briefcase-medical" class="w-4 h-4"></i>
-          Tủ thuốc gia đình
+          <i data-lucide="briefcase-medical" class="w-3.5 h-3.5"></i>
+          Tủ thuốc
         </button>
         <button
           onclick="switchTab('contacts')"
           data-tab="contacts"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="phone-call" class="w-4 h-4"></i>
-          Danh bạ cấp cứu
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+          Danh bạ Nhi
         </button>
       </nav>
     </div>
@@ -190,88 +230,88 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7">
 
-    <!-- CRITICAL NEWBORN SAFETY BANNER -->
-    <section class="searchable-card bg-gradient-to-br from-rose-600 via-rose-700 to-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg shadow-rose-600/15" data-keywords="sot tre duoi 3 thang tuoi 38 do cap cuu 115">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-amber-200">
-            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-            <span id="newbornSafetyBadge">Quy tắc vàng cho trẻ dưới 3 tháng tuổi</span>
+    <!-- CRITICAL NEWBORN SAFETY BANNER (COMPACT ON MOBILE) -->
+    <section class="searchable-card bg-gradient-to-br from-rose-600 via-rose-700 to-slate-900 text-white rounded-3xl p-4 sm:p-6 shadow-md shadow-rose-600/15" data-keywords="sot tre duoi 3 thang tuoi 38 do cap cuu 115">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+            <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+            <span id="newbornSafetyBadge">Quy tắc vàng cho trẻ dưới 3 tháng</span>
           </div>
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
-            Trẻ dưới 3 tháng sốt ≥ 38°C: Đưa đi khám bác sĩ NGAY!
+          <h2 class="font-display font-extrabold text-base sm:text-xl leading-snug">
+            Trẻ dưới 3 tháng sốt ≥ 38°C: Đưa đi khám NGAY!
           </h2>
-          <p class="text-sm text-rose-100 leading-relaxed">
-            Ở giai đoạn sơ sinh (&lt; 3 tháng tuổi), sốt có thể là dấu hiệu nhiễm trùng cần được bác sĩ đánh giá trực tiếp. <strong>Không tự ý cho bé uống thuốc hạ sốt</strong> trước khi đưa đi khám để tránh che lấp triệu chứng.
+          <p class="text-xs sm:text-sm text-rose-100 leading-relaxed">
+            Giai đoạn sơ sinh (&lt; 3 tháng), sốt cần bác sĩ đánh giá trực tiếp. <strong>Không tự ý cho uống thuốc hạ sốt</strong> trước khi khám để tránh che lấp triệu chứng.
           </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+        <div class="grid grid-cols-2 sm:flex lg:flex-col gap-2 shrink-0">
           <a
             href="tel:115"
-            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-rose-700 font-display font-extrabold text-sm hover:bg-rose-50 transition shadow-md"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white text-rose-700 font-display font-extrabold text-xs sm:text-sm hover:bg-rose-50 transition shadow-md"
           >
-            <i data-lucide="phone-call" class="w-4 h-4"></i>
-            <span>Gọi Cấp Cứu 115</span>
+            <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
+            <span>Cấp Cứu 115</span>
           </a>
           <a
             href="#sec-contacts"
-            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:px-5 sm:py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition"
           >
-            <i data-lucide="building-2" class="w-4 h-4"></i>
-            <span>Số Bệnh viện Nhi TP.HCM</span>
+            <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+            <span>BV Nhi TP.HCM</span>
           </a>
         </div>
       </div>
     </section>
 
     <!-- Empty Search State -->
-    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="search-x" class="w-7 h-7"></i>
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-8 sm:p-10 text-center">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-6 h-6 sm:w-7 sm:h-7"></i>
       </div>
-      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
-      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "Paracetamol", "hóc", "sặc sữa", "co giật" hoặc "Nhi Đồng".</p>
-      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+      <h3 class="font-display font-bold text-slate-800 text-base sm:text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "Paracetamol", "hóc", "sặc sữa", "co giật" hoặc "Nhi Đồng".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
         Xem lại toàn bộ cẩm nang
       </button>
     </div>
 
     <!-- SECTION 1: PARACETAMOL DOSAGE CALCULATOR -->
     <section id="sec-dosage" class="content-section">
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh lieu ha sot paracetamol hapacol acetaminophen ibuprofen can nang">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-cream-200">
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="tinh lieu ha sot paracetamol hapacol acetaminophen ibuprofen can nang">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-4 border-b border-cream-200">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
-              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Công cụ tính liều chuẩn y khoa
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full">
+              <i data-lucide="calculator" class="w-3 h-3"></i> Tính liều chuẩn y khoa
             </span>
-            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-              Tính liều Paracetamol (Acetaminophen) theo cân nặng
+            <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+              Tính liều Paracetamol theo cân nặng
             </h2>
-            <p class="text-sm text-slate-500 mt-1">
-              Công thức chuẩn: <strong>10 – 15 mg / kg / lần</strong> • Cách nhau <strong>4 – 6 giờ</strong> • Tối đa <strong>4 – 5 lần / 24 giờ</strong>.
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <strong>10–15 mg/kg/lần</strong> • Cách <strong>4–6 giờ</strong> • Tối đa <strong>4–5 lần/24h</strong>.
             </p>
           </div>
-          <span id="weightSyncBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-sage-50 text-sage-700 border border-sage-200/70 shrink-0 w-fit">
+          <span id="weightSyncBadge" class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-xl bg-sage-50 text-sage-700 border border-sage-200/70 shrink-0 w-fit">
             Cân nặng Luca: đang đồng bộ...
           </span>
         </div>
 
         <!-- Newborn Age Guard Alert (Visible when Luca < 90 days old) -->
-        <div id="under3MonthAlert" class="hidden mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-900 leading-relaxed">
-          <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+        <div id="under3MonthAlert" class="hidden mt-3.5 bg-amber-50 border border-amber-200 rounded-2xl p-3 sm:p-4 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 leading-relaxed">
+          <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 shrink-0 mt-0.5"></i>
           <div>
-            <strong>Lưu ý theo độ tuổi hiện tại của Luca (<span id="lucaCurrentDaysText">--</span> ngày tuổi):</strong> Hiện tại bé vẫn <strong>dưới 3 tháng tuổi</strong>. Chỉ dùng liều tính dưới đây khi có <strong>chỉ định trực tiếp của bác sĩ</strong> (ví dụ sau khi khám hoặc sau tiêm chủng).
+            <strong>Luca hiện <span id="lucaCurrentDaysText">--</span> ngày tuổi (&lt; 3 tháng):</strong> Chỉ dùng liều dưới đây khi có <strong>chỉ định trực tiếp của bác sĩ</strong> (sau khám hoặc sau tiêm).
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 mt-4 sm:mt-5 items-start">
           <!-- Weight Input -->
-          <div class="lg:col-span-5 space-y-4">
+          <div class="lg:col-span-5 space-y-3.5">
             <div>
-              <label for="weightInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="weightInput" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 Cân nặng hiện tại của bé (kg)
               </label>
               <div class="flex items-center gap-2">
@@ -282,9 +322,9 @@
                   max="25"
                   step="0.1"
                   value="2.7"
-                  class="w-full px-4 py-3 bg-cream-50 border border-cream-200 rounded-2xl font-display font-extrabold text-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 bg-cream-50 border border-cream-200 rounded-2xl font-display font-extrabold text-lg sm:text-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500"
                 />
-                <span class="px-4 py-3 rounded-2xl bg-cream-100 text-slate-700 font-bold text-sm shrink-0">kg</span>
+                <span class="px-3.5 py-2.5 rounded-2xl bg-cream-100 text-slate-700 font-bold text-sm shrink-0">kg</span>
               </div>
               <input
                 type="range"
@@ -293,9 +333,9 @@
                 max="18"
                 step="0.1"
                 value="2.7"
-                class="w-full mt-3 accent-rose-600 cursor-pointer"
+                class="w-full mt-2.5 accent-rose-600 cursor-pointer"
               />
-              <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-0.5">
                 <span>2.5 kg</span>
                 <span>6 kg</span>
                 <span>10 kg</span>
@@ -304,52 +344,51 @@
               </div>
             </div>
 
-            <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-4 text-xs text-rose-900 space-y-1.5 leading-relaxed">
+            <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3 sm:p-4 text-[11px] sm:text-xs text-rose-900 space-y-1 leading-relaxed">
               <div class="font-bold flex items-center gap-1.5">
-                <i data-lucide="ban" class="w-4 h-4 text-rose-600"></i>
+                <i data-lucide="ban" class="w-3.5 h-3.5 text-rose-600"></i>
                 Lưu ý an toàn thuốc hạ sốt:
               </div>
-              <p>• <strong>KHÔNG dùng Ibuprofen</strong> cho trẻ dưới 6 tháng tuổi hoặc khi nghi ngờ sốt xuất huyết.</p>
-              <p>• <strong>KHÔNG dùng Aspirin</strong> cho trẻ em.</p>
-              <p>• Đọc kỹ vỏ thuốc tránh uống trùng 2 loại thuốc đều chứa thành phần <em>Paracetamol</em>.</p>
+              <p>• <strong>KHÔNG dùng Ibuprofen</strong> cho trẻ &lt; 6 tháng hoặc nghi sốt xuất huyết.</p>
+              <p>• <strong>KHÔNG dùng Aspirin</strong>; tránh uống trùng 2 loại đều có <em>Paracetamol</em>.</p>
             </div>
           </div>
 
-          <!-- Calculated Dosage Cards -->
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="sm:col-span-2 bg-sage-50 border border-sage-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <!-- Calculated Dosage Cards (Compact 2-Column Grid on Mobile) -->
+          <div class="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3.5">
+            <div class="col-span-2 bg-sage-50 border border-sage-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-sage-700">Liều 1 lần uống (10–15 mg/kg)</div>
-                <div id="doseMgRange" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mt-0.5">27 – 41 mg</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sage-700">Liều 1 lần uống (10–15 mg/kg)</div>
+                <div id="doseMgRange" class="font-display font-extrabold text-xl sm:text-3xl text-slate-800 mt-0.5">27 – 41 mg</div>
               </div>
               <div class="text-left sm:text-right">
-                <div class="text-xs font-semibold text-slate-500">Tổng tối đa / 24 giờ</div>
-                <div id="doseMaxDay" class="font-display font-bold text-base text-rose-600">Không quá 162 mg/ngày</div>
+                <div class="text-[11px] font-semibold text-slate-500">Tổng tối đa / 24 giờ</div>
+                <div id="doseMaxDay" class="font-display font-bold text-sm sm:text-base text-rose-600">Không quá 162 mg/ngày</div>
               </div>
             </div>
 
-            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
-              <div class="text-xs font-bold text-slate-500 uppercase">💧 Si-rô 160mg / 5ml</div>
-              <div id="doseSyrup160" class="font-display font-extrabold text-xl text-skysoft-600 mt-1">0.8 – 1.3 ml</div>
-              <p class="text-[11px] text-slate-500 mt-1">Đong chính xác bằng xi-lanh chia vạch ml đi kèm chai.</p>
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 sm:p-4">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">💧 Si-rô 160mg/5ml</div>
+              <div id="doseSyrup160" class="font-display font-extrabold text-lg sm:text-xl text-skysoft-600 mt-1">0.8 – 1.3 ml</div>
+              <p class="text-[10px] sm:text-[11px] text-slate-500 mt-1 leading-snug">Đong bằng xi-lanh chia vạch ml.</p>
             </div>
 
-            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
-              <div class="text-xs font-bold text-slate-500 uppercase">💧 Nhỏ giọt 100mg / 1ml</div>
-              <div id="doseDrops100" class="font-display font-extrabold text-xl text-indigo-600 mt-1">0.3 – 0.4 ml</div>
-              <p class="text-[11px] text-slate-500 mt-1">Dạng nhỏ giọt đậm đặc cho trẻ nhỏ (kiểm tra kỹ nhãn chai).</p>
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 sm:p-4">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">💧 Nhỏ giọt 100mg/ml</div>
+              <div id="doseDrops100" class="font-display font-extrabold text-lg sm:text-xl text-indigo-600 mt-1">0.3 – 0.4 ml</div>
+              <p class="text-[10px] sm:text-[11px] text-slate-500 mt-1 leading-snug">Dạng nhỏ giọt đậm đặc, xem kỹ nhãn.</p>
             </div>
 
-            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
-              <div class="text-xs font-bold text-slate-500 uppercase">📦 Gói bột 80mg / 150mg</div>
-              <div id="dosePacket" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-1">~ 1/2 gói 80mg</div>
-              <p class="text-[11px] text-slate-500 mt-1">Chỉ chia gói khi đúng liều hoặc ưu tiên dùng si-rô cho chuẩn ml.</p>
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 sm:p-4">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">📦 Gói bột 80/150mg</div>
+              <div id="dosePacket" class="font-display font-bold text-xs sm:text-base text-slate-800 mt-1 leading-snug">~ 1/2 gói 80mg</div>
+              <p class="text-[10px] sm:text-[11px] text-slate-500 mt-1 leading-snug">Ưu tiên si-rô để chia ml chuẩn.</p>
             </div>
 
-            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4">
-              <div class="text-xs font-bold text-slate-500 uppercase">💊 Viên đạn hậu môn</div>
-              <div id="doseSupp" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-1">Hỏi ý kiến bác sĩ</div>
-              <p class="text-[11px] text-slate-500 mt-1">Dùng khi bé nôn ói nhiều không uống được (80mg cho 5–8kg; 150mg cho 10–15kg).</p>
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 sm:p-4">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">💊 Viên đạn hậu môn</div>
+              <div id="doseSupp" class="font-display font-bold text-xs sm:text-base text-slate-800 mt-1 leading-snug">Hỏi ý kiến bác sĩ</div>
+              <p class="text-[10px] sm:text-[11px] text-slate-500 mt-1 leading-snug">Khi nôn ói nhiều (80mg: 5–8kg).</p>
             </div>
           </div>
         </div>
@@ -357,79 +396,79 @@
     </section>
 
     <!-- SECTION 2: EMERGENCY FIRST AID FOR INFANTS (< 1 YEAR) -->
-    <section id="sec-firstaid" class="content-section space-y-4">
+    <section id="sec-firstaid" class="content-section space-y-3.5">
       <div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
-          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Kỹ năng cả nhà cần thuộc lòng
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full">
+          <i data-lucide="shield-alert" class="w-3 h-3"></i> Kỹ năng cả nhà cần nhớ
         </span>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-          Hướng dẫn sơ cứu khẩn cấp cho trẻ dưới 1 tuổi
+        <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+          Sơ cứu khẩn cấp cho trẻ dưới 1 tuổi
         </h2>
       </div>
 
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm" data-keywords="so cuu hoc di vat vo lung an nguc sac sua sot co giat">
-        <div class="flex flex-wrap gap-2 pb-4 border-b border-cream-200">
-          <button type="button" onclick="selectFirstAid('choking')" data-aid="choking" class="aid-pill aid-pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            🫁 Hóc dị vật (Vỗ lưng – Ấn ngực)
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="so cuu hoc di vat vo lung an nguc sac sua sot co giat">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-3 border-b border-cream-200">
+          <button type="button" onclick="selectFirstAid('choking')" data-aid="choking" class="aid-pill aid-pill-active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            🫁 Hóc dị vật
           </button>
-          <button type="button" onclick="selectFirstAid('milk_choke')" data-aid="milk_choke" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
-            🍼 Sặc sữa / Trớ qua mũi
+          <button type="button" onclick="selectFirstAid('milk_choke')" data-aid="milk_choke" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
+            🍼 Sặc sữa / Trớ mũi
           </button>
-          <button type="button" onclick="selectFirstAid('seizure')" data-aid="seizure" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition">
+          <button type="button" onclick="selectFirstAid('seizure')" data-aid="seizure" class="aid-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition shrink-0">
             ⚡ Sốt cao co giật
           </button>
         </div>
 
-        <div id="firstAidBox" class="mt-5">
+        <div id="firstAidBox" class="mt-4">
           <!-- Populated dynamically by JS -->
         </div>
       </div>
     </section>
 
     <!-- SECTION 3: HOME MEDICINE KIT CHECKLIST -->
-    <section id="sec-kit" class="content-section space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <section id="sec-kit" class="content-section space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-3 py-1 rounded-full">
-            <i data-lucide="briefcase-medical" class="w-3.5 h-3.5"></i> Chuẩn bị sẵn tại nhà
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="briefcase-medical" class="w-3 h-3"></i> Chuẩn bị sẵn tại nhà
           </span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-            Checklist Tủ thuốc gia đình cho bé Luca
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            Checklist Tủ thuốc gia đình
           </h2>
         </div>
-        <p class="text-xs text-slate-500">Trạng thái tích chọn tự lưu trên trình duyệt để cả nhà kiểm tra đồ thiếu</p>
+        <p class="text-xs text-slate-500">Tự lưu trạng thái tích chọn trên thiết bị này</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="medicineKitGrid">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5" id="medicineKitGrid">
         <!-- Populated dynamically & persisted to localStorage -->
       </div>
     </section>
 
     <!-- SECTION 4: HCMC PEDIATRIC HOSPITALS & PERSONAL DOCTOR DIRECTORY -->
-    <section id="sec-contacts" class="content-section space-y-5">
+    <section id="sec-contacts" class="content-section space-y-4">
       <div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-3 py-1 rounded-full">
-          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Danh bạ y tế TP. Hồ Chí Minh
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-2.5 py-0.5 rounded-full">
+          <i data-lucide="phone-call" class="w-3 h-3"></i> Danh bạ y tế TP.HCM
         </span>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-          Bệnh viện Nhi tuyến đầu &amp; Bác sĩ riêng của Luca
+        <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+          Bệnh viện Nhi tuyến đầu &amp; Bác sĩ riêng
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         <!-- Hospital 1: Nhi Dong 1 -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 1 su van hanh ly thai to quan 10 vuon lai">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 1 su van hanh ly thai to quan 10 vuon lai">
           <div>
-            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+            <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-1.5">
               Chuyên khoa Nhi tuyến cuối
             </span>
-            <h3 class="font-display font-bold text-lg text-slate-800">Bệnh viện Nhi Đồng 1</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              📍 341 Sư Vạn Hạnh, P. Vườn Lài, TP.HCM (Quận 10 cũ)<br/>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Bệnh viện Nhi Đồng 1</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              📍 341 Sư Vạn Hạnh, P. Vườn Lài, TP.HCM (Q.10 cũ)<br/>
               🚑 Cổng Cấp cứu (1B): 532 Lý Thái Tổ
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+          <div class="mt-3.5 pt-3 border-t border-cream-100 space-y-2">
             <a href="tel:0909124004" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
               <i data-lucide="phone" class="w-3.5 h-3.5"></i> Hotline: 0909 124 004
             </a>
@@ -441,18 +480,18 @@
         </div>
 
         <!-- Hospital 2: Nhi Dong 2 -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 2 ly tu trong quan 1 ben nghe sai gon">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong 2 ly tu trong quan 1 ben nghe sai gon">
           <div>
-            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+            <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-1.5">
               Trung tâm TP.HCM
             </span>
-            <h3 class="font-display font-bold text-lg text-slate-800">Bệnh viện Nhi Đồng 2</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              📍 14 Lý Tự Trọng, P. Sài Gòn, TP.HCM (Quận 1 cũ)<br/>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Bệnh viện Nhi Đồng 2</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              📍 14 Lý Tự Trọng, P. Sài Gòn, TP.HCM (Q.1 cũ)<br/>
               🕒 Khám theo yêu cầu: 07:00 – 19:00
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+          <div class="mt-3.5 pt-3 border-t border-cream-100 space-y-2">
             <a href="tel:02838295723" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
               <i data-lucide="phone" class="w-3.5 h-3.5"></i> Điện thoại: (028) 3829 5723
             </a>
@@ -463,18 +502,18 @@
         </div>
 
         <!-- Hospital 3: Nhi Dong Thanh Pho -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong thanh pho vo tran chi binh chanh tan nhut tan kien">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="benh vien nhi dong thanh pho vo tran chi binh chanh tan nhut tan kien">
           <div>
-            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-2">
+            <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 mb-1.5">
               Khu Tây TP.HCM
             </span>
-            <h3 class="font-display font-bold text-lg text-slate-800">BV Nhi Đồng Thành Phố</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">BV Nhi Đồng Thành Phố</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
               📍 15 Võ Trần Chí, Xã Tân Nhựt, TP.HCM (Bình Chánh cũ)<br/>
               🕒 Tiếp nhận Cấp cứu 24/7
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-cream-100 space-y-2">
+          <div class="mt-3.5 pt-3 border-t border-cream-100 space-y-2">
             <a href="tel:0357668068" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
               <i data-lucide="phone" class="w-3.5 h-3.5"></i> Đường dây nóng: 0357 668 068
             </a>
@@ -487,29 +526,29 @@
       </div>
 
       <!-- Personal Pediatrician Quick-Note Card (Saved in localStorage) -->
-      <div class="searchable-card bg-sage-50 border border-sage-200/80 rounded-3xl p-5 sm:p-6" data-keywords="bac si rieng phong kham nhi quen thuoc luu so dien thoai">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div class="searchable-card bg-sage-50 border border-sage-200/80 rounded-3xl p-4 sm:p-6" data-keywords="bac si rieng phong kham nhi quen thuoc luu so dien thoai">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="stethoscope" class="w-5 h-5"></i>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-sage-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="stethoscope" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
             <div>
-              <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Lưu nhanh thông tin Bác sĩ nhi quen của gia đình</h3>
-              <p class="text-xs text-slate-500">Lưu ngay trên thiết bị này để bấm gọi hoặc xem địa chỉ phòng khám khi cần</p>
+              <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-tight">Lưu nhanh Bác sĩ nhi quen của gia đình</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Lưu ngay trên thiết bị để bấm gọi nhanh khi cần</p>
             </div>
           </div>
-          <a id="callSavedDocBtn" href="#" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition shrink-0">
+          <a id="callSavedDocBtn" href="#" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition shrink-0">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
             <span>Gọi bác sĩ ngay</span>
           </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input type="text" id="docNameInput" placeholder="Tên bác sĩ / Phòng khám..." class="px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
-          <input type="tel" id="docPhoneInput" placeholder="Số điện thoại..." class="px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="text" id="docNameInput" placeholder="Tên bác sĩ / Phòng khám..." class="px-3.5 py-2.5 text-base sm:text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          <input type="tel" id="docPhoneInput" placeholder="Số điện thoại..." class="px-3.5 py-2.5 text-base sm:text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
           <div class="flex gap-2">
-            <input type="text" id="docNoteInput" placeholder="Địa chỉ / Giờ khám..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
-            <button type="button" onclick="saveDoctorContact()" class="px-4 py-2.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+            <input type="text" id="docNoteInput" placeholder="Địa chỉ / Giờ khám..." class="flex-1 min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+            <button type="button" onclick="saveDoctorContact()" class="px-4 py-2.5 bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-bold rounded-xl transition shrink-0 cursor-pointer">
               Lưu
             </button>
           </div>
@@ -520,8 +559,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-cream-200 bg-white mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+  <footer class="border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
       <p>Thông tin chỉ mang tính chất tham khảo y tế gia đình — luôn tuân thủ chỉ định của bác sĩ chuyên khoa nhi.</p>
       <a href="../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
         <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -724,9 +763,9 @@
 
       const d = firstAidData[key];
       const stepsHtml = d.steps.map(s => `
-        <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 flex gap-3.5">
-          <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">${s.num}</span>
-          <div>
+        <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3.5 sm:p-4 flex gap-3">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-600 text-white font-display font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0">${s.num}</span>
+          <div class="min-w-0">
             <h4 class="font-display font-bold text-sm sm:text-base text-slate-800">${s.label}</h4>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${s.desc}</p>
           </div>
@@ -734,17 +773,15 @@
       `).join('');
 
       document.getElementById('firstAidBox').innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="font-display font-extrabold text-lg text-slate-800">${d.title}</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${d.when}</p>
-            </div>
+        <div class="space-y-3.5">
+          <div>
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800 leading-snug">${d.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${d.when}</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
             ${stepsHtml}
           </div>
-          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs sm:text-sm text-rose-800 font-medium leading-relaxed">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm text-rose-800 font-medium leading-relaxed">
             🚫 <strong>CẦN TRÁNH:</strong> ${d.avoid}
           </div>
         </div>
@@ -771,18 +808,18 @@
       grid.innerHTML = medicineKitItems.map(item => {
         const checked = Boolean(saved[item.id]);
         return `
-          <label class="searchable-card card-hover flex items-start gap-3.5 p-4 sm:p-5 bg-white rounded-3xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-cream-200'} cursor-pointer" data-keywords="tu thuoc ${item.name}">
+          <label class="searchable-card card-hover flex items-start gap-3 p-3.5 sm:p-4 bg-white rounded-2xl sm:rounded-3xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-cream-200'} cursor-pointer" data-keywords="tu thuoc ${item.name}">
             <input
               type="checkbox"
               onchange="toggleKitItem('${item.id}', this.checked)"
               ${checked ? 'checked' : ''}
-              class="mt-1 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0"
+              class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0"
             />
-            <div>
-              <div class="font-display font-bold text-sm sm:text-base ${checked ? 'text-sage-700 line-through decoration-sage-500/60' : 'text-slate-800'}">
+            <div class="min-w-0">
+              <div class="font-display font-bold text-sm sm:text-base leading-snug ${checked ? 'text-sage-700 line-through decoration-sage-500/60' : 'text-slate-800'}">
                 ${item.name}
               </div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.note}</p>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${item.note}</p>
             </div>
           </label>
         `;
@@ -793,7 +830,7 @@
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(KIT_STORAGE_KEY) || '{}'); } catch (e) {}
       saved[id] = isChecked;
-      localStorage.setItem(KIT_STORAGE_KEY, JSON.stringify(saved));
+      try { localStorage.setItem(KIT_STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
       renderMedicineKit();
     }
 
@@ -829,12 +866,29 @@
         phone: document.getElementById('docPhoneInput').value.trim(),
         note: document.getElementById('docNoteInput').value.trim()
       };
-      localStorage.setItem(DOC_STORAGE_KEY, JSON.stringify(doc));
+      try { localStorage.setItem(DOC_STORAGE_KEY, JSON.stringify(doc)); } catch (e) {}
       updateCallDoctorButton(doc.phone, doc.name);
       showToast('Đã lưu thông tin bác sĩ gia đình!');
     }
 
-    // --- 5. TAB SWITCHING & LIVE SEARCH ---
+    // --- 5. MOBILE SEARCH, TAB SWITCHING & LIVE SEARCH ---
+    function toggleMobileSearch() {
+      const drawer = document.getElementById('mobileSearchDrawer');
+      const willOpen = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+      }
+    }
+
+    function syncSearchInputs(val) {
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if (mInput && mInput.value !== val) mInput.value = val;
+      if (dInput && dInput.value !== val) dInput.value = val;
+      applyKitSearch(val);
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
@@ -846,10 +900,13 @@
         }
       });
 
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput.value.trim() !== '') {
-        searchInput.value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden');
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if ((mInput && mInput.value.trim() !== '') || (dInput && dInput.value.trim() !== '')) {
+        if (mInput) mInput.value = '';
+        if (dInput) dInput.value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+        document.getElementById('clearSearchBtnDesktop')?.classList.add('hidden');
         document.getElementById('emptySearchState').classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
       }
@@ -879,19 +936,21 @@
         .toLowerCase();
     }
 
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
     const emptySearchState = document.getElementById('emptySearchState');
 
-    searchInput.addEventListener('input', function () {
-      const rawQuery = this.value.trim();
+    function applyKitSearch(rawValue) {
+      const rawQuery = String(rawValue || '').trim();
       const query = removeVietnameseTones(rawQuery);
+      const clearM = document.getElementById('clearSearchBtn');
+      const clearD = document.getElementById('clearSearchBtnDesktop');
 
       if (rawQuery.length > 0) {
-        clearSearchBtn.classList.remove('hidden');
+        clearM?.classList.remove('hidden');
+        clearD?.classList.remove('hidden');
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
       } else {
-        clearSearchBtn.classList.add('hidden');
+        clearM?.classList.add('hidden');
+        clearD?.classList.add('hidden');
         emptySearchState.classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
@@ -916,11 +975,10 @@
       });
 
       emptySearchState.classList.toggle('hidden', visibleCount > 0);
-    });
+    }
 
     function clearSearch() {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input'));
+      syncSearchInputs('');
       switchTab('all');
     }
 
