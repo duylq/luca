@@ -275,6 +275,67 @@
       </div>
     </a>
 
+    <!-- Real-Time Next Feed & Next Nap Prediction Strip -->
+    <section
+      id="livePredictionSection"
+      aria-label="Dự đoán cữ bú và giấc ngủ kế tiếp"
+      class="hidden grid grid-cols-2 gap-2.5 sm:gap-3.5"
+    >
+      <!-- Next Feed Prediction Card -->
+      <a
+        href="./nhat-ky/"
+        id="predFeedCard"
+        class="card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm"
+      >
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700 flex items-center gap-1 truncate">
+            <span>🍼</span><span>Cữ bú kế tiếp</span>
+          </span>
+          <span
+            id="predFeedBadge"
+            class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/70 shrink-0"
+          >
+            --
+          </span>
+        </div>
+        <div>
+          <div id="predFeedMain" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800 leading-tight">
+            --:--
+          </div>
+          <p id="predFeedSub" class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug line-clamp-2">
+            Đang tính khoảng cách cữ bú...
+          </p>
+        </div>
+      </a>
+
+      <!-- Next Sleep / Ongoing Sleep Prediction Card -->
+      <a
+        href="./giac-ngu/"
+        id="predSleepCard"
+        class="card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm"
+      >
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1 truncate">
+            <span id="predSleepIcon">😴</span><span id="predSleepLabel">Giấc ngủ tới</span>
+          </span>
+          <span
+            id="predSleepBadge"
+            class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 shrink-0"
+          >
+            --
+          </span>
+        </div>
+        <div>
+          <div id="predSleepMain" class="font-display font-extrabold text-lg sm:text-2xl text-slate-800 leading-tight">
+            --:--
+          </div>
+          <p id="predSleepSub" class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug line-clamp-2">
+            Đang tính cửa sổ thức...
+          </p>
+        </div>
+      </a>
+    </section>
+
     <!-- Family Shift Handover Notes Board (Synced via Cloudflare KV) -->
     <section
       id="handoverSection"
@@ -830,10 +891,11 @@
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
-              Lắp phễu &amp; van chân không đúng khớp, chọn chế độ massage/hút sâu và lưu ý vệ sinh dây dẫn khí.
+              Chế độ massage kích sữa, cách chọn size phễu vừa vặn và lưu ý vệ sinh van chân không.
             </p>
           </div>
         </div>
+
       </div>
     </section>
 
@@ -842,20 +904,51 @@
   <!-- Footer -->
   <footer class="border-t border-cream-200 bg-white mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>Thư viện lưu trữ nội bộ dành cho gia đình bé <strong>Luca</strong>.</p>
-      <p class="text-sage-700 font-medium">Cập nhật liên tục theo từng giai đoạn khôn lớn của con.</p>
+      <p>Thư viện lưu trữ nội bộ cho gia đình bé <strong>Luca</strong>.</p>
+      <a href="/logout" class="text-slate-400 hover:text-rose-600 font-medium transition">Đăng xuất thiết bị</a>
     </div>
   </footer>
 
   <script>
-    // Initialize Lucide icons
-    lucide.createIcons();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
 
-    // --- 1. FILTER & SEARCH LOGIC ---
+    // --- 1. LUCA AGE CALCULATION (DOB: 24/11/2026) ---
+    function updateLucaHomeAge() {
+      const dob = new Date(2026, 10, 24);
+      const today = new Date();
+      dob.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+
+      const diffDays = Math.max(0, Math.floor((today - dob) / 86400000));
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+
+      const summaryEl = document.getElementById('lucaAgeSummary');
+      const subEl = document.getElementById('lucaAgeSubtext');
+      if (summaryEl) summaryEl.textContent = `${diffDays} ngày tuổi`;
+      if (subEl) {
+        let months = (today.getFullYear() - dob.getFullYear()) * 12 + (today.getMonth() - dob.getMonth());
+        let anchor = new Date(dob.getFullYear(), dob.getMonth() + months, dob.getDate());
+        if (anchor > today) {
+          months -= 1;
+          anchor = new Date(dob.getFullYear(), dob.getMonth() + months, dob.getDate());
+        }
+        const extraDays = Math.floor((today - anchor) / 86400000);
+        subEl.textContent = months >= 1
+          ? `${months} tháng ${extraDays} ngày (${weeks}T ${remDays}N)`
+          : `${weeks} tuần ${remDays} ngày`;
+      }
+    }
+
+    updateLucaHomeAge();
+
+    // --- 2. SEARCH & CATEGORY FILTERING ---
     let currentCategory = 'all';
 
     function removeVietnameseTones(str) {
-      return str
+      return String(str || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
@@ -863,131 +956,232 @@
         .toLowerCase();
     }
 
-    const topicSearchInput = document.getElementById('topicSearchInput');
-    const clearTopicSearchBtn = document.getElementById('clearTopicSearchBtn');
-    const emptyState = document.getElementById('emptyState');
+    function applyHomeFilters() {
+      const searchInput = document.getElementById('topicSearchInput');
+      const clearBtn = document.getElementById('clearTopicSearchBtn');
+      const rawQuery = (searchInput?.value || '').trim();
+      const query = removeVietnameseTones(rawQuery);
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', rawQuery.length === 0);
+
+      let visibleTotal = 0;
+      document.querySelectorAll('.topic-card').forEach(card => {
+        const cat = card.dataset.category || '';
+        const status = card.dataset.status || '';
+        const text = removeVietnameseTones(card.innerText);
+        const keywords = removeVietnameseTones(card.dataset.keywords || '');
+
+        const matchCat =
+          currentCategory === 'all' ||
+          (currentCategory === 'ready' && status === 'ready') ||
+          cat === currentCategory;
+        const matchQuery = !query || text.includes(query) || keywords.includes(query);
+
+        const show = matchCat && matchQuery;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleTotal++;
+      });
+
+      const topicsSec = document.getElementById('topicsSection');
+      const hdsdSec = document.getElementById('hdsdSection');
+      if (topicsSec) {
+        const hasVisible = topicsSec.querySelectorAll('.topic-card:not(.hidden)').length > 0;
+        topicsSec.classList.toggle('hidden', !hasVisible);
+      }
+      if (hdsdSec) {
+        const hasVisible = hdsdSec.querySelectorAll('.topic-card:not(.hidden)').length > 0;
+        hdsdSec.classList.toggle('hidden', !hasVisible);
+      }
+
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.classList.toggle('hidden', visibleTotal > 0);
+    }
 
     function filterCategory(cat) {
       currentCategory = cat;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.classList.add('filter-active');
-          btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-cream-200');
-        } else {
-          btn.classList.remove('filter-active');
-          btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-cream-200');
-        }
+        const isActive = btn.dataset.cat === cat;
+        btn.classList.toggle('filter-active', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('hover:bg-cream-100', !isActive);
+        btn.classList.toggle('border', !isActive);
+        btn.classList.toggle('border-cream-200', !isActive);
       });
-      applyFilters();
+      applyHomeFilters();
     }
-
-    function applyFilters() {
-      const rawQuery = topicSearchInput.value.trim();
-      const query = removeVietnameseTones(rawQuery);
-
-      if (rawQuery.length > 0) {
-        clearTopicSearchBtn.classList.remove('hidden');
-      } else {
-        clearTopicSearchBtn.classList.add('hidden');
-      }
-
-      let visibleCount = 0;
-      document.querySelectorAll('.topic-card').forEach(card => {
-        const cardCat = card.dataset.category;
-        const cardStatus = card.dataset.status;
-        const text = removeVietnameseTones(card.innerText);
-        const keywords = removeVietnameseTones(card.dataset.keywords || '');
-
-        const matchesCategory =
-          currentCategory === 'all' ||
-          (currentCategory === 'ready' && cardStatus === 'ready') ||
-          cardCat === currentCategory;
-
-        const matchesSearch =
-          query === '' || text.includes(query) || keywords.includes(query);
-
-        if (matchesCategory && matchesSearch) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-
-      if (visibleCount === 0) {
-        emptyState.classList.remove('hidden');
-      } else {
-        emptyState.classList.add('hidden');
-      }
-
-      // Hide parent sections if all cards inside them are filtered out
-      const topicsSection = document.getElementById('topicsSection');
-      const hdsdSection = document.getElementById('hdsdSection');
-      if (topicsSection) {
-        const visibleInTopics = topicsSection.querySelectorAll('.topic-card:not(.hidden)').length;
-        topicsSection.classList.toggle('hidden', visibleInTopics === 0);
-      }
-      if (hdsdSection) {
-        const visibleInHdsd = hdsdSection.querySelectorAll('.topic-card:not(.hidden)').length;
-        hdsdSection.classList.toggle('hidden', visibleInHdsd === 0);
-      }
-    }
-
-    topicSearchInput.addEventListener('input', applyFilters);
 
     function clearTopicSearch() {
-      topicSearchInput.value = '';
+      const searchInput = document.getElementById('topicSearchInput');
+      if (searchInput) searchInput.value = '';
       filterCategory('all');
     }
 
-    // --- 2. LUCA AGE COUNTER (BIRTHDATE: 24/11/2026 SOLAR -> 16/10/2026 LUNAR) ---
-    function updateLucaAgeCounter() {
-      const birthDate = new Date(2026, 10, 24); // Month is 0-indexed: 10 = November
-      const today = new Date();
-      birthDate.setHours(0, 0, 0, 0);
-      today.setHours(0, 0, 0, 0);
+    document.getElementById('topicSearchInput')?.addEventListener('input', applyHomeFilters);
 
-      const diffTime = today.getTime() - birthDate.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    // --- 3. LIVE SNAPSHOT & REAL-TIME FEED/SLEEP PREDICTION FROM EMBÉ ---
+    let cachedHomeRawEmbe = null;
+    let homePredInterval = null;
 
-      const ageSummaryEl = document.getElementById('lucaAgeSummary');
-      const ageSubtextEl = document.getElementById('lucaAgeSubtext');
-
-      if (diffDays < 0) {
-        const daysLeft = Math.abs(diffDays);
-        if (ageSummaryEl) ageSummaryEl.textContent = `còn ${daysLeft} ngày chào đời`;
-        if (ageSubtextEl) ageSubtextEl.textContent = 'Dự sinh 24/11/2026';
-        return;
-      }
-
-      const weeks = Math.floor(diffDays / 7);
-      const remDays = diffDays % 7;
-
-      // Calculate exact calendar months & days
-      let months = (today.getFullYear() - birthDate.getFullYear()) * 12 + (today.getMonth() - birthDate.getMonth());
-      let monthAnchor = new Date(birthDate.getFullYear(), birthDate.getMonth() + months, birthDate.getDate());
-      if (monthAnchor > today) {
-        months -= 1;
-        monthAnchor = new Date(birthDate.getFullYear(), birthDate.getMonth() + months, birthDate.getDate());
-      }
-      const extraDaysAfterMonth = Math.floor((today.getTime() - monthAnchor.getTime()) / (1000 * 60 * 60 * 24));
-
-      if (ageSummaryEl) ageSummaryEl.textContent = `${diffDays} ngày tuổi`;
-
-      if (ageSubtextEl) {
-        if (months >= 1) {
-          ageSubtextEl.textContent = `${months} tháng ${extraDaysAfterMonth} ngày (${weeks} tuần ${remDays} ngày)`;
-        } else if (weeks >= 1) {
-          ageSubtextEl.textContent = `${weeks} tuần ${remDays} ngày`;
-        } else {
-          ageSubtextEl.textContent = 'Giai đoạn sơ sinh';
-        }
-      }
+    function formatHomeMins(mins) {
+      const abs = Math.max(0, Math.round(mins));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      if (h > 0 && m > 0) return `${h}g ${String(m).padStart(2, '0')}p`;
+      if (h > 0) return `${h}g`;
+      return `${m}p`;
     }
 
-    updateLucaAgeCounter();
+    function formatHomeHHMM(ms) {
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
 
-    // --- 3. LIVE SNAPSHOT FROM EMBÉ MASTER DATA (./data/embe.json OR LOCALSTORAGE) ---
+    function renderHomeLivePredictions(raw) {
+      const sec = document.getElementById('livePredictionSection');
+      if (!sec || !raw || !Array.isArray(raw.activities)) return;
+
+      const active = raw.activities
+        .filter(a => a && a.data && !a.data.deletedAt && a.data.startAt)
+        .map(a => a.data)
+        .sort((a, b) => b.startAt - a.startAt);
+
+      if (active.length === 0) return;
+
+      const nowMs = Date.now();
+      const dobMs = new Date(2026, 10, 24).getTime();
+      const ageDays = Math.max(0, Math.floor((nowMs - dobMs) / 86400000));
+      let wakeMin = 35, wakeMax = 45;
+      if (ageDays > 180) { wakeMin = 120; wakeMax = 180; }
+      else if (ageDays > 120) { wakeMin = 90; wakeMax = 120; }
+      else if (ageDays > 56) { wakeMin = 60; wakeMax = 90; }
+      else if (ageDays > 28) { wakeMin = 45; wakeMax = 60; }
+
+      const pad = n => String(n).padStart(2, '0');
+      const shortDate = ms => {
+        const d = new Date(ms);
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+      };
+
+      // A) Dự đoán cữ bú kế tiếp (dựa trên trung bình giãn cữ 3 ngày gần nhất)
+      const feeds = active.filter(a => a.type === 'bottle' || a.type === 'nursing');
+      const feedMain = document.getElementById('predFeedMain');
+      const feedSub = document.getElementById('predFeedSub');
+      const feedBadge = document.getElementById('predFeedBadge');
+      const feedCard = document.getElementById('predFeedCard');
+
+      if (feeds.length > 0) {
+        const lastFeed = feeds[0];
+        const cutoff = lastFeed.startAt - 3 * 86400000;
+        const recentAsc = feeds
+          .filter(f => f.startAt >= cutoff)
+          .slice()
+          .sort((a, b) => a.startAt - b.startAt);
+
+        const intervals = [];
+        for (let i = 1; i < recentAsc.length; i++) {
+          const diff = (recentAsc[i].startAt - recentAsc[i - 1].startAt) / 60000;
+          if (diff >= 60 && diff <= 360) intervals.push(diff);
+        }
+        const avgInt = intervals.length >= 2
+          ? Math.round(intervals.reduce((s, v) => s + v, 0) / intervals.length)
+          : 165;
+
+        const nextMs = lastFeed.startAt + avgInt * 60000;
+        const diffMins = Math.round((nextMs - nowMs) / 60000);
+        const isStale = (nowMs - lastFeed.startAt) / 3600000 > 8;
+        const lastAmt = lastFeed.type === 'bottle'
+          ? `${lastFeed.payload?.amountMl || 0}ml`
+          : `${Math.round((Number(lastFeed.payload?.leftSeconds || 0) + Number(lastFeed.payload?.rightSeconds || 0)) / 60)}p ti mẹ`;
+
+        if (isStale) {
+          feedMain.textContent = formatHomeHHMM(lastFeed.startAt);
+          feedBadge.textContent = `Ngày ${shortDate(lastFeed.startAt)}`;
+          feedBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-cream-100 text-slate-500 border border-cream-200 shrink-0';
+          feedSub.textContent = `Cữ cuối ${lastAmt} • TB giãn cữ ${formatHomeMins(avgInt)}`;
+          feedCard.className = 'card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+        } else {
+          feedMain.textContent = `~${formatHomeHHMM(nextMs)}`;
+          feedSub.textContent = `Vừa bú ${formatHomeHHMM(lastFeed.startAt)} (${lastAmt}) • TB ${formatHomeMins(avgInt)}`;
+          if (diffMins > 15) {
+            feedBadge.textContent = `Còn ${formatHomeMins(diffMins)}`;
+            feedBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/80 shrink-0';
+            feedCard.className = 'card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+          } else if (diffMins >= -10) {
+            feedBadge.textContent = 'Sắp tới cữ';
+            feedBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0';
+            feedCard.className = 'card-hover bg-amber-50/40 rounded-2xl sm:rounded-3xl border border-amber-300/80 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+          } else {
+            feedBadge.textContent = `Quá ${formatHomeMins(Math.abs(diffMins))}`;
+            feedBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shrink-0';
+            feedCard.className = 'card-hover bg-rose-50/40 rounded-2xl sm:rounded-3xl border border-rose-300/80 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+          }
+        }
+      }
+
+      // B) Dự đoán giấc ngủ tiếp theo hoặc bộ đếm giấc đang ngủ
+      const sleeps = active.filter(a => a.type === 'sleep');
+      const sleepMain = document.getElementById('predSleepMain');
+      const sleepSub = document.getElementById('predSleepSub');
+      const sleepBadge = document.getElementById('predSleepBadge');
+      const sleepIcon = document.getElementById('predSleepIcon');
+      const sleepLabel = document.getElementById('predSleepLabel');
+      const sleepCard = document.getElementById('predSleepCard');
+
+      if (sleeps.length > 0) {
+        const lastSleep = sleeps[0];
+        if (!lastSleep.endAt && (nowMs - lastSleep.startAt) < 12 * 3600000) {
+          const sleepingMins = Math.max(1, Math.round((nowMs - lastSleep.startAt) / 60000));
+          sleepIcon.textContent = '🌙';
+          sleepLabel.textContent = 'Đang ngủ';
+          sleepMain.textContent = formatHomeMins(sleepingMins);
+          sleepBadge.textContent = `Từ ${formatHomeHHMM(lastSleep.startAt)}`;
+          sleepBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white shrink-0';
+          const hr = new Date(nowMs).getHours();
+          sleepSub.textContent = (hr >= 6 && hr < 19 && sleepingMins >= 150)
+            ? 'Giấc ngày đã > 2.5g • Cân nhắc gọi dậy bú'
+            : 'Chạm mở Tiếng ồn trắng & Giấc ngủ';
+          sleepCard.className = 'card-hover bg-indigo-50/60 rounded-2xl sm:rounded-3xl border border-indigo-300/80 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+        } else {
+          const wakeMs = lastSleep.endAt || lastSleep.startAt;
+          const awakeMins = Math.max(0, Math.round((nowMs - wakeMs) / 60000));
+          const isStale = (nowMs - wakeMs) / 3600000 > 8;
+          const napStart = wakeMs + wakeMin * 60000;
+          const napEnd = wakeMs + wakeMax * 60000;
+
+          sleepIcon.textContent = '😴';
+          sleepLabel.textContent = 'Giấc ngủ tới';
+
+          if (isStale) {
+            sleepMain.textContent = formatHomeHHMM(wakeMs);
+            sleepBadge.textContent = `Ngày ${shortDate(wakeMs)}`;
+            sleepBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-cream-100 text-slate-500 border border-cream-200 shrink-0';
+            sleepSub.textContent = `Dậy lúc ${formatHomeHHMM(wakeMs)} • Ngưỡng thức ${wakeMin}–${wakeMax}p`;
+            sleepCard.className = 'card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+          } else {
+            sleepMain.textContent = `${formatHomeHHMM(napStart)}–${formatHomeHHMM(napEnd)}`;
+            sleepSub.textContent = `Dậy ${formatHomeHHMM(wakeMs)} • Ngưỡng thức ${wakeMin}–${wakeMax}p`;
+            if (awakeMins < wakeMin - 10) {
+              sleepBadge.textContent = `Thức ${formatHomeMins(awakeMins)}`;
+              sleepBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0';
+              sleepCard.className = 'card-hover bg-white rounded-2xl sm:rounded-3xl border border-cream-200 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+            } else if (awakeMins <= wakeMax) {
+              sleepBadge.textContent = `Sắp ngủ (${formatHomeMins(awakeMins)})`;
+              sleepBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0';
+              sleepCard.className = 'card-hover bg-amber-50/40 rounded-2xl sm:rounded-3xl border border-amber-300/80 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+            } else {
+              sleepBadge.textContent = `Thức ${formatHomeMins(awakeMins)}`;
+              sleepBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shrink-0';
+              sleepCard.className = 'card-hover bg-rose-50/40 rounded-2xl sm:rounded-3xl border border-rose-300/80 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-sm';
+            }
+          }
+        }
+      }
+
+      sec.classList.remove('hidden');
+    }
+
     async function loadLucaJourneySnapshot() {
       let raw = null;
       try {
@@ -1003,6 +1197,13 @@
       }
 
       if (!raw || !Array.isArray(raw.activities)) return;
+
+      cachedHomeRawEmbe = raw;
+      renderHomeLivePredictions(raw);
+      if (homePredInterval) clearInterval(homePredInterval);
+      homePredInterval = setInterval(() => {
+        if (cachedHomeRawEmbe) renderHomeLivePredictions(cachedHomeRawEmbe);
+      }, 60000);
 
       const active = raw.activities
         .filter(a => a && a.data && !a.data.deletedAt && a.data.startAt)
