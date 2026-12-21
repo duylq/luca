@@ -443,6 +443,66 @@
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Hỏi AI</span>
           </button>
+        </form>
+
+        <!-- AI Response Container -->
+        <div id="aiResultContainer" class="hidden rounded-2xl bg-white border border-cream-200 p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-cream-100">
+            <span id="aiResultLabel" class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+              ✨ Nhận xét từ Gemini AI
+            </span>
+            <span id="aiResultMeta" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="aiResultContent" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2"></div>
+        </div>
+
+        <!-- AI Loading / Error Banner -->
+        <div id="aiLoadingBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-100 px-4 py-3 text-xs sm:text-sm text-indigo-700 font-medium flex items-center gap-2.5">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i>
+          <span>Gemini đang phân tích dữ liệu của Luca, bạn đợi chút nhé...</span>
+        </div>
+
+        <div id="aiErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs sm:text-sm text-rose-700 font-medium"></div>
+      </section>
+
+      <!-- 6. Milestones & Vaccinations Section -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 space-y-4" aria-label="Cột mốc phát triển và tiêm chủng">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
+                Cột mốc &amp; Tiêm chủng
+              </h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                Tự đồng bộ từ hồ sơ của bé Luca trên ứng dụng embé
+              </p>
+            </div>
+          </div>
+          <a
+            href="../tiem-chung/"
+            class="text-xs font-semibold text-skysoft-600 hover:underline shrink-0"
+          >
+            Xem lịch tiêm →
+          </a>
+        </div>
+
+        <div id="milestoneList" class="space-y-2">
+          <p class="text-xs text-slate-400">Đang tải các cột mốc...</p>
+        </div>
+
+        <div class="pt-3 border-t border-cream-100 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Mũi tiêm đã ghi nhận
+          </div>
+          <div id="vaccineChipList" class="flex flex-wrap gap-1.5">
+            <span class="text-xs text-slate-400">Đang tải...</span>
+          </div>
+        </div>
+      </section>
+
       <!-- 7. Telegram Automated Reminder & 2-Way Q&A Control Panel (Hidden by default — Admin only) -->
       <section id="tgAdminSection" class="hidden bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-4" aria-label="Nhắc lịch tự động và hỏi đáp 2 chiều qua Telegram">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -657,6 +717,8 @@
     let currentChartMode = 'daily'; // 'daily' | 'weekly'
     let toastTimer = null;
     let nkPredTimer = null;
+    let parsedState = null;
+    let availableDates = [];
     function showToast(message, isError = false) {
       const toast = document.getElementById('toastBanner');
       const toastMsg = document.getElementById('toastMessage');
@@ -1115,43 +1177,47 @@
       const vaccines = parsedState.specialRecords.filter(r => r.type === 'vaccination');
 
       const msContainer = document.getElementById('milestoneList');
-      if (milestones.length === 0) {
-        msContainer.innerHTML = `<p class="text-xs text-slate-400">Chưa có cột mốc phát triển nào được ghi.</p>`;
-      } else {
-        msContainer.innerHTML = `
-          <div class="relative pl-4 space-y-2 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-0.5 before:bg-cream-200 before:rounded-full">
-            ${milestones.map(r => {
-              const dStr = toLocalDateKey(r.startAt).split('-').reverse().join('/');
-              const daysOld = Math.max(0, Math.floor((r.startAt - LUCA_DOB_MS) / 86400000));
-              const ageLabel = daysOld === 0 ? 'Sau sinh' : `${daysOld} ngày tuổi`;
-              return `
-                <div class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-cream-50 border border-cream-200/80">
-                  <span class="absolute -left-[15px] w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white"></span>
-                  <span class="font-semibold text-xs sm:text-sm text-slate-800">🌟 ${r.payload?.title || 'Cột mốc'}</span>
-                  <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${dStr} • ${ageLabel}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
+      if (msContainer) {
+        if (milestones.length === 0) {
+          msContainer.innerHTML = `<p class="text-xs text-slate-400">Chưa có cột mốc phát triển nào được ghi.</p>`;
+        } else {
+          msContainer.innerHTML = `
+            <div class="relative pl-4 space-y-2 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-0.5 before:bg-cream-200 before:rounded-full">
+              ${milestones.map(r => {
+                const dStr = toLocalDateKey(r.startAt).split('-').reverse().join('/');
+                const daysOld = Math.max(0, Math.floor((r.startAt - LUCA_DOB_MS) / 86400000));
+                const ageLabel = daysOld === 0 ? 'Sau sinh' : `${daysOld} ngày tuổi`;
+                return `
+                  <div class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-cream-50 border border-cream-200/80">
+                    <span class="absolute -left-[15px] w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white"></span>
+                    <span class="font-semibold text-xs sm:text-sm text-slate-800">🌟 ${r.payload?.title || 'Cột mốc'}</span>
+                    <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${dStr} • ${ageLabel}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
       }
 
       // 3. Render Vaccinations as Compact Chips
       const vaxContainer = document.getElementById('vaccineChipList');
-      if (vaccines.length === 0) {
-        vaxContainer.innerHTML = `<span class="text-xs text-slate-400">Chưa ghi nhận mũi tiêm nào.</span>`;
-      } else {
-        vaxContainer.innerHTML = vaccines
-          .map(r => {
-            const dStr = toLocalDateKey(r.startAt).split('-').reverse().join('/');
-            return `
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200/80 rounded-full px-3 py-1">
-                <span>💉 ${r.payload?.title || 'Vắc-xin'}</span>
-                <span class="text-[11px] font-medium text-sage-600/80">• ${dStr}</span>
-              </span>
-            `;
-          })
-          .join('');
+      if (vaxContainer) {
+        if (vaccines.length === 0) {
+          vaxContainer.innerHTML = `<span class="text-xs text-slate-400">Chưa ghi nhận mũi tiêm nào.</span>`;
+        } else {
+          vaxContainer.innerHTML = vaccines
+            .map(r => {
+              const dStr = toLocalDateKey(r.startAt).split('-').reverse().join('/');
+              return `
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200/80 rounded-full px-3 py-1">
+                  <span>💉 ${r.payload?.title || 'Vắc-xin'}</span>
+                  <span class="text-[11px] font-medium text-sage-600/80">• ${dStr}</span>
+                </span>
+              `;
+            })
+            .join('');
+        }
       }
     }
 
@@ -1513,6 +1579,144 @@
         badgeClass: '',
         rightValue: ''
       };
+    }
+
+    // =========================================================================
+    // GEMINI AI ANALYSIS & Q&A CONTROLS
+    // =========================================================================
+    function escapeAiHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatAiMarkdown(md) {
+      const lines = escapeAiHtml(md).split(/\r?\n/);
+      let html = '';
+      let inList = false;
+
+      const applyInline = (text) => text
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          return;
+        }
+        if (/^#{1,4}\s+/.test(line)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h4 class="font-display font-bold text-sm text-sage-700 pt-2 first:pt-0">${applyInline(line.replace(/^#{1,4}\s+/, ''))}</h4>`;
+        } else if (/^[-*•]\s+/.test(line)) {
+          if (!inList) { html += '<ul class="list-disc pl-4 space-y-1">'; inList = true; }
+          html += `<li>${applyInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p class="font-semibold text-slate-800 pt-1">${applyInline(line)}</p>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${applyInline(line)}</p>`;
+        }
+      });
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function setAiLoading(isLoading) {
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const errBox = document.getElementById('aiErrorBox');
+      const runBtn = document.getElementById('runAiBtn');
+      const askBtn = document.getElementById('askAiBtn');
+      if (loadingBox) loadingBox.classList.toggle('hidden', !isLoading);
+      if (isLoading && errBox) errBox.classList.add('hidden');
+      if (runBtn) runBtn.disabled = isLoading;
+      if (askBtn) askBtn.disabled = isLoading;
+      if (isLoading) safeCreateIcons();
+    }
+
+    function renderAiAnalysisResult(analysis, { label = '✨ Nhận xét từ Gemini AI', generatedAt = null, cached = false } = {}) {
+      const container = document.getElementById('aiResultContainer');
+      const labelEl = document.getElementById('aiResultLabel');
+      const metaEl = document.getElementById('aiResultMeta');
+      const contentEl = document.getElementById('aiResultContent');
+      const runLabel = document.getElementById('runAiBtnLabel');
+      if (!container || !contentEl) return;
+
+      if (labelEl) labelEl.textContent = label;
+      if (metaEl) {
+        const stamp = generatedAt ? formatCompactUpdatedAt(generatedAt) : null;
+        metaEl.textContent = stamp ? `${cached ? 'Bản lưu • ' : ''}${stamp}` : '';
+      }
+      contentEl.innerHTML = formatAiMarkdown(analysis);
+      container.classList.remove('hidden');
+      if (runLabel) runLabel.textContent = 'Phân tích lại';
+    }
+
+    async function loadCachedAiAnalysis() {
+      try {
+        const res = await fetch('../api/analyze-luca', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await parseJsonResponse(res);
+        if (data?.ok && data.cached && data.analysis) {
+          renderAiAnalysisResult(data.analysis, {
+            label: '✨ Báo cáo tổng quan từ Gemini AI',
+            generatedAt: data.generatedAt,
+            cached: true,
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function runGeminiAnalysis(forceRefresh = false, question = '') {
+      const errBox = document.getElementById('aiErrorBox');
+      setAiLoading(true);
+      try {
+        const res = await fetch('../api/analyze-luca', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            forceRefresh: Boolean(forceRefresh),
+            question: String(question || '').trim(),
+          }),
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        renderAiAnalysisResult(data.analysis, {
+          label: question ? `💬 Giải đáp: "${question.slice(0, 48)}${question.length > 48 ? '...' : ''}"` : '✨ Báo cáo tổng quan từ Gemini AI',
+          generatedAt: data.generatedAt,
+          cached: Boolean(data.cached),
+        });
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = '⚠️ ' + (err.message || 'Không thể kết nối Gemini AI.');
+          errBox.classList.remove('hidden');
+        }
+        showToast(err.message || 'Lỗi phân tích AI', true);
+      } finally {
+        setAiLoading(false);
+      }
+    }
+
+    function askQuickAi(promptText) {
+      const input = document.getElementById('aiQuestionInput');
+      if (input) input.value = promptText;
+      runGeminiAnalysis(true, promptText);
+    }
+
+    function handleCustomAiSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('aiQuestionInput');
+      const question = (input?.value || '').trim();
+      if (!question) {
+        showToast('Hãy nhập câu hỏi về bé Luca trước nhé!', true);
+        return;
+      }
+      runGeminiAnalysis(true, question);
     }
 
     // =========================================================================
