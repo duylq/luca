@@ -902,6 +902,16 @@ export default {
             });
           }
 
+          if (!hasTelegramSecrets) {
+            return new Response(
+              JSON.stringify({
+                ok: false,
+                error: "Chưa cấu hình TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trên Cloudflare Dashboard.",
+              }),
+              { status: 400, headers: jsonHeaders }
+            );
+          }
+
           if (action === "test") {
             const nowVn = new Date(Date.now() + 7 * 60 * 60 * 1000);
             const pad = (n) => String(n).padStart(2, "0");
@@ -1032,6 +1042,73 @@ export default {
               { status: 200, headers: jsonHeaders }
             );
           }
+
+          if (action === "send_daily_now") {
+            const res = await runScheduledTelegramCheck(env, "0 14 * * *", true);
+            return new Response(
+              JSON.stringify({
+                ok: true,
+                sent: res.sent,
+                message: res.sent
+                  ? "Đã gửi bản tin tổng kết hôm nay tới Telegram!"
+                  : res.reason || "Không có nội dung cần gửi.",
+              }),
+              { status: 200, headers: jsonHeaders }
+            );
+          }
+
+          return new Response(
+            JSON.stringify({ ok: false, error: `Hành động không hợp lệ: ${action}` }),
+            { status: 400, headers: jsonHeaders }
+          );
+        } catch (err) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Lỗi Telegram API: " + (err?.message || "Unknown"),
+            }),
+            { status: 500, headers: jsonHeaders }
+          );
+        }
+      }
+    }
+
+    // 10. Trả về các tệp giao diện tĩnh (HTML, CSS, ảnh, JSON...) trong thư mục /public
+    return env.ASSETS.fetch(request);
+  },
+
+  // ===========================================================================
+  // CLOUDFLARE CRON TRIGGER: TỰ ĐỘNG QUÉT NHẮC LỊCH TELEGRAM (09:00, 15:00, 21:00 VN)
+  // ===========================================================================
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      runScheduledTelegramCheck(env, event.cron, false).catch((err) => {
+        console.error("Scheduled Telegram reminder error:", err);
+      })
+    );
+  },
+};
+
+// =============================================================================
+// CÁC HÀM HỖ TRỢ TELEGRAM BOT & NHẮC LỊCH TỰ ĐỘNG
+// =============================================================================
+async function readTelegramSettings(env) {
+  const defaults = {
+    enabled: true,
+    remindVitamins: true,
+    remindMilestones: true,
+    eveningSummary: true,
+  };
+  if (!env.LUCA_KV) return defaults;
+  try {
+    const saved = await env.LUCA_KV.get("luca_telegram_settings_v1", "json");
+    if (saved && typeof saved === "object") {
+      return { ...defaults, ...saved };
+    }
+  } catch (e) {}
+  return defaults;
+}
+
 async function sendTelegramMessage(env, htmlText, targetChatId = null, extraParams = {}) {
   const token = String(env.TELEGRAM_BOT_TOKEN || "").trim();
   const primaryChatId = String(env.TELEGRAM_CHAT_ID || "")
