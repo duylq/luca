@@ -6,6 +6,13 @@
   "placement": {
     "region": "aws:ap-southeast-1"
   },
+  // Lịch tự động nhắc Telegram theo giờ UTC (+7 ra giờ Việt Nam):
+  // 02:00 UTC = 09:00 sáng (Vitamin sáng + Lịch tiêm + Wonder Weeks)
+  // 08:00 UTC = 15:00 chiều (Vitamin chiều / cữ quên trong ngày)
+  // 14:00 UTC = 21:00 tối (Bản tin tổng kết ngày & Ghi chú bàn giao ca)
+  "triggers": {
+    "crons": ["0 2 * * *", "0 8 * * *", "0 14 * * *"]
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
