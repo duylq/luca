@@ -1026,9 +1026,7 @@ export default {
 
             await sendTelegramMessage(
               env,
-              `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>\n\n` +
-                `Chạm nút bên dưới để xem ngay mà không cần nhớ lệnh.\n` +
-                `<i>💡 Mẹo: Hãy <b>Ghim (Pin)</b> tin nhắn này lên đầu nhóm gia đình để Ba, Mẹ &amp; Ông Bà bấm nhanh bất cứ lúc nào! (Hoặc gõ /menu để mở lại)</i>`,
+              `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>`,
               null,
               { reply_markup: buildTelegramMainMenuKeyboard(env) }
             );
@@ -1192,7 +1190,6 @@ async function answerCallbackQuery(env, callbackQueryId, text = "", showAlert = 
 }
 
 function buildTelegramMainMenuKeyboard(env) {
-  const webUrl = String(env?.PUBLIC_WEB_URL || "https://luca.mylocal.io.vn/").trim();
   const rows = [
     [
       { text: "📊 Hôm nay", callback_data: "cmd:homnay" },
@@ -1207,9 +1204,6 @@ function buildTelegramMainMenuKeyboard(env) {
       { text: "🤖 Hỏi Gemini AI", callback_data: "prompt:hoi" },
     ],
   ];
-  if (webUrl.startsWith("https://")) {
-    rows.push([{ text: "🌐 Mở Thư Viện Bé Luca", url: webUrl }]);
-  }
   return { inline_keyboard: rows };
 }
 
@@ -1781,9 +1775,7 @@ async function handleTelegramWebhookUpdate(env, update) {
         await answerCallbackQuery(env, cq.id, "Đang mở Menu...");
         await sendTelegramMessage(
           env,
-          `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>\n\n` +
-            `Chạm nút bên dưới để xem nhanh mà không cần nhớ lệnh.\n` +
-            `<i>💡 Mẹo: Ghim (Pin) tin nhắn này lên đầu nhóm để cả nhà dùng chung tiện nhất!</i>`,
+          `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>`,
           incomingChatId,
           { reply_markup: buildTelegramMainMenuKeyboard(env) }
         );
@@ -1972,13 +1964,11 @@ async function handleTelegramWebhookUpdate(env, update) {
   const argText = cmdMatch ? String(cmdMatch[2] || "").trim() : "";
 
   try {
-    // 1. Lệnh /menu, /start hoặc /help -> Gửi bảng nút bấm chọn nhanh (nên ghim trong nhóm)
+    // 1. Lệnh /menu, /start hoặc /help -> Gửi bảng nút bấm chọn nhanh
     if (command === "menu" || command === "start" || command === "help") {
       await sendTelegramMessage(
         env,
-        `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>\n\n` +
-          `Chạm nút bên dưới để xem ngay mà không cần nhớ lệnh.\n` +
-          `<i>💡 Mẹo: <b>Ghim (Pin)</b> tin nhắn này lên đầu nhóm để Ba, Mẹ &amp; Ông Bà bấm nhanh bất cứ lúc nào!</i>`,
+        `👶 <b>Bảng điều khiển Trợ lý Bé Luca</b>`,
         incomingChatId,
         { reply_markup: buildTelegramMainMenuKeyboard(env) }
       );
