@@ -79,45 +79,85 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+    /* Ngăn iOS Safari tự động phóng to khi chạm vào ô nhập giờ hoặc chọn nơi bảo quản */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3">
+  <!-- Compact Single-Row Sticky Header (Mobile-First) -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <a
           href="../"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
           title="Quay về trang chủ Thư viện Bé Luca"
         >
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Thư viện Luca</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
         </a>
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 shrink-0">
-          <i data-lucide="baby" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+
+        <div class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="milk" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
-            Cẩm Nang Sữa Mẹ
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
-            Tra cứu nhanh thời gian bảo quản &amp; chuẩn bị cữ bú
-          </p>
-        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Cẩm Nang Sữa Mẹ
+        </h1>
       </div>
 
-      <!-- Quick Search Bar -->
-      <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Desktop Search -->
+        <div class="hidden sm:block relative w-60">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInputDesktop"
+            placeholder="Tìm: rã đông, ngăn mát, 40 độ..."
+            oninput="syncSearchInputs(this.value)"
+            class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            id="clearSearchBtnDesktop"
+            onclick="clearSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            title="Xóa tìm kiếm"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Search Toggle Button -->
+        <button
+          type="button"
+          onclick="toggleMobileSearch()"
+          class="sm:hidden p-2 rounded-xl bg-white hover:bg-cream-100 text-slate-600 border border-cream-200 transition"
+          aria-label="Tìm nhanh"
+          title="Tìm nhanh"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Search Drawer -->
+    <div id="mobileSearchDrawer" class="hidden sm:hidden px-3 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           type="text"
           id="searchInput"
           placeholder="Tìm nhanh: rã đông, lò vi sóng, ngăn mát..."
-          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+          oninput="syncSearchInputs(this.value)"
+          class="w-full pl-9 pr-8 py-2 text-base bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
         />
         <button
+          type="button"
           id="clearSearchBtn"
           onclick="clearSearch()"
           class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
@@ -128,229 +168,265 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
-      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+    <!-- Compact Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Tabs">
         <button
           onclick="switchTab('all')"
           data-tab="all"
-          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+          class="tab-btn tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
         >
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           Tất cả
         </button>
         <button
           onclick="switchTab('storage')"
           data-tab="storage"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="snowflake" class="w-4 h-4"></i>
-          Thời gian bảo quản
+          <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+          Bảo quản
         </button>
         <button
           onclick="switchTab('calculator')"
           data-tab="calculator"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="clock" class="w-4 h-4"></i>
-          Tính hạn dùng sữa
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          Tính hạn sữa
         </button>
         <button
           onclick="switchTab('feeding')"
           data-tab="feeding"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="thermometer-sun" class="w-4 h-4"></i>
-          Rã đông &amp; Hâm sữa
+          <i data-lucide="thermometer-sun" class="w-3.5 h-3.5"></i>
+          Rã đông &amp; Hâm
         </button>
         <button
           onclick="switchTab('faq')"
           data-tab="faq"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          Lưu ý quan trọng
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+          Checklist &amp; FAQ
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7">
+
+    <!-- COMPACT HERO BANNER: GOLDEN RULE 4 - 4 - 6 -->
+    <section class="searchable-card bg-gradient-to-br from-sage-600 via-sage-700 to-slate-800 text-white rounded-3xl p-4 sm:p-6 shadow-md shadow-sage-600/15" data-keywords="quy tac vang 4 4 6 nhiet do phong ngan mat ngan da">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
+            <i data-lucide="snowflake" class="w-3 h-3"></i>
+            <span>Quy tắc vàng 4 – 4 – 6</span>
+          </div>
+          <h2 class="font-display font-extrabold text-base sm:text-xl leading-snug">
+            Tra cứu nhanh hạn dùng sữa mẹ &amp; hâm ấm 40°C
+          </h2>
+          <p class="text-xs sm:text-sm text-sage-100/95 leading-relaxed">
+            Áp dụng cho sữa vắt sạch đựng trong bình/túi tiệt trùng. Luôn dùng sữa cũ trước, <strong>không cấp đông lại</strong> sữa đã rã đông và <strong>không dùng lò vi sóng</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-sage-100 uppercase">Phòng &lt;25°C</div>
+            <div class="font-display font-extrabold text-base sm:text-xl text-amber-300 mt-0.5">4 giờ</div>
+            <div class="text-[10px] sm:text-[11px] text-sage-100">nóng 1–2h</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-sage-100 uppercase">Ngăn mát</div>
+            <div class="font-display font-extrabold text-base sm:text-xl text-emerald-300 mt-0.5">4 ngày</div>
+            <div class="text-[10px] sm:text-[11px] text-sage-100">để sâu trong</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-sage-100 uppercase">Ngăn đá</div>
+            <div class="font-display font-extrabold text-base sm:text-xl text-white mt-0.5">6 tháng</div>
+            <div class="text-[10px] sm:text-[11px] text-sage-100">tối đa 12T</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Empty Search State -->
-    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="search-x" class="w-7 h-7"></i>
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-8 sm:p-10 text-center">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-6 h-6 sm:w-7 sm:h-7"></i>
       </div>
-      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
-      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "ngăn đá", "rã đông", "40 độ" hoặc "lắc sữa".</p>
-      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+      <h3 class="font-display font-bold text-slate-800 text-base sm:text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "ngăn đá", "rã đông", "40 độ" hoặc "lắc sữa".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
         Xem lại toàn bộ cẩm nang
       </button>
     </div>
 
     <!-- SECTION 1: STORAGE TIME CARDS -->
-    <section id="sec-storage" class="content-section space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <section id="sec-storage" class="content-section space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-3 py-1 rounded-full">
-            <i data-lucide="snowflake" class="w-3.5 h-3.5"></i> Quy tắc vàng 4 - 4 - 6
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="snowflake" class="w-3 h-3"></i> Bảo quản sau vắt
           </span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-            Thời gian &amp; Nhiệt độ bảo quản sữa sau vắt
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            Thời gian &amp; Nhiệt độ bảo quản
           </h2>
         </div>
-        <p class="text-xs text-slate-500">Áp dụng cho sữa mẹ vắt sạch, đựng trong bình/túi tiệt trùng</p>
+        <p class="text-xs text-slate-500">Bình/túi trữ sữa tiệt trùng sạch</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
         <!-- Card 1: Room Temp -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="nhiet do phong ben ngoai 25 do 4 gio nong">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="nhiet do phong ben ngoai 25 do 4 gio nong">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="sun" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="sun" class="w-4 h-4 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60">
-                Dưới 25°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60">
+                &lt; 25°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Nhiệt độ phòng</h3>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span class="font-display font-extrabold text-3xl text-amber-600">4 giờ</span>
-              <span class="text-xs text-slate-500">tối đa</span>
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-snug">Nhiệt độ phòng</h3>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-1.5">
+              <span class="font-display font-extrabold text-xl sm:text-3xl text-amber-600">4 giờ</span>
+              <span class="text-[10px] sm:text-xs text-slate-500">tối đa</span>
             </div>
-            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-              Nếu thời tiết nóng trên <strong>26°C</strong>, chỉ nên để ngoài tối đa <strong>1 – 2 giờ</strong> rồi cất ngay vào tủ lạnh.
+            <p class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Trời nóng trên <strong>26°C</strong> chỉ để tối đa <strong>1–2 giờ</strong> rồi cất tủ lạnh.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
-            <i data-lucide="info" class="w-4 h-4 text-amber-500 shrink-0"></i>
-            <span>Tránh ánh nắng trực tiếp &amp; nơi gần bếp nóng</span>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-500">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5"></i>
+            <span>Tránh nắng &amp; bếp nóng</span>
           </div>
         </div>
 
         <!-- Card 2: Cooler Bag -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tui giu nhiet da gel di lam di choi 24 gio">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tui giu nhiet da gel di lam di choi 24 gio">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
-                <i data-lucide="briefcase" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i data-lucide="briefcase" class="w-4 h-4 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60">
-                4°C – 15°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60">
+                4–15°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Túi giữ nhiệt + Đá gel</h3>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span class="font-display font-extrabold text-3xl text-teal-600">24 giờ</span>
-              <span class="text-xs text-slate-500">tối đa</span>
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-snug">Túi giữ nhiệt + Gel</h3>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-1.5">
+              <span class="font-display font-extrabold text-xl sm:text-3xl text-teal-600">24 giờ</span>
+              <span class="text-[10px] sm:text-xs text-slate-500">tối đa</span>
             </div>
-            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-              Phù hợp khi mẹ đi làm hoặc di chuyển. Đảm bảo đá gel luôn đông cứng và tiếp xúc sát bình/túi sữa.
+            <p class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Khi đi làm/ra ngoài. Đá gel luôn đông cứng và áp sát bình sữa.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
-            <i data-lucide="info" class="w-4 h-4 text-teal-500 shrink-0"></i>
-            <span>Hạn chế mở khóa túi giữ nhiệt nhiều lần</span>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-500">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5"></i>
+            <span>Hạn chế mở túi nhiều lần</span>
           </div>
         </div>
 
         <!-- Card 3: Fridge -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border-2 border-skysoft-600/20 flex flex-col justify-between relative overflow-hidden" data-keywords="ngan mat tu lanh 4 do 4 ngay">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-skysoft-600/20 flex flex-col justify-between relative overflow-hidden" data-keywords="ngan mat tu lanh 4 do 4 ngay">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center">
-                <i data-lucide="refrigerator" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center shrink-0">
+                <i data-lucide="refrigerator" class="w-4 h-4 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-skysoft-50 text-skysoft-600 border border-sky-200">
-                Dưới 4°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-skysoft-50 text-skysoft-600 border border-sky-200">
+                &lt; 4°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Ngăn mát tủ lạnh</h3>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span class="font-display font-extrabold text-3xl text-skysoft-600">4 ngày</span>
-              <span class="text-xs text-slate-500">tối đa</span>
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-snug">Ngăn mát tủ lạnh</h3>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-1.5">
+              <span class="font-display font-extrabold text-xl sm:text-3xl text-skysoft-600">4 ngày</span>
+              <span class="text-[10px] sm:text-xs text-slate-500">tối đa</span>
             </div>
-            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-              Đặt bình sữa ở <strong>sâu bên trong cùng</strong> của ngăn mát nơi nhiệt độ ổn định nhất.
+            <p class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Đặt bình ở <strong>sâu bên trong cùng</strong> ngăn mát nơi nhiệt độ ổn định nhất.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-rose-600 font-medium">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-            <span>Tuyệt đối không để ở cánh cửa tủ lạnh</span>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-1.5 text-[11px] sm:text-xs text-rose-600 font-medium">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+            <span>Không để ở cánh cửa tủ</span>
           </div>
         </div>
 
         <!-- Card 4: Freezer 2 doors -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="ngan da tu lanh 2 canh -18 do 6 thang 12 thang">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="ngan da tu lanh 2 canh -18 do 6 thang 12 thang">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <i data-lucide="snowflake" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="snowflake" class="w-4 h-4 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-                Dưới -18°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                -18°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Ngăn đá (tủ 2 cánh riêng)</h3>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span class="font-display font-extrabold text-3xl text-indigo-600">6 tháng</span>
-              <span class="text-xs text-slate-500">(tối đa 12 tháng)</span>
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 leading-snug">Ngăn đá 2 cánh</h3>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-1.5 flex-wrap">
+              <span class="font-display font-extrabold text-xl sm:text-3xl text-indigo-600">6 tháng</span>
+              <span class="text-[10px] sm:text-xs text-slate-500">(tối đa 12T)</span>
             </div>
-            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-              Dưỡng chất và kháng thể được bảo toàn tốt nhất trong <strong>6 tháng đầu</strong>. Xếp túi nằm ngang khi cấp đông để tiết kiệm diện tích.
+            <p class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tốt nhất trong <strong>6 tháng đầu</strong>. Xếp túi nằm ngang khi cấp đông cho gọn.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
-            <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
-            <span>Ngăn đá tủ mini (1 cánh chung) chỉ giữ được 2 tuần</span>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-500">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5"></i>
+            <span>Tủ 1 cánh mini chỉ 2 tuần</span>
           </div>
         </div>
 
         <!-- Card 5: Deep Freezer -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tu dong chuyen dung -20 do 12 thang">
+        <div class="searchable-card card-hover col-span-2 sm:col-span-1 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tu dong chuyen dung -20 do 12 thang">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <i data-lucide="box" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <i data-lucide="box" class="w-4 h-4 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200/60">
+              <span class="text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 sm:py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200/60">
                 Dưới -20°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Tủ đông chuyên dụng</h3>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span class="font-display font-extrabold text-3xl text-purple-600">12 tháng</span>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Tủ đông chuyên dụng</h3>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-2xl sm:text-3xl text-purple-600">12 tháng</span>
               <span class="text-xs text-slate-500">tối đa</span>
             </div>
-            <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-              Lý tưởng để trữ sữa dài ngày. Nên dùng hộp nhựa lớn chia ngăn để tách biệt hoàn toàn với thực phẩm tươi sống.
+            <p class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Dùng hộp nhựa chia ngăn tách biệt hoàn toàn với thực phẩm tươi sống.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-500">
             <i data-lucide="info" class="w-4 h-4 text-purple-500 shrink-0"></i>
-            <span>Luôn dùng sữa cũ trước, sữa mới sau (FIFO)</span>
+            <span>Luôn dùng sữa cũ trước, mới sau (FIFO)</span>
           </div>
         </div>
 
         <!-- Card 6: Packing Rules -->
-        <div class="searchable-card card-hover bg-sage-600 text-white rounded-3xl p-5 flex flex-col justify-between shadow-lg shadow-sage-600/15" data-keywords="dong goi tui tru sua ghi nhan gop sua nong lanh 3/4">
+        <div class="searchable-card card-hover col-span-2 lg:col-span-1 bg-sage-600 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-lg shadow-sage-600/15" data-keywords="dong goi tui tru sua ghi nhan gop sua nong lanh 3/4">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center">
-                <i data-lucide="tag" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/15 text-white flex items-center justify-center">
+                <i data-lucide="tag" class="w-5 h-5 sm:w-6 sm:h-6"></i>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white">
+              <span class="text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 sm:py-1 rounded-full bg-white/15 text-white">
                 4 Nguyên tắc đóng gói
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg">Lưu ý khi chia &amp; trữ sữa</h3>
-            <ul class="mt-3 space-y-2 text-sm text-sage-50">
+            <h3 class="font-display font-bold text-base sm:text-lg">Lưu ý khi chia &amp; trữ sữa</h3>
+            <ul class="mt-2.5 space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-sage-50">
               <li class="flex items-start gap-2">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
-                <span>Chỉ đổ tối đa <strong>3/4 túi/bình</strong> (chừa chỗ sữa giãn nở khi đóng đá).</span>
+                <span>Chỉ đổ tối đa <strong>3/4 túi/bình</strong> (chừa chỗ giãn nở khi đóng đá).</span>
               </li>
               <li class="flex items-start gap-2">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
@@ -362,7 +438,7 @@
               </li>
               <li class="flex items-start gap-2">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
-                <span><strong>Không đổ chung</strong> sữa mới vắt (ấm) vào sữa đã làm lạnh.</span>
+                <span><strong>Không đổ chung</strong> sữa mới vắt (ấm) vào sữa đã lạnh.</span>
               </li>
             </ul>
           </div>
@@ -372,33 +448,31 @@
 
     <!-- SECTION 2: INTERACTIVE EXPIRY CALCULATOR -->
     <section id="sec-calculator" class="content-section">
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm" data-keywords="tinh han su dung kiem tra sua het han gio vat">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-cream-200">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-3 py-1 rounded-full">
-              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Công cụ tra cứu nhanh
-            </span>
-            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-              Tính thời điểm hết hạn của bình sữa
-            </h2>
-            <p class="text-sm text-slate-500 mt-1">
-              Chọn thời điểm vắt (hoặc rã đông) và nơi bảo quản để biết chính xác hạn dùng cuối cùng.
-            </p>
-          </div>
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="tinh han su dung kiem tra sua het han gio vat">
+        <div class="pb-4 border-b border-cream-200">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="calculator" class="w-3 h-3"></i> Công cụ tra cứu nhanh
+          </span>
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            Tính thời điểm hết hạn của bình sữa
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Chọn thời điểm vắt (hoặc rã đông) và nơi bảo quản để biết hạn dùng cuối cùng.
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6 items-center">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 mt-4 sm:mt-5 items-center">
           <!-- Inputs -->
-          <div class="md:col-span-7 space-y-4">
+          <div class="md:col-span-7 space-y-3.5">
             <div>
-              <label for="pumpTimeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="pumpTimeInput" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 1. Thời điểm vắt sữa (hoặc rã đông xong)
               </label>
-              <div class="flex flex-wrap sm:flex-nowrap gap-2">
+              <div class="flex flex-col sm:flex-row gap-2">
                 <input
                   type="datetime-local"
                   id="pumpTimeInput"
-                  class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
                 />
                 <button
                   type="button"
@@ -411,42 +485,42 @@
             </div>
 
             <div>
-              <label for="storageTypeSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="storageTypeSelect" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 2. Tình trạng / Nơi bảo quản hiện tại
               </label>
               <select
                 id="storageTypeSelect"
-                class="w-full px-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
+                class="w-full px-3.5 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500"
               >
                 <option value="room_cool">Nhiệt độ phòng mát (&lt; 25°C) — Tối đa 4 giờ</option>
                 <option value="room_hot">Nhiệt độ phòng nóng (&gt; 26°C) — Tối đa 2 giờ</option>
                 <option value="cooler">Túi giữ nhiệt có đá gel — Tối đa 24 giờ</option>
                 <option value="fridge">Ngăn mát tủ lạnh (&lt; 4°C) — Tối đa 4 ngày</option>
-                <option value="thawed">Sữa đã rã đông hoàn toàn trong ngăn mát — Tối đa 24 giờ</option>
-                <option value="freezer">Ngăn đá tủ lạnh 2 cánh (&lt; -18°C) — Khuyên dùng trong 6 tháng</option>
+                <option value="thawed">Sữa đã rã đông trong ngăn mát — Tối đa 24 giờ</option>
+                <option value="freezer">Ngăn đá tủ 2 cánh (&lt; -18°C) — Khuyên dùng 6 tháng</option>
                 <option value="leftover">Sữa bé đã bú dở — Tối đa 2 giờ</option>
               </select>
             </div>
           </div>
 
           <!-- Result Box -->
-          <div class="md:col-span-5 bg-sage-50 rounded-2xl p-5 border border-sage-100 flex flex-col justify-between">
+          <div class="md:col-span-5 bg-sage-50 rounded-2xl p-4 sm:p-5 border border-sage-100 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-sage-700">Hạn dùng tốt nhất đến</span>
-                <span id="calcStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700">Hạn dùng tốt nhất đến</span>
+                <span id="calcStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                   Còn hạn
                 </span>
               </div>
-              <div id="calcExpiryDisplay" class="font-display font-extrabold text-xl sm:text-2xl text-slate-800 mt-2">
+              <div id="calcExpiryDisplay" class="font-display font-extrabold text-xl sm:text-2xl text-slate-800 mt-1.5">
                 --:--
               </div>
-              <p id="calcRemainingText" class="text-sm font-medium text-sage-700 mt-1">
+              <p id="calcRemainingText" class="text-xs sm:text-sm font-medium text-sage-700 mt-1">
                 Đang tính toán...
               </p>
             </div>
 
-            <div id="calcTipText" class="mt-4 pt-3 border-t border-sage-200/70 text-xs text-slate-600 leading-relaxed">
+            <div id="calcTipText" class="mt-3 pt-2.5 border-t border-sage-200/70 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
               Ghi nhãn thời gian này lên bình để cả nhà dễ theo dõi.
             </div>
           </div>
@@ -455,73 +529,73 @@
     </section>
 
     <!-- SECTION 3: PREPARATION BEFORE FEEDING -->
-    <section id="sec-feeding" class="content-section space-y-4">
+    <section id="sec-feeding" class="content-section space-y-3.5">
       <div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-3 py-1 rounded-full">
-          <i data-lucide="thermometer-sun" class="w-3.5 h-3.5"></i> Quy trình chuẩn bị cữ bú
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-skysoft-600 bg-skysoft-50 px-2.5 py-0.5 rounded-full">
+          <i data-lucide="thermometer-sun" class="w-3 h-3"></i> Quy trình chuẩn bị cữ bú
         </span>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-          5 bước rã đông &amp; hâm sữa giữ trọn kháng thể
+        <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+          Rã đông &amp; hâm sữa giữ trọn kháng thể
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         <!-- Step 1 -->
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="ra dong ngan mat 12 24 gio khong cap dong lai">
-          <div class="w-10 h-10 rounded-2xl bg-skysoft-50 text-skysoft-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex gap-3.5" data-keywords="ra dong ngan mat 12 24 gio khong cap dong lai">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-skysoft-50 text-skysoft-600 font-display font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0">
             1
           </div>
-          <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Rã đông từ từ trong ngăn mát</h3>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800">Rã đông từ từ trong ngăn mát</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
               Chuyển túi sữa từ ngăn đá xuống ngăn mát trước <strong>12 – 24 giờ</strong>. Sữa đã rã đông hoàn toàn phải dùng hết trong <strong>24 giờ</strong> và <strong>tuyệt đối không cấp đông lại</strong>.
             </p>
-            <div class="mt-2.5 inline-block text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl">
+            <div class="mt-2 inline-block text-[11px] sm:text-xs bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-xl">
               <strong>Cần gấp:</strong> Xả dưới vòi nước mát chảy nhẹ, sau đó chuyển dần sang nước ấm.
             </div>
           </div>
         </div>
 
         <!-- Step 2 -->
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="ham sua 40 do may ham sua lo vi song dun soi">
-          <div class="w-10 h-10 rounded-2xl bg-peach-50 text-peach-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex gap-3.5" data-keywords="ham sua 40 do may ham sua lo vi song dun soi">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-peach-50 text-peach-600 font-display font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0">
             2
           </div>
-          <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Hâm ấm ở mức 40°C</h3>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800">Hâm ấm ở mức 40°C</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
               Dùng máy hâm sữa cài đặt <strong>37°C – 40°C</strong> hoặc ngâm bình vào bát nước ấm.
             </p>
-            <div class="mt-2.5 flex items-center gap-2 text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
-              <i data-lucide="ban" class="w-4 h-4 shrink-0"></i>
+            <div class="mt-2 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-xl">
+              <i data-lucide="ban" class="w-3.5 h-3.5 shrink-0"></i>
               <span>KHÔNG dùng lò vi sóng &amp; KHÔNG đun sôi trực tiếp</span>
             </div>
           </div>
         </div>
 
         <!-- Step 3 -->
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="xoay tron binh sua lac sua vang beo tach lop bot khi">
-          <div class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex gap-3.5" data-keywords="xoay tron binh sua lac sua vang beo tach lop bot khi">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-sage-50 text-sage-600 font-display font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0">
             3
           </div>
-          <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Xoay tròn nhẹ, không lắc mạnh</h3>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Sữa để lạnh sẽ tách lớp váng béo nổi lên trên. Hãy <strong>xoay tròn nhẹ nhàng</strong> bình sữa để hòa tan lớp béo; tránh xóc mạnh theo chiều dọc vì làm gãy cấu trúc đạm và tạo bọt khí gây đầy hơi cho bé.
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800">Xoay tròn nhẹ, không lắc mạnh</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              Sữa để lạnh sẽ tách lớp váng béo nổi lên trên. Hãy <strong>xoay tròn nhẹ nhàng</strong> bình sữa để hòa tan lớp béo; tránh xóc mạnh tạo bọt khí gây đầy hơi cho bé.
             </p>
           </div>
         </div>
 
-        <!-- Step 4 & 5 -->
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200 flex gap-4" data-keywords="thu nhiet do co tay mui xa phong enzyme lipase sua bu do 1 2 gio">
-          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+        <!-- Step 4 -->
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex gap-3.5" data-keywords="thu nhiet do co tay mui xa phong enzyme lipase sua bu do 1 2 gio">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 font-display font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0">
             4
           </div>
-          <div>
-            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Thử nhiệt độ &amp; Xử lý sữa thừa</h3>
-            <ul class="text-sm text-slate-600 mt-1.5 space-y-1.5 leading-relaxed">
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800">Thử nhiệt độ &amp; Xử lý sữa thừa</h3>
+            <ul class="text-xs sm:text-sm text-slate-600 mt-1 space-y-1.5 leading-relaxed">
               <li>• <strong>Thử nhiệt:</strong> Nhỏ vài giọt lên mặt trong cổ tay, sữa ấm nhẹ bằng thân nhiệt là đạt.</li>
-              <li>• <strong>Sữa bú dở:</strong> Nếu bé không bú hết, chỉ giữ ở nhiệt độ phòng và dùng nốt trong <strong>1 – 2 giờ</strong> tiếp theo, sau đó đổ bỏ.</li>
+              <li>• <strong>Sữa bú dở:</strong> Giữ ở nhiệt độ phòng dùng nốt trong <strong>1 – 2 giờ</strong>, sau đó đổ bỏ.</li>
             </ul>
           </div>
         </div>
@@ -529,82 +603,82 @@
     </section>
 
     <!-- SECTION 4: QUICK CHECKLIST & FAQ -->
-    <section id="sec-faq" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="sec-faq" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Interactive Pre-feed Checklist -->
-      <div class="lg:col-span-5 searchable-card bg-cream-100/80 rounded-3xl p-6 border border-cream-200" data-keywords="checklist kiem tra truoc khi cho be bu">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
-            <i data-lucide="check-square" class="w-5 h-5 text-sage-600"></i>
+      <div class="lg:col-span-5 searchable-card bg-cream-100/80 rounded-3xl p-4 sm:p-6 border border-cream-200 h-fit" data-keywords="checklist kiem tra truoc khi cho be bu">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+            <i data-lucide="check-square" class="w-4 h-4 sm:w-5 sm:h-5 text-sage-600"></i>
             Checklist trước cữ bú
           </h3>
           <button onclick="resetChecklist()" class="text-xs font-semibold text-sage-600 hover:underline">
             Làm mới
           </button>
         </div>
-        <p class="text-xs text-slate-500 mb-4">Tích chọn để kiểm tra nhanh trước khi đưa bình cho bé:</p>
-        <div class="space-y-2.5" id="checklistContainer">
-          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
-            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <span class="text-sm text-slate-700">Đã kiểm tra nhãn ngày giờ vắt (sữa còn hạn).</span>
+        <p class="text-[11px] sm:text-xs text-slate-500 mb-3">Tích chọn để kiểm tra nhanh trước khi đưa bình cho bé:</p>
+        <div class="space-y-2" id="checklistContainer">
+          <label class="flex items-start gap-2.5 p-2.5 sm:p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0" />
+            <span class="text-xs sm:text-sm text-slate-700">Đã kiểm tra nhãn ngày giờ vắt (sữa còn hạn).</span>
           </label>
-          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
-            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <span class="text-sm text-slate-700">Sữa không có mùi chua gắt hay vón cục bất thường.</span>
+          <label class="flex items-start gap-2.5 p-2.5 sm:p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0" />
+            <span class="text-xs sm:text-sm text-slate-700">Sữa không có mùi chua gắt hay vón cục bất thường.</span>
           </label>
-          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
-            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <span class="text-sm text-slate-700">Đã xoay tròn nhẹ để hòa tan lớp váng béo.</span>
+          <label class="flex items-start gap-2.5 p-2.5 sm:p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0" />
+            <span class="text-xs sm:text-sm text-slate-700">Đã xoay tròn nhẹ để hòa tan lớp váng béo.</span>
           </label>
-          <label class="flex items-start gap-3 p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
-            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
-            <span class="text-sm text-slate-700">Đã nhỏ thử lên cổ tay thấy ấm nhẹ vừa đủ.</span>
+          <label class="flex items-start gap-2.5 p-2.5 sm:p-3 bg-white rounded-2xl border border-cream-200 cursor-pointer hover:border-sage-500/40 transition">
+            <input type="checkbox" class="checklist-item mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500 shrink-0" />
+            <span class="text-xs sm:text-sm text-slate-700">Đã nhỏ thử lên cổ tay thấy ấm nhẹ vừa đủ.</span>
           </label>
         </div>
       </div>
 
       <!-- Common Situations / FAQ -->
-      <div class="lg:col-span-7 space-y-3">
-        <h3 class="font-display font-bold text-lg text-slate-800 px-1">
+      <div class="lg:col-span-7 space-y-2.5 sm:space-y-3">
+        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 px-0.5">
           Giải đáp nhanh các tình huống thường gặp
         </h3>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="sua de nhiet do phong ben ngoai co can ham lai ham am truoc khi bu">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            Sữa vắt xong để ở nhiệt độ phòng thì khi cho bú có cần hâm lại không?
+            <span class="w-2 h-2 rounded-full bg-sage-500 shrink-0"></span>
+            Sữa vắt để nhiệt độ phòng có cần hâm lại không?
           </h4>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            <strong>Không bắt buộc.</strong> Sữa mẹ để ở nhiệt độ phòng (còn trong hạn 1–4 giờ) có thể cho bé bú trực tiếp mà không cần hâm nóng, miễn là bé chịu hợp tác. Tuy nhiên, nếu trời lạnh hoặc bé quen bú sữa ấm như nhiệt độ cơ thể, bạn có thể ngâm bình vào bát nước ấm khoảng <strong>1–2 phút</strong> cho sữa ấm nhẹ trước khi bú (nhớ xoay nhẹ bình để hòa tan lớp béo).
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            <strong>Không bắt buộc.</strong> Sữa để nhiệt độ phòng (còn hạn 1–4 giờ) có thể bú trực tiếp nếu bé hợp tác. Nếu trời lạnh hoặc bé quen sữa ấm, ngâm bình vào bát nước ấm <strong>1–2 phút</strong> rồi xoay nhẹ hòa tan lớp béo.
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="mui xa phong tanh enzyme lipase sua tru dong">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            Sữa trữ đông có mùi hơi xà phòng hoặc tanh nhẹ có sao không?
+            <span class="w-2 h-2 rounded-full bg-sage-500 shrink-0"></span>
+            Sữa trữ đông có mùi hơi xà phòng hoặc tanh nhẹ?
           </h4>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            Hoàn toàn <strong>an toàn</strong> cho bé bú. Đây là hiện tượng bình thường do <em>enzyme lipase</em> trong sữa mẹ phân giải chất béo khi trữ lạnh. Chỉ bỏ sữa khi có mùi chua gắt, hôi thiu rõ rệt.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Hoàn toàn <strong>an toàn</strong>. Đây là hiện tượng bình thường do <em>enzyme lipase</em> phân giải chất béo khi trữ lạnh. Chỉ bỏ sữa khi có mùi chua gắt, hôi thiu rõ rệt.
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="gop sua hai cu vat khac nhau tron sua">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            Có thể gộp sữa của nhiều cữ vắt trong ngày vào cùng 1 túi không?
+            <span class="w-2 h-2 rounded-full bg-sage-500 shrink-0"></span>
+            Có thể gộp nhiều cữ vắt trong ngày vào 1 túi không?
           </h4>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            <strong>Được</strong>, miễn là hai phần sữa phải có <strong>cùng nhiệt độ lạnh</strong> (để bình sữa mới vắt vào ngăn mát 1–2 giờ cho nguội bằng bình cũ rồi mới đổ chung). Hạn sử dụng sẽ tính theo <strong>cữ vắt sớm nhất</strong>.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            <strong>Được</strong>, miễn là hai phần sữa <strong>cùng nhiệt độ lạnh</strong> (để bình mới vào ngăn mát 1–2 giờ cho nguội bằng bình cũ rồi mới đổ chung). Hạn dùng tính theo <strong>cữ vắt sớm nhất</strong>.
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="mau sac sua me xanh nhat vang dam hong">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            Sữa mẹ có màu xanh nhạt, vàng đậm hoặc hơi ngả hồng?
+            <span class="w-2 h-2 rounded-full bg-sage-500 shrink-0"></span>
+            Sữa mẹ màu xanh nhạt, vàng đậm hay hơi hồng?
           </h4>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            Sữa đầu cữ thường trong hoặc xanh nhạt (nhiều nước), sữa cuối cữ đặc và vàng hơn (nhiều chất béo). Sắc hồng/cam nhạt có thể do thực phẩm mẹ ăn (cà rốt, củ dền) hoặc một chút máu mao mạch đầu ti — vẫn an toàn cho bé.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Sữa đầu trong/xanh nhạt (nhiều nước), sữa cuối đặc và vàng hơn (nhiều chất béo). Sắc hồng/cam nhạt có thể do thực phẩm mẹ ăn hoặc chút máu mao mạch đầu ti — vẫn an toàn cho bé.
           </p>
         </div>
       </div>
@@ -613,8 +687,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-cream-200 bg-white mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+  <footer class="border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
       <p>Nguồn tham khảo: Hướng dẫn bảo quản sữa mẹ của CDC &amp; Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP).</p>
       <a href="../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
         <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -627,9 +701,25 @@
     // Initialize Lucide icons
     lucide.createIcons();
 
-    // --- 1. TAB SWITCHING LOGIC ---
+    // --- 1. MOBILE SEARCH & TAB SWITCHING LOGIC ---
+    function toggleMobileSearch() {
+      const drawer = document.getElementById('mobileSearchDrawer');
+      const willOpen = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+      }
+    }
+
+    function syncSearchInputs(val) {
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if (mInput && mInput.value !== val) mInput.value = val;
+      if (dInput && dInput.value !== val) dInput.value = val;
+      applyMilkSearch(val);
+    }
+
     function switchTab(tabName) {
-      // Update button styles
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
           btn.classList.add('tab-active');
@@ -640,16 +730,17 @@
         }
       });
 
-      // Clear search when switching tabs for clarity
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput.value.trim() !== '') {
-        searchInput.value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden');
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if ((mInput && mInput.value.trim() !== '') || (dInput && dInput.value.trim() !== '')) {
+        if (mInput) mInput.value = '';
+        if (dInput) dInput.value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+        document.getElementById('clearSearchBtnDesktop')?.classList.add('hidden');
         document.getElementById('emptySearchState').classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
       }
 
-      // Show/hide sections
       const sections = {
         storage: document.getElementById('sec-storage'),
         calculator: document.getElementById('sec-calculator'),
@@ -661,11 +752,7 @@
         Object.values(sections).forEach(sec => sec.classList.remove('hidden'));
       } else {
         Object.entries(sections).forEach(([key, sec]) => {
-          if (key === tabName) {
-            sec.classList.remove('hidden');
-          } else {
-            sec.classList.add('hidden');
-          }
+          sec.classList.toggle('hidden', key !== tabName);
         });
       }
     }
@@ -680,20 +767,21 @@
         .toLowerCase();
     }
 
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
     const emptySearchState = document.getElementById('emptySearchState');
 
-    searchInput.addEventListener('input', function () {
-      const rawQuery = this.value.trim();
+    function applyMilkSearch(rawValue) {
+      const rawQuery = String(rawValue || '').trim();
       const query = removeVietnameseTones(rawQuery);
+      const clearM = document.getElementById('clearSearchBtn');
+      const clearD = document.getElementById('clearSearchBtnDesktop');
 
       if (rawQuery.length > 0) {
-        clearSearchBtn.classList.remove('hidden');
-        // Show all sections first so search scans everything
+        clearM?.classList.remove('hidden');
+        clearD?.classList.remove('hidden');
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
       } else {
-        clearSearchBtn.classList.add('hidden');
+        clearM?.classList.add('hidden');
+        clearD?.classList.add('hidden');
         emptySearchState.classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
@@ -712,26 +800,16 @@
         }
       });
 
-      // Hide sections that have no visible cards
       document.querySelectorAll('.content-section').forEach(sec => {
         const hasVisibleCard = sec.querySelectorAll('.searchable-card:not(.hidden)').length > 0;
-        if (hasVisibleCard) {
-          sec.classList.remove('hidden');
-        } else {
-          sec.classList.add('hidden');
-        }
+        sec.classList.toggle('hidden', !hasVisibleCard);
       });
 
-      if (visibleCount === 0) {
-        emptySearchState.classList.remove('hidden');
-      } else {
-        emptySearchState.classList.add('hidden');
-      }
-    });
+      emptySearchState.classList.toggle('hidden', visibleCount > 0);
+    }
 
     function clearSearch() {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input'));
+      syncSearchInputs('');
       switchTab('all');
     }
 
