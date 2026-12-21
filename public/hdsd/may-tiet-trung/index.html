@@ -84,45 +84,85 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+    /* Ngăn iOS Safari tự động phóng to khi chạm vào ô tìm kiếm */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-100 selection:text-sage-700">
 
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3">
+  <!-- Compact Single-Row Sticky Header (Mobile-First) -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <a
           href="../../"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sage-50 text-sage-700 border border-cream-200 hover:border-sage-500/40 text-xs sm:text-sm font-semibold transition shadow-sm shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition shrink-0"
           title="Quay về trang chủ Thư viện Bé Luca"
         >
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Thư viện Luca</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sage-600"></i>
+          <span class="hidden sm:inline">Thư viện Luca</span>
+          <span class="sm:hidden">Thư viện</span>
         </a>
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-peach-500 text-white flex items-center justify-center shadow-md shadow-peach-500/20 shrink-0">
-          <i data-lucide="sparkles" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+
+        <div class="w-8 h-8 rounded-xl bg-peach-500 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-base sm:text-xl text-slate-800 leading-tight">
-            Máy Tiệt Trùng Fatzbaby Tidy 3
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 line-clamp-1">
-            Model FB4601HB • Tiệt trùng UVC, sấy khô &amp; bảo quản 72h
-          </p>
-        </div>
+
+        <h1 class="font-display font-bold text-sm sm:text-lg text-slate-800 truncate">
+          Fatzbaby Tidy 3
+        </h1>
       </div>
 
-      <!-- Quick Search Bar -->
-      <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Desktop Search -->
+        <div class="hidden sm:block relative w-60">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInputDesktop"
+            placeholder="Tìm: AUTO, lỗi E0, xếp bình..."
+            oninput="syncSearchInputs(this.value)"
+            class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            id="clearSearchBtnDesktop"
+            onclick="clearSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            title="Xóa tìm kiếm"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Search Toggle Button -->
+        <button
+          type="button"
+          onclick="toggleMobileSearch()"
+          class="sm:hidden p-2 rounded-xl bg-white hover:bg-cream-100 text-slate-600 border border-cream-200 transition"
+          aria-label="Tìm nhanh"
+          title="Tìm nhanh"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Search Drawer -->
+    <div id="mobileSearchDrawer" class="hidden sm:hidden px-3 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           type="text"
           id="searchInput"
           placeholder="Tìm nhanh: AUTO, lỗi E0, vệ sinh, xếp bình..."
-          class="w-full pl-10 pr-8 py-2.5 text-sm bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition placeholder:text-slate-400"
+          oninput="syncSearchInputs(this.value)"
+          class="w-full pl-9 pr-8 py-2 text-base bg-white border border-cream-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500/40 transition placeholder:text-slate-400"
         />
         <button
+          type="button"
           id="clearSearchBtn"
           onclick="clearSearch()"
           class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
@@ -133,133 +173,133 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 overflow-x-auto">
-      <nav class="flex items-center gap-2 min-w-max" aria-label="Tabs">
+    <!-- Compact Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Tabs">
         <button
           onclick="switchTab('all')"
           data-tab="all"
-          class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+          class="tab-btn tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
         >
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           Tất cả
         </button>
         <button
           onclick="switchTab('modes')"
           data-tab="modes"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-          5 Chế độ bấm nút
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          5 Chế độ
         </button>
         <button
           onclick="switchTab('loading')"
           data-tab="loading"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="layers" class="w-4 h-4"></i>
-          Cách xếp bình &amp; Đồ dùng
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          Xếp bình
         </button>
         <button
           onclick="switchTab('care')"
           data-tab="care"
-          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-4 py-2 rounded-xl text-sm font-semibold border border-cream-200 transition flex items-center gap-2"
+          class="tab-btn bg-white text-slate-600 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-200 transition flex items-center gap-1.5"
         >
-          <i data-lucide="spray-can" class="w-4 h-4"></i>
-          Vệ sinh &amp; Sửa lỗi nhanh
+          <i data-lucide="spray-can" class="w-3.5 h-3.5"></i>
+          Vệ sinh &amp; Lỗi
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7">
 
-    <!-- Quick 4-Step Daily Cheat Sheet Banner -->
-    <section class="searchable-card bg-gradient-to-br from-sage-600 to-sage-700 text-white rounded-3xl p-5 sm:p-6 shadow-lg shadow-sage-600/15" data-keywords="quy trinh nhanh hang ngay bam nut auto">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
-            Dùng hằng ngày
+    <!-- Quick 4-Step Daily Cheat Sheet Banner (Compact 2x2 on Mobile) -->
+    <section class="searchable-card bg-gradient-to-br from-sage-600 to-sage-700 text-white rounded-3xl p-4 sm:p-6 shadow-md shadow-sage-600/15" data-keywords="quy trinh nhanh hang ngay bam nut auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+            FB4601HB • Dùng hằng ngày
           </span>
-          <h2 class="font-display font-bold text-lg sm:text-xl">
-            4 bước tiệt trùng bình sữa nhanh gọn
+          <h2 class="font-display font-bold text-base sm:text-xl leading-snug">
+            4 bước tiệt trùng bình sữa nhanh
           </h2>
         </div>
-        <span class="text-xs text-sage-100">Mặc định chu trình AUTO: 60 phút</span>
+        <span class="text-[11px] sm:text-xs text-sage-100">Mặc định AUTO: 60 phút</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
-          <div class="text-xs font-bold text-emerald-300 mb-1">BƯỚC 1 • RỬA &amp; VẨY RÁO</div>
-          <p class="text-sm text-white/95 leading-relaxed">
-            Rửa sạch bình, núm ti rồi <strong>vẩy thật ráo nước</strong> trước khi cho vào máy.
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 sm:p-3.5 border border-white/15">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-300 mb-1">1 • RỬA &amp; VẨY RÁO</div>
+          <p class="text-xs sm:text-sm text-white/95 leading-snug">
+            Rửa sạch bình, núm ti rồi <strong>vẩy thật ráo nước</strong> trước khi cho vào.
           </p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
-          <div class="text-xs font-bold text-emerald-300 mb-1">BƯỚC 2 • ÚP NGƯỢC BÌNH</div>
-          <p class="text-sm text-white/95 leading-relaxed">
-            Tháo rời từng bộ phận, đặt <strong>miệng hướng xuống dưới</strong>, xếp cách nhau, không chồng đè.
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 sm:p-3.5 border border-white/15">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-300 mb-1">2 • ÚP NGƯỢC BÌNH</div>
+          <p class="text-xs sm:text-sm text-white/95 leading-snug">
+            Tháo rời bộ phận, đặt <strong>miệng hướng xuống</strong>, xếp cách nhau.
           </p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
-          <div class="text-xs font-bold text-emerald-300 mb-1">BƯỚC 3 • BẤM NGUỒN</div>
-          <p class="text-sm text-white/95 leading-relaxed">
-            Đóng kín nắp trong suốt. Chạm nút <strong>Nguồn (ON/OFF)</strong> — máy tự chạy chế độ <strong>AUTO (60p)</strong>.
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 sm:p-3.5 border border-white/15">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-300 mb-1">3 • BẤM NGUỒN</div>
+          <p class="text-xs sm:text-sm text-white/95 leading-snug">
+            Đóng kín nắp, chạm nút <strong>Nguồn</strong> — máy tự chạy <strong>AUTO (60p)</strong>.
           </p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
-          <div class="text-xs font-bold text-emerald-300 mb-1">BƯỚC 4 • TỰ BẢO QUẢN</div>
-          <p class="text-sm text-white/95 leading-relaxed">
-            Xong 60 phút, máy tự giữ vô trùng <strong>72 giờ</strong> (mỗi 3h chiếu UV + thổi gió 5 phút).
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 sm:p-3.5 border border-white/15">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-300 mb-1">4 • TỰ BẢO QUẢN</div>
+          <p class="text-xs sm:text-sm text-white/95 leading-snug">
+            Xong 60p tự giữ vô trùng <strong>72 giờ</strong> (mỗi 3h chiếu UV 5p).
           </p>
         </div>
       </div>
     </section>
 
     <!-- Empty Search State -->
-    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="search-x" class="w-7 h-7"></i>
+    <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-cream-200 p-8 sm:p-10 text-center">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cream-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-6 h-6 sm:w-7 sm:h-7"></i>
       </div>
-      <h3 class="font-display font-bold text-slate-800 text-lg">Không tìm thấy nội dung phù hợp</h3>
-      <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "AUTO", "UVC", "lỗi E0", "vệ sinh" hoặc "bảo hành".</p>
-      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
+      <h3 class="font-display font-bold text-slate-800 text-base sm:text-lg">Không tìm thấy nội dung phù hợp</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Thử tìm với từ khóa ngắn hơn như "AUTO", "UVC", "lỗi E0", "vệ sinh" hoặc "bảo hành".</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
         Xem lại toàn bộ hướng dẫn
       </button>
     </div>
 
     <!-- SECTION 1: 5 WORKING MODES -->
-    <section id="sec-modes" class="content-section space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <section id="sec-modes" class="content-section space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-3 py-1 rounded-full">
-            <i data-lucide="touchpad" class="w-3.5 h-3.5"></i> Bảng điều khiển cảm ứng
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-peach-600 bg-peach-50 px-2.5 py-0.5 rounded-full">
+            <i data-lucide="touchpad" class="w-3 h-3"></i> Bảng điều khiển cảm ứng
           </span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-            Giải thích 5 chế độ hoạt động trên máy
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+            5 chế độ hoạt động trên máy
           </h2>
         </div>
-        <p class="text-xs text-slate-500">Chạm liên tiếp vào nút chức năng để đổi mức thời gian</p>
+        <p class="text-xs text-slate-500">Chạm liên tiếp vào nút để đổi mức thời gian</p>
       </div>
 
-      <!-- Interactive Mode Timeline Inspector -->
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm" data-keywords="bang dieu khien chu trinh auto uvc dry storage yogurt thoi gian">
-        <div class="flex flex-wrap gap-2 pb-4 border-b border-cream-200" id="modeSelector">
-          <button type="button" onclick="selectMode('auto')" data-mode="auto" class="mode-pill mode-pill-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i> AUTO (Tự động)
+      <!-- Interactive Mode Timeline Inspector (Horizontal Scroll Pills on Mobile) -->
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-sm" data-keywords="bang dieu khien chu trinh auto uvc dry storage yogurt thoi gian">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-3 border-b border-cream-200" id="modeSelector">
+          <button type="button" onclick="selectMode('auto')" data-mode="auto" class="mode-pill mode-pill-active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> AUTO
           </button>
-          <button type="button" onclick="selectMode('uvc')" data-mode="uvc" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5">
-            <i data-lucide="sun" class="w-4 h-4"></i> UVC (Tiệt trùng)
+          <button type="button" onclick="selectMode('uvc')" data-mode="uvc" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i> UVC
           </button>
-          <button type="button" onclick="selectMode('dry')" data-mode="dry" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5">
-            <i data-lucide="wind" class="w-4 h-4"></i> DRY (Sấy khô)
+          <button type="button" onclick="selectMode('dry')" data-mode="dry" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="wind" class="w-3.5 h-3.5"></i> DRY
           </button>
-          <button type="button" onclick="selectMode('storage')" data-mode="storage" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5">
-            <i data-lucide="shield-check" class="w-4 h-4"></i> STORAGE (Bảo quản)
+          <button type="button" onclick="selectMode('storage')" data-mode="storage" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> STORAGE
           </button>
-          <button type="button" onclick="selectMode('yogurt')" data-mode="yogurt" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5">
-            <i data-lucide="cup-soda" class="w-4 h-4"></i> YOGURT (Sữa chua)
+          <button type="button" onclick="selectMode('yogurt')" data-mode="yogurt" class="mode-pill bg-cream-50 text-slate-700 hover:bg-cream-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-cream-200 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="cup-soda" class="w-3.5 h-3.5"></i> YOGURT
           </button>
         </div>
 
@@ -269,132 +309,144 @@
       </div>
 
       <!-- Summary Cards of all 5 Modes -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <!-- AUTO -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border-2 border-peach-500/30 flex flex-col justify-between" data-keywords="che do tu dong auto 60 70 80 90 phut">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border-2 border-peach-500/30 flex flex-col justify-between" data-keywords="che do tu dong auto 60 70 80 90 phut">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-peach-50 text-peach-600 flex items-center justify-center">
-                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">1. Tự động (AUTO)</h3>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-peach-50 text-peach-600">
-                Khuyên dùng nhất
+              <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-peach-50 text-peach-600 shrink-0">
+                Khuyên dùng
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">1. Tự động (AUTO)</h3>
-            <div class="mt-1 text-sm font-bold text-peach-600">Mặc định: 60 phút (chọn: 60 / 70 / 80 / 90p)</div>
-            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              <strong>15 phút</strong> tiệt trùng UV + khử mùi &rarr; <strong>40–70 phút</strong> sấy khí nóng ~70°C &rarr; <strong>5 phút</strong> làm mát &rarr; Tự chuyển sang <strong>Bảo quản 72h</strong>.
+            <div class="text-xs sm:text-sm font-bold text-peach-600">Mặc định: 60p (chọn: 60 / 70 / 80 / 90p)</div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <strong>15p</strong> UV + khử mùi &rarr; <strong>40–70p</strong> sấy nóng ~70°C &rarr; <strong>5p</strong> làm mát &rarr; Tự chuyển <strong>Bảo quản 72h</strong>.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-            Dùng cho bình sữa, núm ti, phụ kiện máy hút sữa, bát thìa ăn dặm.
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] sm:text-xs text-slate-500">
+            Dùng cho bình sữa, núm ti, phụ kiện máy hút sữa, bát thìa.
           </div>
         </div>
 
         <!-- UVC -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tiet trung uvc 10 15 20 phut dien thoai do dien tu">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="tiet trung uvc 10 15 20 phut dien thoai do dien tu">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <i data-lucide="sun" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="sun" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">2. Tiệt trùng (UVC)</h3>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700">
-                Không sinh nhiệt
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 shrink-0">
+                Không nhiệt
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">2. Chỉ Tiệt Trùng (UVC)</h3>
-            <div class="mt-1 text-sm font-bold text-purple-600">Mặc định: 15 phút (chọn: 10 / 15 / 20p)</div>
-            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Chiếu đèn 6 hạt LED UVC kết hợp quạt thông khí khử mùi. Sau khi xong tự chuyển sang <strong>Bảo quản 72h</strong>.
+            <div class="text-xs sm:text-sm font-bold text-purple-600">Mặc định: 15p (chọn: 10 / 15 / 20p)</div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Chiếu 6 đèn LED UVC + quạt khử mùi. Xong tự chuyển sang <strong>Bảo quản 72h</strong>.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-            Dùng cho đồ đã khô sẵn hoặc đồ điện tử, nhiệt kế, đồ chơi không chịu nhiệt.
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] sm:text-xs text-slate-500">
+            Dùng cho đồ đã khô sẵn, đồ điện tử, nhiệt kế, đồ chơi nhựa.
           </div>
         </div>
 
         <!-- DRY -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="say kho dry 30 40 50 60 phut 70 do">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="say kho dry 30 40 50 60 phut 70 do">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="wind" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="wind" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">3. Sấy khô (DRY)</h3>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
-                Khí nóng ~70°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">
+                ~70°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">3. Chỉ Sấy Khô (DRY)</h3>
-            <div class="mt-1 text-sm font-bold text-amber-600">Mặc định: 60 phút (chọn: 30 / 40 / 50 / 60p)</div>
-            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Sấy khô bằng công nghệ PTC an toàn. Kết thúc quá trình sấy sẽ tự chuyển sang chế độ <strong>Bảo quản 72h</strong>.
+            <div class="text-xs sm:text-sm font-bold text-amber-600">Mặc định: 60p (chọn: 30 / 40 / 50 / 60p)</div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Sấy khô bằng công nghệ PTC an toàn. Kết thúc tự chuyển sang <strong>Bảo quản 72h</strong>.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-            Dùng cho đồ chịu nhiệt (~80°C) nhưng không thích hợp chiếu tia UV.
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] sm:text-xs text-slate-500">
+            Dùng cho đồ chịu nhiệt (~80°C) không hợp chiếu tia UV.
           </div>
         </div>
 
         <!-- STORAGE -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="bao quan storage 12 24 48 72 gio vo trung">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="bao quan storage 12 24 48 72 gio vo trung">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">4. Bảo quản (STORAGE)</h3>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-50 text-sage-700">
-                Giữ vô trùng
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 shrink-0">
+                Vô trùng
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">4. Bảo Quản (STORAGE)</h3>
-            <div class="mt-1 text-sm font-bold text-sage-600">Mặc định: 72 giờ (chọn: 12 / 24 / 48 / 72h)</div>
-            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Cứ <strong>mỗi 3 giờ</strong>, máy tự bật đèn UVC và quạt thông gió trong <strong>5 phút</strong> để giữ bình sữa luôn vô trùng như tủ úp bình chuyên dụng.
+            <div class="text-xs sm:text-sm font-bold text-sage-600">Mặc định: 72h (chọn: 12 / 24 / 48 / 72h)</div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Cứ <strong>mỗi 3 giờ</strong> tự bật UV + quạt trong <strong>5 phút</strong> để giữ bình luôn sạch khuẩn như tủ úp bình.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] sm:text-xs text-slate-500">
             Tự kích hoạt sau khi chạy xong AUTO, UVC hoặc DRY.
           </div>
         </div>
 
         <!-- YOGURT -->
-        <div class="searchable-card card-hover bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="lam sua chua yogurt 45 do 6 8 14 gio">
+        <div class="searchable-card card-hover bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="lam sua chua yogurt 45 do 6 8 14 gio">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center">
-                <i data-lucide="cup-soda" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="cup-soda" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">5. Sữa chua (YOGURT)</h3>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-skysoft-50 text-skysoft-600">
-                Ủ ấm 45°C
+              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-skysoft-50 text-skysoft-600 shrink-0">
+                Ủ 45°C
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">5. Làm Sữa Chua (YOGURT)</h3>
-            <div class="mt-1 text-sm font-bold text-skysoft-600">Mặc định: 8 giờ (chọn: 6 – 14 giờ)</div>
-            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Duy trì nhiệt độ ổn định ở <strong>45°C</strong> để lên men sữa chua. Hết giờ máy tự tắt về chế độ chờ (không chuyển sang chiếu UV).
+            <div class="text-xs sm:text-sm font-bold text-skysoft-600">Mặc định: 8 giờ (chọn: 6 – 14 giờ)</div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Giữ ấm ổn định <strong>45°C</strong> để lên men sữa chua. Hết giờ máy tự về chế độ chờ (không bật UV).
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] sm:text-xs text-slate-500">
             Mỗi lần chạm nút tăng/giảm 1 giờ.
           </div>
         </div>
 
         <!-- DOOR & POWER NOTE -->
-        <div class="searchable-card card-hover bg-cream-100 rounded-3xl p-5 border border-cream-200 flex flex-col justify-between" data-keywords="mo nap tam dung loi e0 dung khan cap">
+        <div class="searchable-card card-hover bg-cream-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200 flex flex-col justify-between" data-keywords="mo nap tam dung loi e0 dung khan cap">
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-white text-slate-700 flex items-center justify-center shadow-sm">
-                <i data-lucide="door-open" class="w-6 h-6"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-slate-700 flex items-center justify-center shadow-sm shrink-0">
+                  <i data-lucide="door-open" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Mở nắp giữa chừng</h3>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-                Cơ chế an toàn
+              <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                An toàn
               </span>
             </div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Khi mở nắp giữa chừng</h3>
-            <ul class="mt-2.5 space-y-2 text-sm text-slate-600 leading-relaxed">
-              <li>• Đèn UVC <strong>tắt ngay lập tức</strong> để chống rò rỉ tia cực tím vào mắt; màn hình hiện mã <strong>"E0"</strong>.</li>
-              <li>• Quạt sấy sẽ tắt sau khoảng <strong>30 giây</strong>. Khi đóng nắp lại, máy tự chạy tiếp chương trình.</li>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <li>• Đèn UVC <strong>tắt ngay lập tức</strong> chống hại mắt; màn hình báo <strong>"E0"</strong>.</li>
+              <li>• Quạt tắt sau ~<strong>30 giây</strong>. Đóng nắp lại máy tự chạy tiếp.</li>
               <li>• Muốn dừng hẳn: chạm nút <strong>Nguồn (ON/OFF)</strong> 1 lần.</li>
             </ul>
           </div>
@@ -403,184 +455,193 @@
     </section>
 
     <!-- SECTION 2: HOW TO ARRANGE & ITEM COMPATIBILITY -->
-    <section id="sec-loading" class="content-section space-y-5">
+    <section id="sec-loading" class="content-section space-y-3.5 sm:space-y-4">
       <div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-3 py-1 rounded-full">
-          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tối ưu hiệu quả tiệt trùng
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sage-600 bg-sage-50 px-2.5 py-0.5 rounded-full">
+          <i data-lucide="check-circle-2" class="w-3 h-3"></i> Tối ưu tiệt trùng
         </span>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-2">
-          5 nguyên tắc xếp đồ &amp; chọn chế độ theo vật liệu
+        <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-800 mt-1.5">
+          5 nguyên tắc xếp đồ &amp; chọn chế độ
         </h2>
       </div>
 
-      <!-- 5 Loading Rules -->
-      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-5 sm:p-6" data-keywords="5 nguyen tac xep binh sua khoang cach den uv 2.5cm up nguoc">
-        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 mb-4 flex items-center gap-2">
-          <i data-lucide="list-ordered" class="w-5 h-5 text-sage-600"></i>
+      <!-- 5 Loading Rules (Compact 2-Col Grid on Mobile) -->
+      <div class="searchable-card bg-white rounded-3xl border border-cream-200 p-4 sm:p-6" data-keywords="5 nguyen tac xep binh sua khoang cach den uv 2.5cm up nguoc">
+        <h3 class="font-display font-bold text-sm sm:text-lg text-slate-800 mb-3 flex items-center gap-2">
+          <i data-lucide="list-ordered" class="w-4 h-4 sm:w-5 sm:h-5 text-sage-600"></i>
           5 quy tắc vàng khi xếp bình vào giá đỡ
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
-            <span class="inline-flex w-7 h-7 rounded-lg bg-sage-600 text-white font-bold text-sm items-center justify-center mb-2">1</span>
-            <h4 class="font-bold text-sm text-slate-800">Vẩy hết nước đọng</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Lắc ráo nước trước khi cho vào để máy sấy khô 100% và không đọng nước khay.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          <div class="bg-cream-50 rounded-2xl p-3 sm:p-4 border border-cream-200">
+            <span class="inline-flex w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sage-600 text-white font-bold text-xs sm:text-sm items-center justify-center mb-1.5">1</span>
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800">Vẩy hết nước</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">Lắc ráo nước trước khi xếp để máy sấy khô 100%.</p>
           </div>
-          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
-            <span class="inline-flex w-7 h-7 rounded-lg bg-sage-600 text-white font-bold text-sm items-center justify-center mb-2">2</span>
-            <h4 class="font-bold text-sm text-slate-800">Úp miệng xuống dưới</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Không đặt bình ngửa lên; luôn úp ngược miệng bình, bát, cốc xuống giá.</p>
+          <div class="bg-cream-50 rounded-2xl p-3 sm:p-4 border border-cream-200">
+            <span class="inline-flex w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sage-600 text-white font-bold text-xs sm:text-sm items-center justify-center mb-1.5">2</span>
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800">Úp miệng xuống</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">Luôn úp ngược miệng bình, bát, cốc xuống giá.</p>
           </div>
-          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
-            <span class="inline-flex w-7 h-7 rounded-lg bg-sage-600 text-white font-bold text-sm items-center justify-center mb-2">3</span>
-            <h4 class="font-bold text-sm text-slate-800">Chừa khe hở giữa đồ</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Không xếp sát khít hoặc chồng lên nhau để tia UV chiếu phủ toàn bộ bề mặt.</p>
+          <div class="bg-cream-50 rounded-2xl p-3 sm:p-4 border border-cream-200">
+            <span class="inline-flex w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sage-600 text-white font-bold text-xs sm:text-sm items-center justify-center mb-1.5">3</span>
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800">Chừa khe hở</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">Không xếp sát hay chồng đè để tia UV phủ kín.</p>
           </div>
-          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
-            <span class="inline-flex w-7 h-7 rounded-lg bg-sage-600 text-white font-bold text-sm items-center justify-center mb-2">4</span>
-            <h4 class="font-bold text-sm text-slate-800">Tháo rời từng chi tiết</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tách riêng thân bình, cổ bình, núm ti, nắp đậy; đặt mặt hở hướng xuống.</p>
+          <div class="bg-cream-50 rounded-2xl p-3 sm:p-4 border border-cream-200">
+            <span class="inline-flex w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sage-600 text-white font-bold text-xs sm:text-sm items-center justify-center mb-1.5">4</span>
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800">Tháo rời chi tiết</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">Tách riêng thân, cổ, núm ti, nắp đậy khi xếp.</p>
           </div>
-          <div class="bg-cream-50 rounded-2xl p-4 border border-cream-200">
-            <span class="inline-flex w-7 h-7 rounded-lg bg-sage-600 text-white font-bold text-sm items-center justify-center mb-2">5</span>
-            <h4 class="font-bold text-sm text-slate-800">Cách đèn UV 2.5 cm</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Không để bình quá cao chạm sát cụm đèn LED UVC ở trần máy (giữ cách tối thiểu 2.5cm).</p>
+          <div class="col-span-2 sm:col-span-1 bg-cream-50 rounded-2xl p-3 sm:p-4 border border-cream-200">
+            <span class="inline-flex w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sage-600 text-white font-bold text-xs sm:text-sm items-center justify-center mb-1.5">5</span>
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800">Cách đèn UV 2.5 cm</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">Không để bình chạm sát cụm đèn LED UVC ở trần máy.</p>
           </div>
         </div>
       </div>
 
       <!-- Item Compatibility Matrix -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200" data-keywords="do dung cho be binh sua num ti may hut sua bat thia auto">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center shrink-0">
-              <i data-lucide="baby" class="w-5 h-5"></i>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="do dung cho be binh sua num ti may hut sua bat thia auto">
+          <div class="flex items-center gap-2 mb-2.5">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-peach-50 text-peach-600 flex items-center justify-center shrink-0">
+              <i data-lucide="baby" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
-            <h3 class="font-display font-bold text-base text-slate-800">Dùng chế độ AUTO (UVC + Sấy)</h3>
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Chế độ AUTO (UVC + Sấy)</h3>
           </div>
-          <ul class="text-sm text-slate-600 space-y-1.5 leading-relaxed">
-            <li>• Bình sữa (nhựa PP/PPSU, thủy tinh, silicon)</li>
+          <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 leading-relaxed">
+            <li>• Bình sữa (PP/PPSU, thủy tinh, silicon)</li>
             <li>• Núm ti, ti giả, gặm nướu chịu nhiệt (~80°C)</li>
             <li>• Phễu &amp; phụ kiện máy hút sữa (trừ động cơ)</li>
-            <li>• Bát, đĩa, thìa, dĩa ăn dặm của bé</li>
+            <li>• Bát, đĩa, thìa ăn dặm của bé</li>
           </ul>
         </div>
 
-        <div class="searchable-card bg-white rounded-3xl p-5 border border-cream-200" data-keywords="chi tiet trung uvc dien thoai nhiet ke do choi">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-              <i data-lucide="smartphone" class="w-5 h-5"></i>
+        <div class="searchable-card bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-cream-200" data-keywords="chi tiet trung uvc dien thoai nhiet ke do choi">
+          <div class="flex items-center gap-2 mb-2.5">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <i data-lucide="smartphone" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
-            <h3 class="font-display font-bold text-base text-slate-800">Chỉ dùng UVC (Không sấy nóng)</h3>
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Chỉ UVC (Không sấy nóng)</h3>
           </div>
-          <ul class="text-sm text-slate-600 space-y-1.5 leading-relaxed">
+          <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 leading-relaxed">
             <li>• Nhiệt kế điện tử, thiết bị điện tử nhỏ</li>
-            <li>• Đồ chơi nhựa không chịu được nhiệt cao</li>
+            <li>• Đồ chơi nhựa không chịu nhiệt cao</li>
             <li>• Dụng cụ bấm móng tay, kéo cắt cho bé</li>
-            <li>• Bình sữa đã khô ráo sẵn cần khử khuẩn nhanh</li>
+            <li>• Bình sữa đã khô ráo cần khử khuẩn nhanh</li>
           </ul>
         </div>
 
-        <div class="searchable-card bg-rose-50/70 rounded-3xl p-5 border border-rose-200/80" data-keywords="khong duoc cho vao may cao su non latex xop">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-              <i data-lucide="ban" class="w-5 h-5"></i>
+        <div class="searchable-card bg-rose-50/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-rose-200/80" data-keywords="khong duoc cho vao may cao su non latex xop">
+          <div class="flex items-center gap-2 mb-2.5">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="ban" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
-            <h3 class="font-display font-bold text-base text-rose-900">Lưu ý tránh hư hỏng</h3>
+            <h3 class="font-display font-bold text-sm sm:text-base text-rose-900">Lưu ý tránh hư hỏng</h3>
           </div>
-          <ul class="text-sm text-rose-800 space-y-1.5 leading-relaxed">
-            <li>• Đồ không thích hợp tia UV (cao su tự nhiên/latex dễ lão hóa): chỉ chọn <strong>DRY</strong>.</li>
-            <li>• Không cho động cơ máy hút sữa, pin sạc vào chế độ <strong>DRY / AUTO</strong> (nhiệt 70°C làm hỏng mạch).</li>
-            <li>• Không đặt đồ vật nặng lên nóc máy.</li>
+          <ul class="text-xs sm:text-sm text-rose-800 space-y-1.5 leading-relaxed">
+            <li>• Cao su tự nhiên/latex (dễ lão hóa dưới UV): chỉ chọn <strong>DRY</strong>.</li>
+            <li>• Không cho động cơ máy hút sữa, pin sạc vào <strong>DRY / AUTO</strong> (70°C làm hỏng mạch).</li>
+            <li>• Không đặt vật nặng lên nóc máy.</li>
           </ul>
         </div>
       </div>
     </section>
 
     <!-- SECTION 3: CLEANING, TROUBLESHOOTING & WARRANTY -->
-    <section id="sec-care" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="sec-care" class="content-section grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Cleaning Rules -->
-      <div class="lg:col-span-5 searchable-card bg-white rounded-3xl p-6 border border-cream-200 space-y-4" data-keywords="ve sinh lau chui tam phan xa khay nuoc thai nuoc cat">
+      <div class="lg:col-span-5 searchable-card bg-white rounded-3xl p-4 sm:p-6 border border-cream-200 space-y-3.5" data-keywords="ve sinh lau chui tam phan xa khay nuoc thai nuoc cat bao hanh">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-skysoft-50 text-skysoft-600 flex items-center justify-center shrink-0">
             <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-lg text-slate-800">Vệ sinh &amp; Bảo quản máy</h3>
-            <p class="text-xs text-slate-500">Giữ bề mặt thép phản xạ luôn sáng bóng</p>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Vệ sinh &amp; Bảo quản máy</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Giữ tấm thép phản xạ luôn sáng bóng</p>
           </div>
         </div>
 
-        <ul class="text-sm text-slate-600 space-y-2.5 leading-relaxed">
+        <ul class="text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
           <li class="flex items-start gap-2">
             <span class="font-bold text-skysoft-600">1.</span>
-            <span><strong>Tắt nguồn &amp; rút phích cắm</strong> trước khi vệ sinh. Thường xuyên đổ và rửa sạch <strong>khay hứng nước thải</strong> dưới đáy.</span>
+            <span><strong>Rút phích cắm</strong> trước khi lau. Thường xuyên đổ và rửa sạch <strong>khay hứng nước thải</strong> dưới đáy.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="font-bold text-skysoft-600">2.</span>
-            <span>Lau mặt trong thép không gỉ và cửa kính bằng <strong>khăn sợi nhỏ (microfiber) thấm nước ấm</strong> (tốt nhất là nước cất) để tránh xước và đọng vệt cặn canxi, sau đó lau lại bằng khăn khô.</span>
+            <span>Lau khoang inox &amp; kính bằng <strong>khăn microfiber thấm nước ấm</strong> (tốt nhất nước cất) tránh cặn canxi, rồi lau khô.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="font-bold text-skysoft-600">3.</span>
-            <span>Đèn UVC-LED: lau nhẹ bằng khăn ẩm rồi <strong>lau khô ngay lập tức</strong>.</span>
+            <span>Đèn UVC-LED: lau nhẹ khăn ẩm rồi <strong>lau khô ngay lập tức</strong>.</span>
           </li>
         </ul>
 
-        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 leading-relaxed">
-          <strong>⚠️ CẢNH BÁO QUAN TRỌNG:</strong> Tuyệt đối <strong>không dội nước trực tiếp</strong> vào máy và <strong>không dùng bất kỳ hóa chất tẩy rửa nào</strong> (cồn, nước rửa bình, xà phòng...) lau bên trong khoang máy vì sẽ làm hỏng vĩnh viễn lớp phủ chống UV và bề mặt phản xạ.
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-[11px] sm:text-xs text-rose-800 leading-relaxed">
+          <strong>⚠️ CẢNH BÁO:</strong> Không dội nước trực tiếp vào máy và <strong>không dùng hóa chất tẩy rửa</strong> (cồn, nước rửa bình, xà phòng...) lau trong khoang vì sẽ hỏng lớp phủ chống UV.
         </div>
 
-        <!-- Specs & Warranty -->
-        <div class="pt-3 border-t border-cream-200 text-xs text-slate-500 space-y-1">
-          <div class="font-semibold text-slate-700">Thông số &amp; Bảo hành chính hãng (12 tháng):</div>
-          <p>• Dung tích: <strong>20L</strong> (tối đa ~12 bình) • Sấy: <strong>100W</strong> • 6 đèn UVC: <strong>3W</strong></p>
-          <p>• Tổng đài CSKH Fatzbaby / Genex: <strong class="text-slate-800">1900 54 55 97</strong></p>
-          <p>• TTBH TP.HCM: S03, Số 41 Trung Mỹ Tây 13A, P. Trung Mỹ Tây — ĐT: <strong>0909.334.086</strong></p>
+        <!-- Specs & 1-Tap Warranty Call Links -->
+        <div class="pt-3 border-t border-cream-200 text-xs text-slate-500 space-y-2">
+          <div>
+            <div class="font-semibold text-slate-700">Thông số &amp; Bảo hành chính hãng (12 tháng):</div>
+            <p class="mt-0.5">Dung tích <strong>20L</strong> (~12 bình) • Sấy <strong>100W</strong> • 6 đèn UVC <strong>3W</strong></p>
+            <p class="text-[11px] mt-0.5">📍 TTBH TP.HCM: S03, Số 41 Trung Mỹ Tây 13A, P. Trung Mỹ Tây</p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <a href="tel:1900545597" class="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 text-slate-700 font-bold border border-cream-200 transition">
+              <i data-lucide="phone" class="w-3 h-3 text-sage-600"></i> 1900 54 55 97
+            </a>
+            <a href="tel:0909334086" class="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 text-slate-700 font-bold border border-cream-200 transition">
+              <i data-lucide="phone" class="w-3 h-3 text-sage-600"></i> 0909 334 086
+            </a>
+          </div>
         </div>
       </div>
 
       <!-- Troubleshooting -->
-      <div class="lg:col-span-7 space-y-3">
-        <h3 class="font-display font-bold text-lg text-slate-800 px-1">
+      <div class="lg:col-span-7 space-y-2.5 sm:space-y-3">
+        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 px-0.5">
           Xử lý nhanh các tình huống thường gặp
         </h3>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="loi e0 den uv khong sang gio nong khong chay">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-peach-500"></span>
-            Màn hình báo mã "E0" hoặc đèn UV / gió nóng không hoạt động?
+            <span class="w-2 h-2 rounded-full bg-peach-500 shrink-0"></span>
+            Màn hình báo "E0" hoặc đèn UV / gió nóng không chạy?
           </h4>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Kiểm tra xem <strong>nắp kính trong suốt đã đóng khít hoàn toàn</strong> chưa (máy có công tắc từ tự ngắt đèn UV ngay khi cửa hé mở để bảo vệ mắt). Ngoài ra hãy kiểm tra lại giắc cắm nguồn phía sau máy.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Kiểm tra <strong>nắp kính trong suốt đã đóng khít</strong> chưa (công tắc từ tự ngắt đèn UV khi cửa hé mở bảo vệ mắt) và kiểm tra giắc cắm nguồn phía sau máy.
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="say xong binh van con dong nuoc uot">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-peach-500"></span>
-            Chạy xong chu trình nhưng bình sữa vẫn còn đọng giọt nước?
+            <span class="w-2 h-2 rounded-full bg-peach-500 shrink-0"></span>
+            Chạy xong nhưng bình sữa vẫn còn đọng giọt nước?
           </h4>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Do bình chưa được vẩy ráo trước khi xếp vào hoặc xếp bình ngửa miệng lên trên. Hãy <strong>vẩy kỹ nước thừa, úp ngược bình</strong> và chọn mức thời gian sấy dài hơn (70–90 phút ở chế độ AUTO).
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Do bình chưa vẩy ráo hoặc xếp ngửa miệng. Hãy <strong>vẩy kỹ nước thừa, úp ngược bình</strong> và chọn mức thời gian sấy dài hơn (70–90p ở chế độ AUTO).
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="nut cam ung khong nhay kho bam">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-peach-500"></span>
+            <span class="w-2 h-2 rounded-full bg-peach-500 shrink-0"></span>
             Phím bấm cảm ứng trên nóc máy không nhạy?
           </h4>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Bảng điều khiển dùng cảm ứng điện dung nên sẽ khó nhận diện nếu <strong>tay đang dính nhiều nước hoặc da tay quá khô</strong>. Hãy lau khô tay rồi chạm nhẹ lại bằng đầu ngón tay.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Cảm ứng điện dung khó nhận nếu <strong>tay ướt hoặc quá khô</strong>. Lau khô tay rồi chạm nhẹ lại bằng đầu ngón tay.
           </p>
         </div>
 
         <div class="searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-cream-200" data-keywords="quat say keu on mui hoi trong tu tam chong bui">
           <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-peach-500"></span>
+            <span class="w-2 h-2 rounded-full bg-peach-500 shrink-0"></span>
             Quạt sấy kêu ồn hoặc trong tủ có mùi lạ?
           </h4>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Đảm bảo mặt lưng máy cách tường tối thiểu <strong>12 cm</strong> và cửa gió không bị vật lạ che chắn. Nếu có mùi lạ, tháo <strong>tấm lọc chống bụi</strong> ra vệ sinh sạch sẽ và lau khô khay nước thải.
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Đặt mặt lưng máy cách tường tối thiểu <strong>12 cm</strong> không che cửa gió. Nếu có mùi, tháo <strong>tấm lọc chống bụi</strong> vệ sinh và lau khô khay nước thải.
           </p>
         </div>
       </div>
@@ -589,8 +650,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-cream-200 bg-white mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+  <footer class="border-t border-cream-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
       <p>Tóm tắt từ Hướng dẫn sử dụng Fatzbaby Tidy 3 (Model FB4601HB).</p>
       <a href="../../" class="inline-flex items-center gap-1.5 font-semibold text-sage-700 hover:text-sage-600 transition">
         <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -673,15 +734,15 @@
       const box = document.getElementById('modeDetailBox');
       const stepsHtml = data.steps.map(s => `
         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 bg-cream-50 rounded-2xl p-3 border border-cream-200">
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${s.color} shrink-0 w-fit">${s.label}</span>
-          <span class="text-sm text-slate-700">${s.desc}</span>
+          <span class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-lg ${s.color} shrink-0 w-fit">${s.label}</span>
+          <span class="text-xs sm:text-sm text-slate-700">${s.desc}</span>
         </div>
       `).join('');
 
       box.innerHTML = `
         <div class="md:col-span-5 space-y-2">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-peach-50 text-peach-600">${data.badge}</span>
-          <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-800">${data.title}</h3>
+          <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-peach-50 text-peach-600">${data.badge}</span>
+          <h3 class="font-display font-extrabold text-base sm:text-xl text-slate-800">${data.title}</h3>
           <p class="text-xs font-semibold text-slate-500">${data.options}</p>
           <p class="text-xs sm:text-sm text-slate-600 bg-sage-50 border border-sage-100 rounded-xl p-3 leading-relaxed">
             💡 ${data.tip}
@@ -695,7 +756,24 @@
 
     selectMode('auto');
 
-    // --- 2. TAB SWITCHING LOGIC ---
+    // --- 2. MOBILE SEARCH & TAB SWITCHING LOGIC ---
+    function toggleMobileSearch() {
+      const drawer = document.getElementById('mobileSearchDrawer');
+      const willOpen = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+      }
+    }
+
+    function syncSearchInputs(val) {
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if (mInput && mInput.value !== val) mInput.value = val;
+      if (dInput && dInput.value !== val) dInput.value = val;
+      applyDeviceSearch(val);
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
@@ -707,10 +785,13 @@
         }
       });
 
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput.value.trim() !== '') {
-        searchInput.value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden');
+      const mInput = document.getElementById('searchInput');
+      const dInput = document.getElementById('searchInputDesktop');
+      if ((mInput && mInput.value.trim() !== '') || (dInput && dInput.value.trim() !== '')) {
+        if (mInput) mInput.value = '';
+        if (dInput) dInput.value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+        document.getElementById('clearSearchBtnDesktop')?.classList.add('hidden');
         document.getElementById('emptySearchState').classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(c => c.classList.remove('hidden'));
       }
@@ -740,19 +821,21 @@
         .toLowerCase();
     }
 
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
     const emptySearchState = document.getElementById('emptySearchState');
 
-    searchInput.addEventListener('input', function () {
-      const rawQuery = this.value.trim();
+    function applyDeviceSearch(rawValue) {
+      const rawQuery = String(rawValue || '').trim();
       const query = removeVietnameseTones(rawQuery);
+      const clearM = document.getElementById('clearSearchBtn');
+      const clearD = document.getElementById('clearSearchBtnDesktop');
 
       if (rawQuery.length > 0) {
-        clearSearchBtn.classList.remove('hidden');
+        clearM?.classList.remove('hidden');
+        clearD?.classList.remove('hidden');
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
       } else {
-        clearSearchBtn.classList.add('hidden');
+        clearM?.classList.add('hidden');
+        clearD?.classList.add('hidden');
         emptySearchState.classList.add('hidden');
         document.querySelectorAll('.searchable-card').forEach(card => card.classList.remove('hidden'));
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('hidden'));
@@ -777,11 +860,10 @@
       });
 
       emptySearchState.classList.toggle('hidden', visibleCount > 0);
-    });
+    }
 
     function clearSearch() {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input'));
+      syncSearchInputs('');
       switchTab('all');
     }
   </script>
