@@ -841,12 +841,32 @@ export default {
         "Cache-Control": "no-store",
       };
 
+      // Tùy chọn khóa riêng bằng biến bí mật ADMIN_PASS trên Cloudflare Dashboard
+      const ADMIN_PASS = String(env.ADMIN_PASS || "").trim();
+      const ADMIN_COOKIE_NAME = "luca_admin_auth";
+      const adminToken = ADMIN_PASS
+        ? await signToken(`authorized_luca_admin:${ADMIN_PASS}`)
+        : "";
+      const isAdminAuthed =
+        !ADMIN_PASS || cookies[ADMIN_COOKIE_NAME] === adminToken;
+
       const hasTelegramSecrets = Boolean(
         String(env.TELEGRAM_BOT_TOKEN || "").trim() &&
           String(env.TELEGRAM_CHAT_ID || "").trim()
       );
 
       if (request.method === "GET") {
+        if (ADMIN_PASS && !isAdminAuthed) {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              adminRequired: true,
+              unlocked: false,
+            }),
+            { status: 200, headers: jsonHeaders }
+          );
+        }
+
         const settings = await readTelegramSettings(env);
         let lastLog = null;
         let webhookInfo = null;
@@ -865,6 +885,8 @@ export default {
         return new Response(
           JSON.stringify({
             ok: true,
+            adminRequired: Boolean(ADMIN_PASS),
+            unlocked: true,
             configured: hasTelegramSecrets,
             webhookConfigured: Boolean(webhookInfo?.active),
             webhookUpdatedAt: webhookInfo?.updatedAt || null,
@@ -881,6 +903,53 @@ export default {
         try {
           const body = await request.json();
           const action = String(body?.action || "test");
+
+          if (action === "unlock_admin") {
+            if (!ADMIN_PASS) {
+              return new Response(
+                JSON.stringify({ ok: true, adminRequired: false, unlocked: true }),
+                { status: 200, headers: jsonHeaders }
+              );
+            }
+            const inputAdminPass = String(body?.password || "").trim();
+            if (!inputAdminPass || inputAdminPass !== ADMIN_PASS) {
+              return new Response(
+                JSON.stringify({ ok: false, error: "Mật khẩu quản trị chưa đúng." }),
+                { status: 403, headers: jsonHeaders }
+              );
+            }
+            return new Response(
+              JSON.stringify({ ok: true, adminRequired: true, unlocked: true }),
+              {
+                status: 200,
+                headers: {
+                  ...jsonHeaders,
+                  "Set-Cookie": `${ADMIN_COOKIE_NAME}=${adminToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000`,
+                },
+              }
+            );
+          }
+
+          if (action === "lock_admin") {
+            return new Response(JSON.stringify({ ok: true, locked: true }), {
+              status: 200,
+              headers: {
+                ...jsonHeaders,
+                "Set-Cookie": `${ADMIN_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+              },
+            });
+          }
+
+          if (ADMIN_PASS && !isAdminAuthed) {
+            return new Response(
+              JSON.stringify({
+                ok: false,
+                adminRequired: true,
+                error: "Cần mở khóa bằng mật khẩu quản trị (ADMIN_PASS).",
+              }),
+              { status: 403, headers: jsonHeaders }
+            );
+          }
 
           if (action === "save_settings") {
             if (!env.LUCA_KV) {
