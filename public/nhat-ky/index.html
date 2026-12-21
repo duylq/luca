@@ -473,6 +473,75 @@
         </div>
       </section>
 
+      <!-- 7. Telegram Automated Reminder Control Panel -->
+      <section class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 space-y-4" aria-label="Nhắc lịch tự động qua Telegram">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-skysoft-50 text-skysoft-600 border border-skysoft-100 flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-display font-bold text-base text-slate-800 leading-tight">
+                  Nhắc lịch tự động qua Telegram
+                </h3>
+                <span id="tgStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream-100 text-slate-500">
+                  Đang kiểm tra...
+                </span>
+              </div>
+              <p id="tgLastSentText" class="text-[11px] text-slate-500 mt-0.5">
+                Tự động quét lúc 09:00 • 15:00 • 21:00 hằng ngày (giờ VN)
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 self-start sm:self-center">
+            <button
+              type="button"
+              id="tgTestBtn"
+              onclick="triggerTelegramAction('test')"
+              class="px-3 py-1.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-slate-700 text-xs font-semibold border border-cream-200 transition cursor-pointer disabled:opacity-60"
+            >
+              Gửi tin thử
+            </button>
+            <button
+              type="button"
+              id="tgDailyBtn"
+              onclick="triggerTelegramAction('send_daily_now')"
+              class="px-3 py-1.5 rounded-xl bg-skysoft-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-60"
+            >
+              Gửi tổng kết ngay
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+            <input type="checkbox" id="tgOptVitamins" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <div class="text-xs">
+              <div class="font-bold text-slate-800">💊 Nhắc Vitamin quá giờ</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Báo lúc 09:00 &amp; 15:00 nếu chưa ghi uống</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+            <input type="checkbox" id="tgOptMilestones" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <div class="text-xs">
+              <div class="font-bold text-slate-800">💉 Tiêm chủng &amp; Leap</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Nhắc trước 1–3 ngày lịch tiêm &amp; Wonder Weeks</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream-50/80 border border-cream-200 cursor-pointer">
+            <input type="checkbox" id="tgOptEvening" onchange="saveTelegramSettings()" checked class="mt-0.5 w-4 h-4 rounded text-sage-600 focus:ring-sage-500" />
+            <div class="text-xs">
+              <div class="font-bold text-slate-800">🌙 Tổng kết 21:00 tối</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Tóm tắt sữa, ngủ, tã &amp; ghi chú bàn giao ca</p>
+            </div>
+          </label>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -645,6 +714,7 @@
         renderWeeklyChart();
         renderSelectedDate();
         loadCachedAiAnalysis();
+        loadTelegramReminderStatus();
         lucide.createIcons();
       } catch (err) {
         showToast('Không thể đọc dữ liệu JSON: ' + err.message, true);
@@ -1363,6 +1433,89 @@
         return;
       }
       runGeminiAnalysis(false, q);
+    }
+
+    // =========================================================================
+    // TELEGRAM AUTOMATED REMINDER CONTROLS
+    // =========================================================================
+    async function loadTelegramReminderStatus() {
+      const badge = document.getElementById('tgStatusBadge');
+      const lastText = document.getElementById('tgLastSentText');
+      if (!badge) return;
+
+      try {
+        const res = await fetch('../api/telegram-reminder', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data?.ok) return;
+
+        if (data.configured) {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.textContent = '✓ Đã kết nối Bot';
+        } else {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+          badge.textContent = 'Chưa gắn Token/Chat ID';
+        }
+
+        if (data.settings) {
+          document.getElementById('tgOptVitamins').checked = data.settings.remindVitamins !== false;
+          document.getElementById('tgOptMilestones').checked = data.settings.remindMilestones !== false;
+          document.getElementById('tgOptEvening').checked = data.settings.eveningSummary !== false;
+        }
+
+        if (data.lastLog?.sentAt && lastText) {
+          const stamp = formatCompactUpdatedAt(data.lastLog.sentAt);
+          if (stamp) {
+            lastText.textContent = `Tự động 09:00 • 15:00 • 21:00 | Gửi gần nhất: ${stamp}`;
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function saveTelegramSettings() {
+      const payload = {
+        action: 'save_settings',
+        enabled: true,
+        remindVitamins: document.getElementById('tgOptVitamins').checked,
+        remindMilestones: document.getElementById('tgOptMilestones').checked,
+        eveningSummary: document.getElementById('tgOptEvening').checked,
+      };
+      try {
+        const res = await fetch('../api/telegram-reminder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast('Đã lưu cài đặt nhắc lịch Telegram!');
+      } catch (err) {
+        showToast('Không thể lưu cài đặt: ' + err.message, true);
+      }
+    }
+
+    async function triggerTelegramAction(action) {
+      const testBtn = document.getElementById('tgTestBtn');
+      const dailyBtn = document.getElementById('tgDailyBtn');
+      testBtn.disabled = true;
+      dailyBtn.disabled = true;
+
+      try {
+        const res = await fetch('../api/telegram-reminder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(data.message || 'Đã gửi thông báo qua Telegram!');
+        loadTelegramReminderStatus();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        testBtn.disabled = false;
+        dailyBtn.disabled = false;
+      }
     }
 
     // Upload JSON file to Cloudflare KV via Worker API
