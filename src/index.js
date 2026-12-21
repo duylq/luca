@@ -128,7 +128,10 @@ export default {
     // =========================================================================
     // 1.5. WEBHOOK TELEGRAM HỎI ĐÁP 2 CHIỀU (/api/telegram-webhook)
     // =========================================================================
-    if (request.method === "POST" && url.pathname === "/api/telegram-webhook") {
+    if (
+      request.method === "POST" &&
+      url.pathname.replace(/\/+$/, "") === "/api/telegram-webhook"
+    ) {
       const configuredToken = String(env.TELEGRAM_BOT_TOKEN || "").trim();
       if (!configuredToken) {
         return new Response("OK", { status: 200 });
@@ -140,20 +143,35 @@ export default {
       ).trim();
 
       if (!incomingSecret || incomingSecret !== expectedSecret) {
+        await saveTelegramWebhookDebug(env, {
+          status: "secret_mismatch",
+          hasIncomingSecret: Boolean(incomingSecret),
+          path: url.pathname,
+          origin: url.origin,
+        });
         return new Response("Forbidden", { status: 403 });
       }
 
       try {
         const update = await request.json();
-        const work = handleTelegramWebhookUpdate(env, update).catch((err) => {
+        const work = handleTelegramWebhookUpdate(env, update).catch(async (err) => {
           console.error("Telegram webhook error:", err);
+          await saveTelegramWebhookDebug(env, {
+            status: "unhandled_error",
+            error: err?.message || String(err),
+          });
         });
         if (ctx && typeof ctx.waitUntil === "function") {
           ctx.waitUntil(work);
         } else {
           await work;
         }
-      } catch (e) {}
+      } catch (e) {
+        await saveTelegramWebhookDebug(env, {
+          status: "invalid_json",
+          error: e?.message || "Invalid JSON body",
+        });
+      }
 
       return new Response("OK", { status: 200 });
     }
@@ -832,12 +850,16 @@ export default {
         const settings = await readTelegramSettings(env);
         let lastLog = null;
         let webhookInfo = null;
+        let webhookDebug = null;
         if (env.LUCA_KV) {
           try {
             lastLog = await env.LUCA_KV.get("luca_telegram_last_log_v1", "json");
           } catch (e) {}
           try {
             webhookInfo = await env.LUCA_KV.get("luca_telegram_webhook_v1", "json");
+          } catch (e) {}
+          try {
+            webhookDebug = await env.LUCA_KV.get("luca_telegram_webhook_debug_v1", "json");
           } catch (e) {}
         }
         return new Response(
@@ -846,6 +868,8 @@ export default {
             configured: hasTelegramSecrets,
             webhookConfigured: Boolean(webhookInfo?.active),
             webhookUpdatedAt: webhookInfo?.updatedAt || null,
+            webhookUrl: webhookInfo?.url || null,
+            webhookDebug,
             settings,
             lastLog,
           }),
@@ -876,29 +900,29 @@ export default {
               status: 200,
               headers: jsonHeaders,
             });
-          }
-
-          if (!hasTelegramSecrets) {
+          if (action === "check_webhook") {
+            const token = String(env.TELEGRAM_BOT_TOKEN || "").trim();
+            const infoRes = await fetch(
+              `https://api.telegram.org/bot${encodeURIComponent(token)}/getWebhookInfo`
+            );
+            const infoData = await infoRes.json();
+            if (!infoRes.ok || !infoData?.ok) {
+              throw new Error(infoData?.description || "Không lấy được thông tin Webhook từ Telegram.");
+            }
+            let webhookDebug = null;
+            if (env.LUCA_KV) {
+              try {
+                webhookDebug = await env.LUCA_KV.get("luca_telegram_webhook_debug_v1", "json");
+              } catch (e) {}
+            }
             return new Response(
               JSON.stringify({
-                ok: false,
-                error:
-                  "Chưa cấu hình TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trong Runtime Secrets của Cloudflare.",
+                ok: true,
+                webhookInfo: infoData.result || {},
+                webhookDebug,
+                expectedOrigin: url.origin,
+                message: "Đã kiểm tra trạng thái Webhook từ Telegram!",
               }),
-              { status: 500, headers: jsonHeaders }
-            );
-          }
-
-          if (action === "test") {
-            const msg =
-              `🍼 <b>Kết nối Thư Viện Bé Luca thành công!</b>\n\n` +
-              `Hệ thống sẽ tự động nhắc lịch vào các khung giờ:\n` +
-              `• <b>09:00 sáng:</b> Kiểm tra Vitamin sáng, lịch tiêm &amp; Wonder Weeks\n` +
-              `• <b>15:00 chiều:</b> Nhắc Vitamin chiều nếu chưa ghi nhận\n` +
-              `• <b>21:00 tối:</b> Bản tin tổng kết ngày &amp; Ghi chú bàn giao ca`;
-            await sendTelegramMessage(env, msg);
-            return new Response(
-              JSON.stringify({ ok: true, message: "Đã gửi tin nhắn thử tới Telegram!" }),
               { status: 200, headers: jsonHeaders }
             );
           }
@@ -1107,6 +1131,19 @@ async function deriveTelegramWebhookSecret(env) {
     .slice(0, 48);
 }
 
+async function saveTelegramWebhookDebug(env, payload) {
+  if (!env.LUCA_KV) return;
+  try {
+    await env.LUCA_KV.put(
+      "luca_telegram_webhook_debug_v1",
+      JSON.stringify({
+        at: new Date().toISOString(),
+        ...payload,
+      })
+    );
+  } catch (e) {}
+}
+
 function escapeTgHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -1297,20 +1334,45 @@ function formatPredictionBlockForTelegram(pred) {
 // =============================================================================
 async function handleTelegramWebhookUpdate(env, update) {
   const msg = update?.message;
-  if (!msg || !msg.text || !msg.chat?.id) return;
+  if (!msg || !msg.text || !msg.chat?.id) {
+    await saveTelegramWebhookDebug(env, {
+      status: "ignored_update",
+      updateKeys: Object.keys(update || {}),
+      hasMessage: Boolean(msg),
+      hasText: Boolean(msg?.text),
+      chatId: msg?.chat?.id ? String(msg.chat.id) : null,
+    });
+    return;
+  }
 
   const allowedChatIds = String(env.TELEGRAM_CHAT_ID || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
   const incomingChatId = String(msg.chat.id);
+  const incomingChatUsername = msg.chat.username
+    ? `@${String(msg.chat.username).trim().toLowerCase()}`
+    : "";
+  const rawText = String(msg.text || "").trim();
 
-  // Chỉ phản hồi tin nhắn từ đúng nhóm/tài khoản gia đình đã cấu hình
-  if (!allowedChatIds.includes(incomingChatId)) {
+  // Chỉ phản hồi tin nhắn từ đúng nhóm/tài khoản gia đình đã cấu hình (khớp cả ID số lẫn @username)
+  const isAllowedChat = allowedChatIds.some(
+    (id) =>
+      id === incomingChatId ||
+      (incomingChatUsername && id.toLowerCase() === incomingChatUsername)
+  );
+  if (!isAllowedChat) {
+    await saveTelegramWebhookDebug(env, {
+      status: "chat_not_allowed",
+      incomingChatId,
+      incomingChatUsername: incomingChatUsername || null,
+      chatType: msg.chat.type || null,
+      allowedChatIds,
+      text: rawText.slice(0, 80),
+    });
     return;
   }
 
-  const rawText = String(msg.text || "").trim();
   if (!rawText) return;
 
   const senderName =
@@ -1323,251 +1385,286 @@ async function handleTelegramWebhookUpdate(env, update) {
   const command = cmdMatch ? cmdMatch[1].toLowerCase() : null;
   const argText = cmdMatch ? String(cmdMatch[2] || "").trim() : "";
 
-  // 1. Lệnh /start hoặc /help
-  if (command === "start" || command === "help") {
-    await sendTelegramMessage(
-      env,
-      `👶 <b>Trợ lý Gia Đình Bé Luca — Lệnh nhanh:</b>\n\n` +
-        `• <b>/homnay</b> — Tổng kết sữa, ngủ, tã, vitamin hôm nay + dự đoán cữ tới\n` +
-        `• <b>/dubao</b> — Xem dự đoán giờ cữ bú &amp; giấc ngủ kế tiếp\n` +
-        `• <b>/ghichu</b> <i>nội dung</i> — Lưu nhanh lên Bảng Bàn Giao Ca web (thêm <code>#ghim</code> để ghim nổi bật)\n` +
-        `• <b>/bangiao</b> — Xem các ghi chú bàn giao ca đang mở\n` +
-        `• <b>/hoi</b> <i>câu hỏi</i> — Hỏi Gemini AI phân tích theo dữ liệu thật của Luca\n\n` +
-        `<i>💡 Trong chat riêng (hoặc nhắn bắt đầu bằng dấu ? / nhắc tên "Luca" trong nhóm), bạn có thể hỏi trực tiếp không cần gõ /hoi.</i>`,
-      incomingChatId
-    );
-    return;
-  }
-
-  // Đọc dữ liệu KV chung
-  let kvRecord = null;
-  let handoverNotes = [];
-  if (env.LUCA_KV) {
-    try {
-      kvRecord = await env.LUCA_KV.get("embe_master_json", "json");
-    } catch (e) {}
-    try {
-      const notesRaw = await env.LUCA_KV.get("luca_handover_notes_v1", "json");
-      if (Array.isArray(notesRaw)) handoverNotes = notesRaw;
-    } catch (e) {}
-  }
-
-  // 2. Lệnh /ghichu hoặc /note -> Lưu thẳng vào Bảng Bàn Giao Ca trên KV
-  if (command === "ghichu" || command === "note") {
-    if (!argText) {
-      await sendTelegramMessage(
-        env,
-        `📝 <b>Cách dùng lệnh /ghichu:</b>\nGõ <code>/ghichu Sữa mẹ 70ml để ngăn mát, dùng trước 18h</code>\n<i>(Thêm #ghim vào cuối nếu muốn ghim lên đầu trang web)</i>`,
-        incomingChatId
-      );
-      return;
-    }
-
-    if (!env.LUCA_KV) {
-      await sendTelegramMessage(env, "⚠️ Chưa kết nối Cloudflare KV để lưu ghi chú.", incomingChatId);
-      return;
-    }
-
-    const pinned = /#ghim\b/i.test(argText);
-    const cleanContent = argText.replace(/#ghim\b/gi, "").trim().slice(0, 300);
-    const lower = cleanContent.toLowerCase();
-    let tag = "general";
-    if (/(sữa|bình|bú|trớ|hút|vắt)/i.test(lower)) tag = "milk";
-    else if (/(ngủ|thức|nôi|chũn|giấc)/i.test(lower)) tag = "sleep";
-    else if (/(thuốc|vitamin|d3|biogaia|sốt|tã|bỉm|tiêm|khám)/i.test(lower)) tag = "health";
-
-    const newNote = {
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      author: senderName.slice(0, 40),
-      tag,
-      content: cleanContent,
-      pinned,
-      done: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    const sorted = [newNote, ...handoverNotes]
-      .sort((a, b) => {
-        if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
-        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
-        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-      })
-      .slice(0, 50);
-
-    await env.LUCA_KV.put("luca_handover_notes_v1", JSON.stringify(sorted));
-
-    await sendTelegramMessage(
-      env,
-      `✅ <b>Đã lưu lên Bảng Bàn Giao Ca!</b>\n` +
-        `${pinned ? "📌 " : "• "}<b>${escapeTgHtml(senderName)}:</b> ${escapeTgHtml(cleanContent)}`,
-      incomingChatId
-    );
-    return;
-  }
-
-  // 3. Lệnh /bangiao hoặc /notes -> Xem danh sách ghi chú đang mở
-  if (command === "bangiao" || command === "notes") {
-    const activeNotes = handoverNotes.filter((n) => !n.done).slice(0, 8);
-    if (activeNotes.length === 0) {
-      await sendTelegramMessage(
-        env,
-        `📋 <b>Bảng Bàn Giao Ca hiện đang trống.</b>\nDùng <code>/ghichu nội dung</code> để dặn dò người đổi ca nhé!`,
-        incomingChatId
-      );
-      return;
-    }
-    const lines = activeNotes.map(
-      (n) => `• ${n.pinned ? "📌 " : ""}<b>${escapeTgHtml(n.author)}:</b> ${escapeTgHtml(n.content)}`
-    );
-    await sendTelegramMessage(
-      env,
-      `📋 <b>Ghi chú bàn giao ca đang mở (${activeNotes.length}):</b>\n\n${lines.join("\n")}`,
-      incomingChatId
-    );
-    return;
-  }
-
-  // 4. Lệnh /dubao hoặc /next -> Dự đoán cữ bú & giấc ngủ tiếp theo
-  if (command === "dubao" || command === "next") {
-    const pred = computeLucaLivePrediction(kvRecord?.data, Date.now());
-    const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
-    const pad = (n) => String(n).padStart(2, "0");
-    const syncStamp = kvRecord?.uploadedAt
-      ? (() => {
-          const d = new Date(new Date(kvRecord.uploadedAt).getTime() + VN_OFFSET_MS);
-          return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} ngày ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`;
-        })()
-      : "chưa rõ";
-
-    await sendTelegramMessage(
-      env,
-      `⏱️ <b>Dự đoán nhịp sinh hoạt của Luca</b>\n<i>(Đồng bộ embé: ${syncStamp})</i>\n\n` +
-        formatPredictionBlockForTelegram(pred),
-      incomingChatId
-    );
-    return;
-  }
-
-  // 5. Lệnh /homnay hoặc /today -> Tóm tắt hôm nay + Vitamin + Dự đoán
-  if (command === "homnay" || command === "today") {
-    const rawData = kvRecord?.data;
-    if (!rawData || !Array.isArray(rawData.activities)) {
-      await sendTelegramMessage(env, "⚠️ Chưa có dữ liệu embé trong Cloudflare KV.", incomingChatId);
-      return;
-    }
-
-    const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
-    const pad = (n) => String(n).padStart(2, "0");
-    const nowVn = new Date(Date.now() + VN_OFFSET_MS);
-    const todayKey = `${nowVn.getUTCFullYear()}-${pad(nowVn.getUTCMonth() + 1)}-${pad(nowVn.getUTCDate())}`;
-    const todayLabel = `${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;
-    const toVnDateKey = (ms) => {
-      const d = new Date(ms + VN_OFFSET_MS);
-      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-    };
-    const toVnTime = (ms) => {
-      const d = new Date(ms + VN_OFFSET_MS);
-      return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-    };
-
-    const active = rawData.activities
-      .filter((i) => i && i.data && !i.data.deletedAt && i.data.startAt)
-      .map((i) => ({ id: i.id, ...i.data }));
-    const todayItems = active.filter((a) => toVnDateKey(a.startAt) === todayKey);
-
-    let totalMl = 0, bottleCount = 0, nursingMins = 0, sleepMins = 0, sleepCount = 0;
-    let wetCount = 0, dirtyCount = 0;
-    for (const a of todayItems) {
-      if (a.type === "bottle") {
-        totalMl += Number(a.payload?.amountMl || 0);
-        bottleCount++;
-      } else if (a.type === "nursing") {
-        nursingMins += Math.round(
-          (Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0)) / 60
-        );
-      } else if (a.type === "sleep") {
-        sleepCount++;
-        if (a.endAt && a.endAt > a.startAt) sleepMins += Math.round((a.endAt - a.startAt) / 60000);
-      } else if (a.type === "diaper") {
-        if (a.payload?.wet) wetCount++;
-        if (a.payload?.dirty) dirtyCount++;
-      }
-    }
-
-    const todayMeds = todayItems.filter((a) => a.type === "medication");
-    const medSchedules = (rawData.medicationSchedules || [])
-      .filter((m) => m.data && !m.data.deletedAt && m.data.enabled)
-      .map((m) => ({ id: m.id, ...m.data }));
-
-    const medStatus = medSchedules
-      .map((m) => {
-        const sName = String(m.name || "").trim().toLowerCase();
-        const taken = todayMeds.find(
-          (dm) =>
-            (m.id && dm.payload?.scheduleId === m.id) ||
-            String(dm.payload?.name || "").toLowerCase().includes(sName)
-        );
-        return taken
-          ? `✅ ${escapeTgHtml(m.name)} (${toVnTime(taken.startAt)})`
-          : `⚠️ ${escapeTgHtml(m.name)} (chưa ghi)`;
-      })
-      .join(" | ");
-
-    const pred = computeLucaLivePrediction(rawData, Date.now());
-    const sH = Math.floor(sleepMins / 60);
-    const sM = sleepMins % 60;
-    const syncNote = kvRecord?.uploadedAt
-      ? `<i>(Cập nhật lúc ${toVnTime(new Date(kvRecord.uploadedAt).getTime())})</i>`
-      : "";
-
-    let reply =
-      `📊 <b>Tình hình bé Luca hôm nay (${todayLabel})</b>\n${syncNote}\n\n` +
-      `🍼 <b>Tổng sữa:</b> ${totalMl} ml (${bottleCount} cữ bình${nursingMins > 0 ? `, ${nursingMins}p ti mẹ` : ""})\n` +
-      `😴 <b>Giấc ngủ:</b> ${sH}g ${pad(sM)}p (${sleepCount} giấc)\n` +
-      `🧷 <b>Thay tã:</b> ${wetCount} ướt • ${dirtyCount} bẩn`;
-
-    if (medStatus) reply += `\n💊 <b>Vitamin:</b> ${medStatus}`;
-    reply += `\n\n${formatPredictionBlockForTelegram(pred)}`;
-
-    await sendTelegramMessage(env, reply, incomingChatId);
-    return;
-  }
-
-  // 6. Hỏi đáp tự nhiên với Gemini AI (/hoi hoặc chat riêng hoặc nhắc Luca / bắt đầu bằng ?)
-  const isPrivateChat = msg.chat.type === "private";
-  const isReplyToBot = Boolean(msg.reply_to_message?.from?.is_bot);
-  const isExplicitAsk = command === "hoi" || command === "ask" || command === "luca";
-  const isImplicitGroupQuestion =
-    !command && (rawText.startsWith("?") || (/\bluca\b/i.test(rawText) && rawText.length >= 6));
-
-  if (!isExplicitAsk && !isPrivateChat && !isReplyToBot && !isImplicitGroupQuestion) {
-    // Bỏ qua các tin nhắn trò chuyện bình thường trong nhóm gia đình để tránh làm phiền
-    return;
-  }
-
-  const questionText = (isExplicitAsk ? argText : rawText.replace(/^\?+\s*/, "")).trim();
-  if (!questionText) {
-    await sendTelegramMessage(
-      env,
-      `💬 Gõ <code>/hoi Luca hôm nay bú đủ chưa?</code> để mình kiểm tra dữ liệu và trả lời nhé!`,
-      incomingChatId
-    );
-    return;
-  }
-
-  const apiKey = String(env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
-    await sendTelegramMessage(
-      env,
-      "⚠️ Chưa cấu hình GEMINI_API_KEY trên Cloudflare nên chưa thể trả lời câu hỏi AI.",
-      incomingChatId
-    );
-    return;
-  }
-
-  await sendTelegramTyping(env, incomingChatId);
-
   try {
+    // 1. Lệnh /start hoặc /help
+    if (command === "start" || command === "help") {
+      await sendTelegramMessage(
+        env,
+        `👶 <b>Trợ lý Gia Đình Bé Luca — Lệnh nhanh:</b>\n\n` +
+          `• <b>/homnay</b> — Tổng kết sữa, ngủ, tã, vitamin hôm nay + dự đoán cữ tới\n` +
+          `• <b>/dubao</b> — Xem dự đoán giờ cữ bú &amp; giấc ngủ kế tiếp\n` +
+          `• <b>/ghichu</b> <i>nội dung</i> — Lưu nhanh lên Bảng Bàn Giao Ca web (thêm <code>#ghim</code> để ghim nổi bật)\n` +
+          `• <b>/bangiao</b> — Xem các ghi chú bàn giao ca đang mở\n` +
+          `• <b>/hoi</b> <i>câu hỏi</i> — Hỏi Gemini AI phân tích theo dữ liệu thật của Luca\n\n` +
+          `<i>💡 Trong chat riêng (hoặc nhắn bắt đầu bằng dấu ? / nhắc tên "Luca" trong nhóm), bạn có thể hỏi trực tiếp không cần gõ /hoi.</i>`,
+        incomingChatId
+      );
+      await saveTelegramWebhookDebug(env, {
+        status: "replied",
+        incomingChatId,
+        command,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    // Đọc dữ liệu KV chung
+    let kvRecord = null;
+    let handoverNotes = [];
+    if (env.LUCA_KV) {
+      try {
+        kvRecord = await env.LUCA_KV.get("embe_master_json", "json");
+      } catch (e) {}
+      try {
+        const notesRaw = await env.LUCA_KV.get("luca_handover_notes_v1", "json");
+        if (Array.isArray(notesRaw)) handoverNotes = notesRaw;
+      } catch (e) {}
+    }
+
+    // 2. Lệnh /ghichu hoặc /note -> Lưu thẳng vào Bảng Bàn Giao Ca trên KV
+    if (command === "ghichu" || command === "note") {
+      if (!argText) {
+        await sendTelegramMessage(
+          env,
+          `📝 <b>Cách dùng lệnh /ghichu:</b>\nGõ <code>/ghichu Sữa mẹ 70ml để ngăn mát, dùng trước 18h</code>\n<i>(Thêm #ghim vào cuối nếu muốn ghim lên đầu trang web)</i>`,
+          incomingChatId
+        );
+        return;
+      }
+
+      if (!env.LUCA_KV) {
+        await sendTelegramMessage(env, "⚠️ Chưa kết nối Cloudflare KV để lưu ghi chú.", incomingChatId);
+        return;
+      }
+
+      const pinned = /#ghim\b/i.test(argText);
+      const cleanContent = argText.replace(/#ghim\b/gi, "").trim().slice(0, 300);
+      const lower = cleanContent.toLowerCase();
+      let tag = "general";
+      if (/(sữa|bình|bú|trớ|hút|vắt)/i.test(lower)) tag = "milk";
+      else if (/(ngủ|thức|nôi|chũn|giấc)/i.test(lower)) tag = "sleep";
+      else if (/(thuốc|vitamin|d3|biogaia|sốt|tã|bỉm|tiêm|khám)/i.test(lower)) tag = "health";
+
+      const newNote = {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        author: senderName.slice(0, 40),
+        tag,
+        content: cleanContent,
+        pinned,
+        done: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      const sorted = [newNote, ...handoverNotes]
+        .sort((a, b) => {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        })
+        .slice(0, 50);
+
+      await env.LUCA_KV.put("luca_handover_notes_v1", JSON.stringify(sorted));
+
+      await sendTelegramMessage(
+        env,
+        `✅ <b>Đã lưu lên Bảng Bàn Giao Ca!</b>\n` +
+          `${pinned ? "📌 " : "• "}<b>${escapeTgHtml(senderName)}:</b> ${escapeTgHtml(cleanContent)}`,
+        incomingChatId
+      );
+      await saveTelegramWebhookDebug(env, {
+        status: "replied",
+        incomingChatId,
+        command,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    // 3. Lệnh /bangiao hoặc /notes -> Xem danh sách ghi chú đang mở
+    if (command === "bangiao" || command === "notes") {
+      const activeNotes = handoverNotes.filter((n) => !n.done).slice(0, 8);
+      if (activeNotes.length === 0) {
+        await sendTelegramMessage(
+          env,
+          `📋 <b>Bảng Bàn Giao Ca hiện đang trống.</b>\nDùng <code>/ghichu nội dung</code> để dặn dò người đổi ca nhé!`,
+          incomingChatId
+        );
+      } else {
+        const lines = activeNotes.map(
+          (n) => `• ${n.pinned ? "📌 " : ""}<b>${escapeTgHtml(n.author)}:</b> ${escapeTgHtml(n.content)}`
+        );
+        await sendTelegramMessage(
+          env,
+          `📋 <b>Ghi chú bàn giao ca đang mở (${activeNotes.length}):</b>\n\n${lines.join("\n")}`,
+          incomingChatId
+        );
+      }
+      await saveTelegramWebhookDebug(env, {
+        status: "replied",
+        incomingChatId,
+        command,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    // 4. Lệnh /dubao hoặc /next -> Dự đoán cữ bú & giấc ngủ tiếp theo
+    if (command === "dubao" || command === "next") {
+      const pred = computeLucaLivePrediction(kvRecord?.data, Date.now());
+      const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+      const pad = (n) => String(n).padStart(2, "0");
+      const syncStamp = kvRecord?.uploadedAt
+        ? (() => {
+            const d = new Date(new Date(kvRecord.uploadedAt).getTime() + VN_OFFSET_MS);
+            return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} ngày ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`;
+          })()
+        : "chưa rõ";
+
+      await sendTelegramMessage(
+        env,
+        `⏱️ <b>Dự đoán nhịp sinh hoạt của Luca</b>\n<i>(Đồng bộ embé: ${syncStamp})</i>\n\n` +
+          formatPredictionBlockForTelegram(pred),
+        incomingChatId
+      );
+      await saveTelegramWebhookDebug(env, {
+        status: "replied",
+        incomingChatId,
+        command,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    // 5. Lệnh /homnay hoặc /today -> Tóm tắt hôm nay + Vitamin + Dự đoán
+    if (command === "homnay" || command === "today") {
+      const rawData = kvRecord?.data;
+      if (!rawData || !Array.isArray(rawData.activities)) {
+        await sendTelegramMessage(env, "⚠️ Chưa có dữ liệu embé trong Cloudflare KV.", incomingChatId);
+        return;
+      }
+
+      const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+      const pad = (n) => String(n).padStart(2, "0");
+      const nowVn = new Date(Date.now() + VN_OFFSET_MS);
+      const todayKey = `${nowVn.getUTCFullYear()}-${pad(nowVn.getUTCMonth() + 1)}-${pad(nowVn.getUTCDate())}`;
+      const todayLabel = `${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;
+      const toVnDateKey = (ms) => {
+        const d = new Date(ms + VN_OFFSET_MS);
+        return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+      };
+      const toVnTime = (ms) => {
+        const d = new Date(ms + VN_OFFSET_MS);
+        return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+      };
+
+      const active = rawData.activities
+        .filter((i) => i && i.data && !i.data.deletedAt && i.data.startAt)
+        .map((i) => ({ id: i.id, ...i.data }));
+      const todayItems = active.filter((a) => toVnDateKey(a.startAt) === todayKey);
+
+      let totalMl = 0, bottleCount = 0, nursingMins = 0, sleepMins = 0, sleepCount = 0;
+      let wetCount = 0, dirtyCount = 0;
+      for (const a of todayItems) {
+        if (a.type === "bottle") {
+          totalMl += Number(a.payload?.amountMl || 0);
+          bottleCount++;
+        } else if (a.type === "nursing") {
+          nursingMins += Math.round(
+            (Number(a.payload?.leftSeconds || 0) + Number(a.payload?.rightSeconds || 0)) / 60
+          );
+        } else if (a.type === "sleep") {
+          sleepCount++;
+          if (a.endAt && a.endAt > a.startAt) sleepMins += Math.round((a.endAt - a.startAt) / 60000);
+        } else if (a.type === "diaper") {
+          if (a.payload?.wet) wetCount++;
+          if (a.payload?.dirty) dirtyCount++;
+        }
+      }
+
+      const todayMeds = todayItems.filter((a) => a.type === "medication");
+      const medSchedules = (rawData.medicationSchedules || [])
+        .filter((m) => m.data && !m.data.deletedAt && m.data.enabled)
+        .map((m) => ({ id: m.id, ...m.data }));
+
+      const medStatus = medSchedules
+        .map((m) => {
+          const sName = String(m.name || "").trim().toLowerCase();
+          const taken = todayMeds.find(
+            (dm) =>
+              (m.id && dm.payload?.scheduleId === m.id) ||
+              String(dm.payload?.name || "").toLowerCase().includes(sName)
+          );
+          return taken
+            ? `✅ ${escapeTgHtml(m.name)} (${toVnTime(taken.startAt)})`
+            : `⚠️ ${escapeTgHtml(m.name)} (chưa ghi)`;
+        })
+        .join(" | ");
+
+      const pred = computeLucaLivePrediction(rawData, Date.now());
+      const sH = Math.floor(sleepMins / 60);
+      const sM = sleepMins % 60;
+      const syncNote = kvRecord?.uploadedAt
+        ? `<i>(Cập nhật lúc ${toVnTime(new Date(kvRecord.uploadedAt).getTime())})</i>`
+        : "";
+
+      let reply =
+        `📊 <b>Tình hình bé Luca hôm nay (${todayLabel})</b>\n${syncNote}\n\n` +
+        `🍼 <b>Tổng sữa:</b> ${totalMl} ml (${bottleCount} cữ bình${nursingMins > 0 ? `, ${nursingMins}p ti mẹ` : ""})\n` +
+        `😴 <b>Giấc ngủ:</b> ${sH}g ${pad(sM)}p (${sleepCount} giấc)\n` +
+        `🧷 <b>Thay tã:</b> ${wetCount} ướt • ${dirtyCount} bẩn`;
+
+      if (medStatus) reply += `\n💊 <b>Vitamin:</b> ${medStatus}`;
+      reply += `\n\n${formatPredictionBlockForTelegram(pred)}`;
+
+      await sendTelegramMessage(env, reply, incomingChatId);
+      await saveTelegramWebhookDebug(env, {
+        status: "replied",
+        incomingChatId,
+        command,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    // 6. Hỏi đáp tự nhiên với Gemini AI (/hoi hoặc chat riêng hoặc nhắc Luca / bắt đầu bằng ?)
+    const isPrivateChat = msg.chat.type === "private";
+    const isReplyToBot = Boolean(msg.reply_to_message?.from?.is_bot);
+    const isExplicitAsk = command === "hoi" || command === "ask" || command === "luca";
+    const isImplicitGroupQuestion =
+      !command && (rawText.startsWith("?") || (/\bluca\b/i.test(rawText) && rawText.length >= 6));
+
+    if (!isExplicitAsk && !isPrivateChat && !isReplyToBot && !isImplicitGroupQuestion) {
+      await saveTelegramWebhookDebug(env, {
+        status: "ignored_chat_message",
+        incomingChatId,
+        chatType: msg.chat.type,
+        text: rawText.slice(0, 80),
+      });
+      return;
+    }
+
+    const questionText = (isExplicitAsk ? argText : rawText.replace(/^\?+\s*/, "")).trim();
+    if (!questionText) {
+      await sendTelegramMessage(
+        env,
+        `💬 Gõ <code>/hoi Luca hôm nay bú đủ chưa?</code> để mình kiểm tra dữ liệu và trả lời nhé!`,
+        incomingChatId
+      );
+      return;
+    }
+
+    const apiKey = String(env.GEMINI_API_KEY || "").trim();
+    if (!apiKey) {
+      await sendTelegramMessage(
+        env,
+        "⚠️ Chưa cấu hình GEMINI_API_KEY trên Cloudflare nên chưa thể trả lời câu hỏi AI.",
+        incomingChatId
+      );
+      return;
+    }
+
+    await sendTelegramTyping(env, incomingChatId);
+
     const rawData = kvRecord?.data;
     const summaryPayload = rawData ? buildLucaSummaryForAI(rawData) : null;
     const livePred = rawData ? computeLucaLivePrediction(rawData, Date.now()) : null;
@@ -1617,12 +1714,27 @@ async function handleTelegramWebhookUpdate(env, update) {
       `🤖 <b>Trợ lý Bé Luca:</b>\n\n${markdownToTelegramHtml(answerText)}`,
       incomingChatId
     );
+    await saveTelegramWebhookDebug(env, {
+      status: "replied_ai",
+      incomingChatId,
+      command: command || "chat",
+      text: rawText.slice(0, 80),
+    });
   } catch (err) {
-    await sendTelegramMessage(
-      env,
-      `⚠️ Không thể gọi Gemini lúc này: ${escapeTgHtml(err?.message || "Lỗi kết nối")}`,
-      incomingChatId
-    );
+    await saveTelegramWebhookDebug(env, {
+      status: "handler_error",
+      incomingChatId,
+      command,
+      text: rawText.slice(0, 80),
+      error: err?.message || String(err),
+    });
+    try {
+      await sendTelegramMessage(
+        env,
+        `⚠️ Lỗi xử lý lệnh: ${escapeTgHtml(err?.message || "Lỗi kết nối")}`,
+        incomingChatId
+      );
+    } catch (e) {}
   }
 }
 
