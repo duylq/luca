@@ -295,6 +295,9 @@
       <p class="text-sm text-slate-500 mt-1">Thử tìm với từ khóa khác như "thời gian thức", "EASY", "vỗ ợ hơi", "quấn chũn" hoặc "ngủ đêm".</p>
       <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-sage-600 text-white text-sm font-semibold rounded-xl hover:bg-sage-700 transition">
         Xem lại toàn bộ hướng dẫn
+      </button>
+    </div>
+
     <!-- SECTION 0: BUILT-IN WHITE NOISE PLAYER (NATIVE AUDIO BLOB + BACKGROUND & LOCK SCREEN SUPPORT) -->
     <section id="sec-whitenoise" class="content-section">
       <!-- Trình phát audio gốc giúp chạy nền, khóa màn hình và điều khiển từ Lock Screen trên iOS/Android -->
@@ -1034,12 +1037,19 @@
       switchTab('all');
     }
 
-    // --- 5. BACKGROUND-CAPABLE WHITE NOISE PLAYER (SEAMLESS WAV BLOB + NATIVE <AUDIO> + MEDIA SESSION) ---
-    // Sử dụng thẻ <audio> phát tệp WAV tổng hợp liền mạch trong bộ nhớ giúp iOS & Android
-    // tiếp tục phát khi khóa màn hình, thoát ra ngoài hoặc bật nút gạt im lặng.
+    // --- 5. BACKGROUND-CAPABLE WHITE NOISE PLAYER (5-MINUTE SEAMLESS WAV + NATIVE <AUDIO> + MEDIA SESSION) ---
+    // Tạo đoạn mẫu 15 giây nối vòng không tiếng tách, nhân bản thành tệp WAV liên tục 5 phút (300s)
+    // giúp iOS & Android phát liền mạch không bị khựng sau 15-30s và giữ phát nền ổn định khi khóa màn hình.
     const wnAudioEl = document.getElementById('wnAudioPlayer');
-    const wnBlobUrlCache = {};
+    const WN_SAMPLE_RATE = 16000; // 16kHz đủ mượt cho âm ru ngủ & tiết kiệm bộ nhớ RAM trên điện thoại
+    const WN_TILE_SEC = 15;       // 15s/mẫu gốc nối vòng êm ái
+    const WN_TILE_REPEATS = 20;   // 15s x 20 = 300s (5 phút phát liên tục không cần tua lại)
+
+    const wnTileCache = {};
+    let wnActiveBlobUrl = null;
+    let wnActiveBlobSound = null;
     let wnIsPlaying = false;
+    let wnIsSwitching = false;
     let wnCurrentSound = 'womb';
     let wnVolume = 0.65;
     let wnTimerMinutes = 30;
@@ -1059,23 +1069,17 @@
       shush: 'Tiếng Suỵt đều',
     };
 
-    // Tạo bộ đệm nhiễu lặp liền mạch (equal-power crossfade ở điểm nối để không có tiếng tách)
-    function generateSeamlessNoiseSamples(type, sampleRate, durationSec) {
+    // Tạo bộ đệm PCM 16-bit lặp liền mạch (equal-power crossfade 2 giây ở điểm nối)
+    function generateSeamlessNoiseTile(soundType, sampleRate, durationSec) {
       const N = Math.floor(sampleRate * durationSec);
-      const fadeLen = Math.floor(sampleRate * 1.5);
-      const raw = new Float32Array(N + fadeLen);
+      const fadeLen = Math.floor(sampleRate * 2.0);
+      const totalLen = N + fadeLen;
+      const raw = new Float32Array(totalLen);
 
-      if (type === 'brown') {
-        let lastOut = 0;
-        for (let i = 0; i < raw.length; i++) {
-          const white = Math.random() * 2 - 1;
-          lastOut = (lastOut + 0.02 * white) / 1.02;
-          raw[i] = lastOut * 3.0;
-        }
-      } else {
-        // Pink noise (Paul Kellet filter)
+      const genPink = (len) => {
+        const out = new Float32Array(len);
         let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < raw.length; i++) {
+        for (let i = 0; i < len; i++) {
           const white = Math.random() * 2 - 1;
           b0 = 0.99886 * b0 + white * 0.0555179;
           b1 = 0.99332 * b1 + white * 0.0750759;
@@ -1083,12 +1087,47 @@
           b3 = 0.86650 * b3 + white * 0.3104856;
           b4 = 0.55000 * b4 + white * 0.5329522;
           b5 = -0.7616 * b5 - white * 0.0168980;
-          raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
           b6 = white * 0.115926;
+        }
+        return out;
+      };
+
+      const genBrown = (len) => {
+        const out = new Float32Array(len);
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          out[i] = lastOut * 3.2;
+        }
+        return out;
+      };
+
+      if (soundType === 'womb') {
+        const brown = genBrown(totalLen);
+        raw.set(brown);
+      } else if (soundType === 'ocean') {
+        const brown = genBrown(totalLen);
+        const pink = genPink(totalLen);
+        for (let i = 0; i < totalLen; i++) {
+          raw[i] = brown[i] * 0.65 + pink[i] * 0.35;
+        }
+      } else if (soundType === 'shush') {
+        const pink = genPink(totalLen);
+        for (let i = 0; i < totalLen; i++) {
+          raw[i] = pink[i] * 0.7 + (Math.random() * 2 - 1) * 0.3;
+        }
+      } else {
+        // Tiếng mưa rơi: nhiễu hồng kèm hạt mưa li ti êm dịu
+        const pink = genPink(totalLen);
+        for (let i = 0; i < totalLen; i++) {
+          const drop = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 0.55 : 0;
+          raw[i] = pink[i] + drop;
         }
       }
 
-      // Bộ lọc làm ấm/mềm theo từng loại âm thanh (chạy liên tục trước khi crossfade)
+      // Bộ lọc định hình âm sắc đặc trưng cho từng chế độ
       const dt = 1 / sampleRate;
       const applyLP = (arr, cutoffHz) => {
         const rc = 1 / (2 * Math.PI * cutoffHz);
@@ -1111,23 +1150,24 @@
         }
       };
 
-      if (type === 'womb') {
-        applyLP(raw, 360);
-        applyLP(raw, 360);
-        applyHP(raw, 35);
-      } else if (type === 'rain') {
-        applyHP(raw, 220);
-        applyLP(raw, 1650);
-        applyLP(raw, 2200);
-      } else if (type === 'ocean') {
-        applyLP(raw, 650);
+      if (soundType === 'womb') {
+        applyLP(raw, 330);
+        applyLP(raw, 330);
+        applyHP(raw, 32);
+      } else if (soundType === 'rain') {
+        applyHP(raw, 300);
+        applyLP(raw, 2800);
+        applyLP(raw, 3600);
+      } else if (soundType === 'ocean') {
+        applyLP(raw, 760);
         applyHP(raw, 40);
-      } else if (type === 'shush') {
-        applyHP(raw, 550);
-        applyLP(raw, 1950);
+      } else if (soundType === 'shush') {
+        applyHP(raw, 650);
+        applyLP(raw, 2300);
+        applyLP(raw, 2300);
       }
 
-      // Nối vòng equal-power crossfade để lặp vô tận mượt mà
+      // Nối vòng equal-power crossfade 2 giây để không có tiếng tách ở điểm nối
       const looped = new Float32Array(N);
       for (let i = 0; i < N; i++) {
         looped[i] = raw[i];
@@ -1139,19 +1179,26 @@
         looped[i] = raw[i] * gainIn + raw[N + i] * gainOut;
       }
 
-      // Áp dụng nhịp sóng biển hoặc nhịp suỵt (số chu kỳ nguyên trong 12 giây nên điểm nối khớp tuyệt đối)
-      if (type === 'ocean') {
-        const cycles = 2; // 2 nhịp sóng chậm êm ái mỗi 12 giây
+      // Tạo nhịp sóng biển hoặc nhịp "suỵt... suỵt..." khớp tuyệt đối chu kỳ nguyên trong 15 giây
+      if (soundType === 'ocean') {
+        const cycles = 2; // 2 nhịp sóng chậm (7.5 giây/nhịp)
         for (let i = 0; i < N; i++) {
           const phase = (2 * Math.PI * cycles * i) / N;
-          const env = 0.55 + 0.45 * Math.sin(phase - Math.PI / 2);
+          const env = 0.42 + 0.58 * (0.5 - 0.5 * Math.cos(phase));
           looped[i] *= env;
         }
-      } else if (type === 'shush') {
-        const cycles = 8; // 8 nhịp "suỵt... suỵt..." dịu nhẹ mỗi 12 giây (1.5s/nhịp)
+      } else if (soundType === 'shush') {
+        const cycles = 10; // 10 nhịp "suỵt... suỵt..." êm dịu (1.5 giây/nhịp)
         for (let i = 0; i < N; i++) {
-          const phase = (2 * Math.PI * cycles * i) / N;
-          const env = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(phase - Math.PI / 2), 1.6);
+          const p = ((cycles * i) / N) % 1;
+          let env = 0.12;
+          if (p < 0.16) {
+            env = 0.12 + 0.88 * Math.sin((p / 0.16) * Math.PI * 0.5);
+          } else if (p < 0.56) {
+            env = 1.0;
+          } else if (p < 0.82) {
+            env = 0.12 + 0.88 * Math.cos(((p - 0.56) / 0.26) * Math.PI * 0.5);
+          }
           looped[i] *= env;
         }
       }
@@ -1163,15 +1210,26 @@
         if (v > maxAbs) maxAbs = v;
       }
       const norm = 0.62 / maxAbs;
+      const pcm16 = new Int16Array(N);
       for (let i = 0; i < N; i++) {
-        looped[i] = Math.tanh(looped[i] * norm);
+        const s = Math.max(-1, Math.min(1, Math.tanh(looped[i] * norm)));
+        pcm16[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7FFF);
       }
-      return looped;
+      return pcm16;
     }
 
-    function encodeWavBlobUrl(samples, sampleRate) {
-      const numSamples = samples.length;
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
+    function getOrCreateNoiseTile(soundType) {
+      if (!wnTileCache[soundType]) {
+        wnTileCache[soundType] = generateSeamlessNoiseTile(soundType, WN_SAMPLE_RATE, WN_TILE_SEC);
+      }
+      return wnTileCache[soundType];
+    }
+
+    function encodeRepeatedWavBlobUrl(tileInt16, repeats, sampleRate) {
+      const tileLen = tileInt16.length;
+      const totalSamples = tileLen * repeats;
+      const dataBytes = totalSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
       const view = new DataView(buffer);
 
       const writeStr = (offset, str) => {
@@ -1179,7 +1237,7 @@
       };
 
       writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + numSamples * 2, true);
+      view.setUint32(4, 36 + dataBytes, true);
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true); // PCM chunk size
@@ -1190,32 +1248,35 @@
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
       writeStr(36, 'data');
-      view.setUint32(40, numSamples * 2, true);
+      view.setUint32(40, dataBytes, true);
 
-      let offset = 44;
-      for (let i = 0; i < numSamples; i++) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-        offset += 2;
+      // Sao chép nhanh đoạn mẫu 15s thành tệp phát liên tục 5 phút (300 giây)
+      const pcmView = new Int16Array(buffer, 44, totalSamples);
+      for (let r = 0; r < repeats; r++) {
+        pcmView.set(tileInt16, r * tileLen);
       }
 
       const blob = new Blob([buffer], { type: 'audio/wav' });
       return URL.createObjectURL(blob);
     }
 
-    function getOrCreateNoiseWavUrl(soundType) {
-      if (wnBlobUrlCache[soundType]) return wnBlobUrlCache[soundType];
-      const sampleRate = 22050;
-      const durationSec = 12;
-      const baseType = soundType === 'womb' ? 'brown' : soundType;
-      const samples = generateSeamlessNoiseSamples(
-        soundType === 'womb' ? 'womb' : baseType,
-        sampleRate,
-        durationSec
-      );
-      const url = encodeWavBlobUrl(samples, sampleRate);
-      wnBlobUrlCache[soundType] = url;
-      return url;
+    function getActiveNoiseWavUrl(soundType) {
+      if (wnActiveBlobUrl && wnActiveBlobSound === soundType) {
+        return wnActiveBlobUrl;
+      }
+      const tile = getOrCreateNoiseTile(soundType);
+      const nextUrl = encodeRepeatedWavBlobUrl(tile, WN_TILE_REPEATS, WN_SAMPLE_RATE);
+      const oldUrl = wnActiveBlobUrl;
+      wnActiveBlobUrl = nextUrl;
+      wnActiveBlobSound = soundType;
+
+      // Giải phóng bộ nhớ tệp WAV cũ sau khi trình phát đã chuyển nguồn an toàn
+      if (oldUrl) {
+        setTimeout(() => {
+          try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+        }, 1200);
+      }
+      return nextUrl;
     }
 
     function updateMediaSessionMetadata(soundType) {
@@ -1265,8 +1326,9 @@
     function startWhiteNoise() {
       clearFadeTimer();
       try {
-        const blobUrl = getOrCreateNoiseWavUrl(wnCurrentSound);
+        const blobUrl = getActiveNoiseWavUrl(wnCurrentSound);
         if (wnAudioEl.src !== blobUrl) {
+          wnIsSwitching = true;
           wnAudioEl.src = blobUrl;
         }
         wnAudioEl.loop = true;
@@ -1288,13 +1350,19 @@
         wnCountdownInterval = setInterval(tickWhiteNoiseTimer, 1000);
         updateWhiteNoiseUI();
 
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            wnIsPlaying = false;
-            updateWhiteNoiseUI();
-          });
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => { wnIsSwitching = false; })
+            .catch(() => {
+              wnIsSwitching = false;
+              wnIsPlaying = false;
+              updateWhiteNoiseUI();
+            });
+        } else {
+          wnIsSwitching = false;
         }
       } catch (e) {
+        wnIsSwitching = false;
         wnIsPlaying = false;
         updateWhiteNoiseUI();
       }
@@ -1302,6 +1370,7 @@
 
     function stopWhiteNoise(fadeSeconds = 0.8) {
       clearFadeTimer();
+      wnIsSwitching = false;
       wnIsPlaying = false;
       wnEndTimeMs = null;
       if (wnCountdownInterval) {
@@ -1348,7 +1417,9 @@
     }
 
     function selectWhiteNoise(soundType) {
+      if (!WN_SOUND_LABELS[soundType]) return;
       wnCurrentSound = soundType;
+
       document.querySelectorAll('.wn-sound-card').forEach(btn => {
         if (btn.dataset.sound === soundType) {
           btn.classList.add('sound-card-active');
@@ -1360,12 +1431,33 @@
       });
 
       if (wnIsPlaying) {
-        const blobUrl = getOrCreateNoiseWavUrl(wnCurrentSound);
+        // Bật cờ chuyển bài để sự kiện 'pause' lúc đổi nguồn không tắt trạng thái đang phát
+        wnIsSwitching = true;
+        clearFadeTimer();
+        try {
+          const blobUrl = getActiveNoiseWavUrl(wnCurrentSound);
+          wnAudioEl.src = blobUrl;
+          wnAudioEl.loop = true;
+          wnAudioEl.volume = wnVolume;
+          const playPromise = wnAudioEl.play();
+          updateMediaSessionMetadata(wnCurrentSound);
+          updateWhiteNoiseUI();
+
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => { wnIsSwitching = false; })
+              .catch(() => { wnIsSwitching = false; });
+          } else {
+            wnIsSwitching = false;
+          }
+        } catch (e) {
+          wnIsSwitching = false;
+        }
+      } else {
+        // Chuẩn bị sẵn nguồn phát để bấm "Bắt đầu phát" là chạy tức thì
+        const blobUrl = getActiveNoiseWavUrl(wnCurrentSound);
         wnAudioEl.src = blobUrl;
         wnAudioEl.loop = true;
-        wnAudioEl.volume = wnVolume;
-        wnAudioEl.play().catch(() => {});
-        updateMediaSessionMetadata(wnCurrentSound);
         updateWhiteNoiseUI();
       }
     }
@@ -1401,7 +1493,7 @@
       if (wnEndTimeMs !== null) {
         const remainMs = wnEndTimeMs - Date.now();
         if (remainMs <= 0) {
-          stopWhiteNoise(6.0);
+          stopWhiteNoise(4.0);
           return;
         }
       }
@@ -1410,17 +1502,20 @@
 
     // Đồng bộ lại giao diện khi người dùng bấm Tạm dừng / Phát tiếp từ màn hình khóa điện thoại
     wnAudioEl.addEventListener('pause', () => {
+      if (wnIsSwitching) return;
       if (wnIsPlaying && !wnFadeTimer) {
         wnIsPlaying = false;
         if (wnCountdownInterval) {
           clearInterval(wnCountdownInterval);
           wnCountdownInterval = null;
         }
+        releaseScreenWakeLock();
         updateWhiteNoiseUI();
       }
     });
 
     wnAudioEl.addEventListener('play', () => {
+      wnIsSwitching = false;
       if (!wnIsPlaying) {
         wnIsPlaying = true;
         if (wnTimerMinutes > 0 && !wnEndTimeMs) {
@@ -1430,6 +1525,21 @@
         wnCountdownInterval = setInterval(tickWhiteNoiseTimer, 1000);
         updateMediaSessionMetadata(wnCurrentSound);
         updateWhiteNoiseUI();
+      }
+    });
+
+    // Dự phòng nếu trình duyệt không tự lặp thuộc tính loop sau 5 phút
+    wnAudioEl.addEventListener('ended', () => {
+      if (wnIsPlaying) {
+        wnAudioEl.currentTime = 0;
+        wnAudioEl.play().catch(() => {});
+      }
+    });
+
+    // Kiểm tra hẹn giờ tự tắt ngay cả khi iPhone đã khóa màn hình (timeupdate vẫn chạy nền)
+    wnAudioEl.addEventListener('timeupdate', () => {
+      if (wnIsPlaying && wnEndTimeMs !== null && Date.now() >= wnEndTimeMs) {
+        stopWhiteNoise(4.0);
       }
     });
 
@@ -1469,7 +1579,7 @@
         statusPill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs font-bold text-slate-600 self-start sm:self-center shrink-0';
         waveInd.classList.add('hidden');
         waveInd.classList.remove('inline-flex');
-        statusText.textContent = 'Đang tắt';
+        statusText.textContent = `Sẵn sàng: ${WN_SOUND_LABELS[wnCurrentSound]}`;
       }
       lucide.createIcons();
     }
@@ -1482,6 +1592,11 @@
         document.getElementById('wnVolumeWrap')?.classList.add('hidden');
         document.getElementById('wnIosVolumeHint')?.classList.remove('hidden');
       }
+      // Chuẩn bị sẵn tệp âm thanh mặc định để khi chạm nút Phát là chạy ngay lập tức
+      const initialUrl = getActiveNoiseWavUrl(wnCurrentSound);
+      wnAudioEl.src = initialUrl;
+      wnAudioEl.loop = true;
+      updateWhiteNoiseUI();
     });
   </script>
 </body>
